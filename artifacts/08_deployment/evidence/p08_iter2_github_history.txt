@@ -1,0 +1,114 @@
+P08 iteration 2 — GitHub history of the deployed revision (unauthenticated GitHub REST API, read 2026-11-30)
+
+Production deployment: id 7695045969, sha 9251e2c9834741bdd33742408ace2db4f9108eb4 (main, "Merge pull request #15 from Jfonsecai/dev"), environment Production, created 2026-11-10T21:40:40Z
+  status success Production 2026-11-10T21:40:41Z - Deployment has completed (environment_url is the protected unique URL)
+
+No Production deployment after it: every later deployment (8 of them, 2026-11-19 to 2026-11-30, commits 1e70077..4820855) is Preview:
+   8159841516 4820855 Preview 2026-11-30T07:40:03Z
+   7922351487 6e88d8b Preview 2026-11-19T18:36:41Z
+   7922048554 f32eeb6 Preview 2026-11-19T18:24:13Z
+   7921215387 ea8882d Preview 2026-11-19T17:49:34Z
+   7906157659 d8bf486 Preview 2026-11-19T06:44:58Z
+   7906089830 3256eef Preview 2026-11-19T06:40:43Z
+   7905707743 f7c89c7 Preview 2026-11-19T06:16:58Z
+   7905659799 1e70077 Preview 2026-11-19T06:13:56Z
+   7695045969 9251e2c Production 2026-11-10T21:40:40Z
+
+Checks on 9251e2c:
+   smoke success 2026-11-10T21:40:54Z
+   build-and-test success 2026-11-10T21:40:56Z
+
+Run 42907160509:
+  job build-and-test success runner ubuntu-24.04 2026-11-10T21:39:33Z -> 2026-11-10T21:40:56Z
+    step 1 Set up job - success
+    step 2 Initialize containers - success
+    step 3 Checkout - success
+    step 4 Set up Node.js (version from .nvmrc) - success
+    step 5 Install dependencies (lockfile only) - success
+    step 6 Require the test database - success
+    step 7 Build (client bundle into public/) - success
+    step 8 Tests (project suite) - success
+    step 9 Install Playwright Chromium - success
+    step 10 Tests (browser E2E) - success
+    step 11 Tests (P07 QA suite) - success
+    step 20 Post Set up Node.js (version from .nvmrc) - success
+    step 21 Post Checkout - success
+    step 22 Stop containers - success
+    step 23 Complete job - success
+
+Run 42907354304:
+  job smoke success runner ubuntu-24.04 2026-11-10T21:40:46Z -> 2026-11-10T21:40:54Z
+    step 1 Set up job - success
+    step 2 Checkout the deployed revision - success
+    step 3 Set up Node.js (version from .nvmrc) - success
+    step 4 Smoke test the deployed application - success
+    step 7 Post Set up Node.js (version from .nvmrc) - success
+    step 8 Post Checkout the deployed revision - success
+    step 9 Complete job - success
+
+Workflow runs since the previous P08 (2026-10-14T06Z), newest first (the API page holds the 100 newest runs, oldest 2026-10-13T18:22:22Z):
+   46375483769 Post-deploy smoke test   deployment_status  dev            4820855 skipped 2026-11-30T07:40:05Z
+   44589645406 Post-deploy smoke test   deployment_status  dev            6e88d8b skipped 2026-11-19T18:36:44Z
+   44589200306 CI                       pull_request       dev-jhonier    f32eeb6 success 2026-11-19T18:34:12Z
+   44587425167 Post-deploy smoke test   deployment_status  dev-jhonier    f32eeb6 skipped 2026-11-19T18:24:17Z
+   44581312619 Post-deploy smoke test   deployment_status  dev-jhonier    ea8882d skipped 2026-11-19T17:49:38Z
+   44474441915 Post-deploy smoke test   deployment_status  dev            d8bf486 skipped 2026-11-19T06:45:00Z
+   44473919308 Post-deploy smoke test   deployment_status  dev-jhonier    3256eef skipped 2026-11-19T06:40:46Z
+   44473901161 CI                       pull_request       dev-jhonier    3256eef success 2026-11-19T06:40:37Z
+   44471026511 Post-deploy smoke test   deployment_status  dev-jhonier    f7c89c7 skipped 2026-11-19T06:17:00Z
+   44471010187 CI                       pull_request       dev-jhonier    f7c89c7 failure 2026-11-19T06:16:52Z
+   44470657652 Post-deploy smoke test   deployment_status  dev-jhonier    1e70077 skipped 2026-11-19T06:13:59Z
+   42907354304 Post-deploy smoke test   deployment_status  main           9251e2c success 2026-11-10T21:40:42Z
+   42907160509 CI                       push               main           9251e2c success 2026-11-10T21:39:30Z
+   42906924639 Post-deploy smoke test   deployment_status  dev            bf505b6 skipped 2026-11-10T21:38:00Z
+   42906897124 CI                       pull_request       dev            bf505b6 success 2026-11-10T21:37:49Z
+   42905884487 CI                       pull_request       dev            ffe1bc6 failure 2026-11-10T21:31:33Z
+   42890478141 Post-deploy smoke test   deployment_status  dev            ffe1bc6 skipped 2026-11-10T19:57:45Z
+   42890346149 CI                       pull_request       dev_sebas      3132a08 failure 2026-11-10T19:56:56Z
+   42890297046 Post-deploy smoke test   deployment_status  dev_sebas      3132a08 skipped 2026-11-10T19:56:37Z
+   42840469907 Post-deploy smoke test   deployment_status  dev            6e7e941 skipped 2026-11-10T15:03:55Z
+   42814760558 CI                       pull_request       dev-jhonier    1d59b8a success 2026-11-10T12:19:26Z
+   42814520193 Post-deploy smoke test   deployment_status  dev-jhonier    1d59b8a skipped 2026-11-10T12:17:44Z
+   42810702179 Post-deploy smoke test   deployment_status  dev-jhonier    f0bbb4b skipped 2026-11-10T11:50:13Z
+   42803838035 Post-deploy smoke test   deployment_status  dev            5b6f777 skipped 2026-11-10T11:00:16Z
+   42764700211 Post-deploy smoke test   deployment_status  dev            e756479 skipped 2026-11-10T05:51:14Z
+   42762557288 Post-deploy smoke test   deployment_status  dev            57b1108 skipped 2026-11-10T05:30:31Z
+   42758347465 Post-deploy smoke test   deployment_status  dev            f19dbbe skipped 2026-11-10T04:50:15Z
+   42710143777 Post-deploy smoke test   deployment_status  dev            3dbd251 skipped 2026-11-09T22:15:02Z
+   42705857910 Post-deploy smoke test   deployment_status  dev            986fd4a skipped 2026-11-09T21:47:42Z
+   42682863163 Post-deploy smoke test   deployment_status  dev            0879f4d skipped 2026-11-09T19:23:23Z
+   42682745616 Post-deploy smoke test   deployment_status  dev            e35b3f6 skipped 2026-11-09T19:22:38Z
+   42681467034 Post-deploy smoke test   deployment_status  dev            d5b8926 skipped 2026-11-09T19:14:38Z
+   42664129364 Post-deploy smoke test   deployment_status  dev            e75b07e skipped 2026-11-09T17:23:23Z
+   42658848838 Post-deploy smoke test   deployment_status  dev            fdf6caa skipped 2026-11-09T16:50:49Z
+   42657873669 Post-deploy smoke test   deployment_status  dev            700e63f skipped 2026-11-09T16:44:54Z
+   42657180084 Post-deploy smoke test   deployment_status  dev            3739368 skipped 2026-11-09T16:40:40Z
+   42656682356 Post-deploy smoke test   deployment_status  dev            b502f17 skipped 2026-11-09T16:37:37Z
+   42655265814 Post-deploy smoke test   deployment_status  dev            aae865f skipped 2026-11-09T16:29:18Z
+   42654254551 Post-deploy smoke test   deployment_status  dev            e0cb041 skipped 2026-11-09T16:23:22Z
+   42653220965 Post-deploy smoke test   deployment_status  dev            c85a152 skipped 2026-11-09T16:17:15Z
+   42651846027 Post-deploy smoke test   deployment_status  dev            51984e9 skipped 2026-11-09T16:09:14Z
+   42651084688 Post-deploy smoke test   deployment_status  dev            00a0192 skipped 2026-11-09T16:04:50Z
+   42650273241 Post-deploy smoke test   deployment_status  dev            535918a skipped 2026-11-09T16:00:05Z
+   42648428659 Post-deploy smoke test   deployment_status  dev            97ba665 skipped 2026-11-09T15:48:54Z
+   42647557483 Post-deploy smoke test   deployment_status  dev            3a4c42a skipped 2026-11-09T15:43:41Z
+   42645642075 Post-deploy smoke test   deployment_status  dev            8723db1 skipped 2026-11-09T15:32:11Z
+   42644271665 Post-deploy smoke test   deployment_status  dev            5eb5b06 skipped 2026-11-09T15:24:01Z
+   42643961256 Post-deploy smoke test   deployment_status  claude/laughing-tesla-c0ng0k a30bbac skipped 2026-11-09T15:22:12Z
+   42637924326 CI                       pull_request       main           349e1aa success 2026-11-09T14:46:15Z
+   38564444196 Post-deploy smoke test   deployment_status  main           349e1aa success 2026-10-14T12:31:24Z
+   38564411328 CI                       push               main           349e1aa success 2026-10-14T12:31:08Z
+   38563429344 Post-deploy smoke test   deployment_status  copilot/jfonsecaire-execute-p10-evaluation 0a1f636 skipped 2026-10-14T12:23:28Z
+   38563402158 CI                       pull_request       copilot/jfonsecaire-execute-p10-evaluation 0a1f636 success 2026-10-14T12:23:15Z
+   38563078900 Post-deploy smoke test   deployment_status  (none)         b439cd6 skipped 2026-10-14T12:20:38Z
+   38563053519 Running Copilot cloud agent dynamic            copilot/jfonsecaire-execute-p10-evaluation b439cd6 success 2026-10-14T12:20:26Z
+   38563051835 CI                       pull_request       copilot/jfonsecaire-execute-p10-evaluation b439cd6 failure 2026-10-14T12:20:25Z
+   38562386887 Post-deploy smoke test   deployment_status  evaluation     32bcf29 skipped 2026-10-14T12:14:56Z
+   38525676849 Post-deploy smoke test   deployment_status  main           00d58a8 success 2026-10-14T07:01:12Z
+   38525649106 CI                       push               main           00d58a8 success 2026-10-14T07:00:56Z
+   38525532932 CI                       pull_request       dev-casanova   9d446ce success 2026-10-14T06:59:55Z
+   38525067462 Post-deploy smoke test   deployment_status  dev-casanova   9d446ce skipped 2026-10-14T06:55:14Z
+   38521249680 Post-deploy smoke test   deployment_status  dev-casanova   5a5daf3 skipped 2026-10-14T06:16:28Z
+Summary: CI 14 runs (success 10, failure 4; the 4 failures are pull-request runs on intermediate commits, each followed by a green run on a later commit before the merge; every merge commit on main is green); post-deploy smoke 47 runs (success 3 = the Production deployments of 00d58a8, 349e1aa and 9251e2c; skipped 44 = Preview deployments, by design); plus 1 "Running Copilot cloud agent" run.
+
+Branch main: head 9251e2c protected: true protection: {"enabled":false,"required_status_checks":{"enforcement_level":"off","contexts":[],"checks":[]}}

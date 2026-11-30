@@ -1,239 +1,302 @@
 # MVP Final Evaluation
 
-**Revision note.** This is the second issue of the evaluation. The first issue (2026-10-13, on the `evaluation` branch) was written while P08 was `BLOCKED` and said that no deployment had been verified. P08 was re-run on 2026-10-14 and the application is deployed and verified, so sections 1, 2, 4, 5, 6, 7, 8, 9, 10 and 11 were updated. The requirement table (section 3) was corrected: the first issue merged two capabilities (provider profile and provider working hours) and listed working hours twice; the table now uses the nine capability IDs of `PRODUCT_VISION_V4.md`. The verdict did not change.
-
-**Addendum of the same day (2026-10-14).** After the first draft of this issue the team (a) corrected the architecture (`ARCHITECTURE_V3.md`, change P05-CHG-001) and the header comment of `src/index.js`, (b) pinned both workflows (`ubuntu-24.04`, `actions/checkout@v7`, `actions/setup-node@v7`), (c) reported a manual check of the hosted application in a browser with a test account, **with all the manual tests passed**, and (d) reported a review of P08, P09 and P10 by a person who did not write them. The text below includes those facts and labels each one by its evidence level: (a) and (b) are verifiable in the repository; (c) and (d) are human attestations that the evaluator did not observe and for which no observed values or review record were provided; the changed workflows have not run on GitHub.
+**Issue 3: iteration 2, 2026-11-30.**
+- Issue 2 (iteration 1, 2026-10-14, verdict `NEEDS_ITERATION`) is kept unchanged as `MVP_EVALUATION_V2.md` and `eval_metrics_v2.json`.
+- Issue 1 is on the `evaluation` branch.
+- Finding IDs `EVAL-001` to `EVAL-011` are kept with their history; new findings start at `EVAL-012`.
 
 ## 1. Executive Summary
 
-- Overall verdict: NEEDS_ITERATION
-- Current MVP maturity: PARTIALLY_VERIFIED
-- Main demonstrated strengths:
-  - Core account, sign-in, session, provider-profile and working-hours capabilities are implemented and covered by passing automated tests.
-  - Search, species filtering and appointment booking (clinic and home visit) are implemented and covered by passing tests.
-  - The application is deployed (Vercel and Neon) and a read-only smoke test of nine checks passes against the public domain, both from the pipeline and from the evaluator's own run on 2026-10-14. Build and both test suites also pass on GitHub Actions for the deployed commit.
-  - Substantial automated test evidence: 175 project tests and 143 QA tests, all passing on the deployed commit.
-- Most important limitations and risks:
-  - Product ordering is not implemented; pet management, catalog maintenance and appointment management are partial.
-  - The deployment is verified at smoke-test level by evidence; the team reports a manual browser check of the main journeys on Production in which all the tests passed (human attestation, no individual observed values recorded), and no automated test of the user interface exists.
-  - The CI check is not a required check on `main`, and Vercel deploys in parallel with CI, so a failing commit is not technically prevented from reaching Production.
-  - No real-user or business data exists to support adoption or outcome claims.
-- What the verdict does and does not establish:
-  - It supports the conclusion that the implemented core flows have substantial automated evidence, that the system builds, passes its tests and runs on the target platform, and that the architecture is coherent.
-  - It does not establish that the user interface works in production, production readiness for real users, real-world product value, or sustained adoption.
+- **Overall verdict:** NEEDS_ITERATION. Narrow scope: a release step, not new development.
+- **Current MVP maturity:** PARTIALLY_VERIFIED.
+  - **Code verified in the repository:** `dev` `12b2e56`.
+    - The iteration-2 scope is complete.
+    - The scope is verified by automated tests, including browser tests.
+  - **Running in Production:** `9251e2c`, which is older.
+    - It has every iteration-2 capability.
+    - It lacks the corrections and decisions made after 2026-11-10.
+    - It carries a known high-severity dependency vulnerability.
+
+**Main demonstrated strengths:**
+- **Scope.** 12 of the 13 MVP capabilities are implemented and verified. The 13th, product ordering, was deferred by the team (TD-29). The four gaps of iteration 1 are closed: pets, catalog maintenance, appointment changes and ordering, the last one as an explicit deferral (EVAL-002 to EVAL-005).
+- **Iteration-2 features delivered:**
+  - voice search;
+  - the VetCare Assistant (voice or text, read-only, answers read aloud);
+  - «Escuchar».
+- **Tests.** 598 automated tests pass on the repository code: 321 project, 241 QA, 14 project browser and 22 QA browser. Line coverage of the server is 99.16 %, and 75 of 75 in-scope iteration-2 acceptance criteria have passing evidence.
+- **Defect checks.** Three defects found by P07 are resolved, and a mutation check detected 6 of 6 injected faults.
+- **Production verified:**
+  - **Deployment:** green CI on the deployed commit; the client served has the same content-hashed file names as a rebuild of `9251e2c`.
+  - **Smoke test:** 9 of 9, re-run by this evaluator.
+  - **Iteration-2 routes:** live and guarded.
+
+**Most important limitations and risks:**
+- Production has not been updated since 2026-11-10. It lacks:
+  - CR-P06-002 (search by provider name, required by AC-038 v4.3);
+  - the DEF-103 rule;
+  - the pets fixes;
+  - the V4 redesign.
+
+  It keeps body-parser 2.3.0 (high, denial of service) and qs 6.16.0 (moderate). The team chose on 2026-11-30 not to release in this cycle.
+- Real speech, other browsers, devices, a screen reader and signed-in use of Production are **team-reported only**, without any record. This was the planned mitigation of P01-RISK-015.
+- CI is still not a required check on `main`.
+- No real-user or business data exists.
+
+**What the verdict establishes and what it does not:**
+- **It establishes:** iteration 2 is functionally complete and well verified in the repository, and Production serves the iteration-2 capabilities.
+- **It does not establish:** that the verified build is what users get, that Production is free of known vulnerabilities, or anything about adoption or product value.
+- **What changes it:** releasing `dev` (or at least its lockfile) and re-running P08 would remove the two HIGH findings that hold the verdict.
 
 ## 2. Evaluation Scope and Evidence
 
 ### Evaluation baseline
 
-The approved baseline of the repository:
-
-- `artifacts/00_context/PROJECT_CONTEXT_V4.md`
-- `artifacts/01_discovery/PRODUCT_VISION_V4.md` (nine MVP capabilities, `P01-MVP-001` to `-010` without the retired `-004`; success criteria `P01-SUCCESS-001` to `-008`)
-- `artifacts/02_requirements/REQUIREMENTS_V3.md`
-- `artifacts/05_architecture/ARCHITECTURE_V3.md` (v3.0 corrects only the deployment view of `ARCHITECTURE_V2.md`; validated by `ARCHITECTURE_VALIDATION_V3.md`, PASS)
+| Source | What it sets |
+|---|---|
+| `artifacts/00_context/PROJECT_CONTEXT_V4.md` | Project context |
+| `artifacts/01_discovery/PRODUCT_VISION_V4.md` | Capabilities P01-MVP-001 to -010 (without the retired -004); success criteria P01-SUCCESS-001 to -008 |
+| `PRODUCT_VISION_V5_ITERATION2.md` | P01-MVP-011 to -014; P01-SUCCESS-009 to -011; exclusions P01-OOS-011 to -016; TD-21 to TD-30. TD-29 defers ordering and says EVAL-002 is to be closed in P10 as "explicitly deferred" |
+| `artifacts/02_requirements/REQUIREMENTS_V4.md` v4.3 | Includes CR-P06-002 (AC-038 extended to the provider name) |
+| `ARCHITECTURE_V3.md` (deployment view) and `ARCHITECTURE_V4.md` (iteration-2 delta) | Architecture |
 
 ### Sources inspected
 
-- Context and product alignment: `PROJECT_CONTEXT_V4.md`, `PRODUCT_VISION_V4.md`
-- Requirements and scope: `REQUIREMENTS_V3.md`, `docs/REQUIREMENTS_COVERAGE.md`
-- Implementation evidence: `IMPLEMENTATION_INDEX.md`, `FOUNDATION_VALIDATION.md`, `README.md`, the registered routes and modules in `src/`
-- Quality evidence: `TEST_EXECUTION_REPORT.md`, `TEST_ANALYSIS_REPORT.md` (round 2, `PASS_WITH_WARNINGS`), `BUG_FIX_REPORT.md`
-- Deployment evidence: `artifacts/08_deployment/DEPLOYMENT.md` v2.0 (`READY_WITH_ASSUMPTIONS`), `DEPLOYMENT_VALIDATION_V2.md` (`PASS_WITH_WARNINGS`), and `artifacts/08_deployment/evidence/p08_rerun_*`
-- Documentation evidence: `README.md`, `docs/`, `DOCUMENTATION_REPORT.md` v1.1 (`READY_WITH_ASSUMPTIONS`), `DOCUMENTATION_VALIDATION_V2.md` (`PASS_WITH_WARNINGS`)
-- Live checks by this evaluation (2026-10-14T05:52Z, `artifacts/10_evaluation/evidence/p10_live_checks.txt`): the smoke test against `https://vetcare-mvp.vercel.app` (9 passed, 0 failed, 0 skipped), the latest Production deployments and the `main` branch settings from the GitHub API, and a comparison of the client files served with those of a local build.
+| Stage | Sources |
+|---|---|
+| Implementation | `IMPLEMENTATION_INDEX.md`: 35 stories, all P06 `PASS_WITH_WARNINGS`; the iteration-2 increment logs and validations; the code (`src/modules/`, `client/src/`) |
+| QA | `TEST_EXECUTION_REPORT_V2.md`, `TEST_ANALYSIS_REPORT_V2.md` (round 3, `PASS_WITH_WARNINGS`), `BUG_FIX_REPORT_V2.md`, `test_execution_summary_v2.json`, `artifacts/07_qa/evidence/p07_iter2_*` |
+| Deployment | `DEPLOYMENT.md` v3.0 (`READY_WITH_ASSUMPTIONS`), `DEPLOYMENT_VALIDATION_V3.md` (`PASS_WITH_WARNINGS`), `artifacts/08_deployment/evidence/p08_iter2_*` |
+| Documentation | `README.md`, `docs/`, `DOCUMENTATION_REPORT.md` 2.0 (`READY_WITH_ASSUMPTIONS`), `DOCUMENTATION_VALIDATION_V3.md` (`PASS_WITH_WARNINGS`), `artifacts/09_documentation/evidence/p09_iter2_*` |
+| This evaluation's own checks (2026-11-30T08:15Z) | `evidence/p10_iter2_live_checks.txt`: GitHub deployments and branch settings, served asset names, the smoke test (9/9), iteration-2 route probes |
 
 ### Missing or inaccessible sources
 
-- No material source is missing. The job logs of GitHub Actions and the Vercel build logs are not publicly readable, so the causes of the failed deployment attempts of 2026-10-13 are inferred from the fix commits (P08-LIMIT-005).
-- The Vercel and Neon dashboards were not inspected (rollback, Node.js version, database locale, environment variables other than by behavior).
+- The Vercel and Neon dashboards: the migration state on Neon, rollback, the Node version, `NODE_ENV` and variable values.
+- GitHub job logs and Vercel build logs, which are not public.
+- Any record of the team's manual tests.
 
 ### Evaluation limitations
 
-- The evaluator checked the hosted application only with the read-only smoke test. No account was created and no signed-in flow was run by the evaluator. The team reports a manual browser check with a test account on 2026-10-14 (`artifacts/08_deployment/evidence/manual_production_check_2026-10-14.md`); it is a human attestation without recorded values and was not reproduced.
-- Browser/UI automation is absent; the only UI evidence is the team-reported manual check.
-- No real-user or business metrics were available.
-- The P08 and P09 validations were produced by the same assistant that produced the artifacts; this evaluation relied on external evidence (GitHub API, live HTTP service, executions) rather than on those reports alone. The team reports that a person who did not write them has reviewed P08, P09 and P10; no review record was provided.
-- Some implementation and validation reports (P06 per-story reports, the 2026-10-12 runtime report) describe earlier states.
+- The evaluator did not sign in to Production and created no account there. Signed-in behavior in Production comes from P08's comparison and from team statements.
+- The voice paths were verified with deterministic fakes of the browser speech APIs. Real recognition and real voices were not observed.
+- P07 to P10 were produced by the same AI session. This evaluation relies on external evidence (GitHub API, live HTTP, executions and `git` comparisons) rather than on those reports' conclusions.
 
 ## 3. Requirements and Feature Assessment
 
-The nine capability areas are the nine current MVP capabilities of `PRODUCT_VISION_V4.md`; the statuses come from `docs/REQUIREMENTS_COVERAGE.md` and were re-checked against the registered routes and modules. "VERIFIED" here means: implemented and covered by passing automated tests at API level; no capability has automated browser-level test evidence (the team reports a manual browser check of the main journeys, without recorded values).
+What the statuses mean:
+- **VERIFIED:** implemented in the repository and covered by passing automated tests at API level and, where marked, in the browser.
+- **For voice:** VetCare's behavior around the browser speech APIs is verified. The browser's own recognition is outside the system boundary (ARCHITECTURE_V4 §4.2).
+- **The «Production» column:** comes from P08 §9: the current QA suite run against `9251e2c` passes 235/241, and the 6 failures are these differences.
 
-| ID | Capability | Status | Evidence |
-|---|---|---|---|
-| P01-MVP-001 | Search of services and products, species filter | VERIFIED | `src/modules/search/offerings.js`; search and species-filter tests in the project and QA suites |
-| P01-MVP-002 | Appointment scheduling, including home visits | VERIFIED | `src/modules/scheduling/booking.js`, `slots.js`; booking tests (US-019, US-020, concurrency AC-081) |
-| P01-MVP-003 | Provider catalog | PARTIALLY_VERIFIED | Create and list work and are tested; edit and delete do not exist |
-| P01-MVP-005 | Pet management | PARTIALLY_VERIFIED | Initial pet at owner sign-up and listing work; add, edit and remove afterwards do not exist |
-| P01-MVP-006 | Accounts and authentication | VERIFIED | Sign-up (owner, provider), sign-in, sign-out, session lifetimes are implemented and tested; Argon2 verification also runs on the hosted platform (SMOKE-06) |
-| P01-MVP-007 | Appointment management by both parties | PARTIALLY_VERIFIED | Listing for both sides and automatic cancellation after a working-hours change exist; manual cancellation and rescheduling do not |
-| P01-MVP-008 | Provider public profile | VERIFIED | Profile and public-profile modules and pages; tested |
-| P01-MVP-009 | Product ordering | NOT_IMPLEMENTED | Table in the migration only; no module, route or page |
-| P01-MVP-010 | Provider working days and hours | VERIFIED | `src/modules/provider/working-hours.js`; availability logic tests |
+| ID | Capability | Status (repository) | Browser-level evidence | Production (`9251e2c`) | Evidence |
+|---|---|---|---|---|---|
+| P01-MVP-001 | Search and species filter; provider-name search (AC-038 v4.3) | VERIFIED | E2E-030/031/032 | PARTIALLY_VERIFIED: no provider-name search (TEST-VS-001 fails there) | `search/offerings.js`; `tests/search-provider-name.database.test.js` |
+| P01-MVP-002 | Booking, also at home | VERIFIED (API, P06) | Booking screen rendered in the view walk; no automated click-through of a booking | VERIFIED | `scheduling/booking.js`, `slots.js`; booking integration tests |
+| P01-MVP-003 | Provider catalog (create, edit, remove) | VERIFIED | E2E-020 | VERIFIED | TEST-CM-*; `catalog/offerings.js` |
+| P01-MVP-005 | Pet management | VERIFIED | E2E-001/002 | VERIFIED; without the two 2026-11-29 fixes | TEST-PET-*; `pets/owner-pet.js` |
+| P01-MVP-006 | Accounts and authentication | VERIFIED | Sign-in tests in the view walk | VERIFIED (Argon2 path: SMOKE-06) | `identity/` |
+| P01-MVP-007 | Appointment management, both roles | VERIFIED | E2E-010/011/012; reschedule specs | VERIFIED | TEST-CH-*; `scheduling/` |
+| P01-MVP-008 | Provider public profile | VERIFIED | E2E-032 | VERIFIED | `provider/profile.js` |
+| P01-MVP-009 | Product ordering | NOT_IMPLEMENTED (deferred, P01-OOS-016, TD-29) | — | NOT_IMPLEMENTED | No routes or pages |
+| P01-MVP-010 | Working hours | VERIFIED | View walk | VERIFIED | `provider/working-hours.js` |
+| P01-MVP-011 | Voice search | VERIFIED (simulated speech) | E2E-101/102/103 | VERIFIED; no provider-name search | TEST-VS-*; `voice-phrase.js` |
+| P01-MVP-012 | VetCare Assistant | VERIFIED (simulated speech) | E2E-110 to E2E-116 | PARTIALLY_VERIFIED: previous name rule (TEST-AS-018/019/040 fail there) and no provider-name search (TEST-AS-024) | TEST-AS-*; `src/modules/assistant/` |
+| P01-MVP-013 | Completion of iteration-1 workflows | VERIFIED | As MVP-003, -005 and -007 | VERIFIED | — |
+| P01-MVP-014 | «Escuchar» (optional) | VERIFIED (wording differs from the UX templates, INFO-104) | E2E-120/121/122 | VERIFIED | `voice/ListenButton.jsx` |
 
-Totals: 5 verified, 3 partially verified, 0 not verified, 1 not implemented (9 capabilities).
+**Totals:**
 
-Incomplete, unimplemented or unverified features:
+| Version | Verified | Partially verified | Not verified | Not implemented | Total |
+|---|---|---|---|---|---|
+| Repository | 12 | 0 | 0 | 1 | 13 |
+| Production | 10 | 2 | 0 | 1 | 13 |
 
-- Product ordering is not implemented (`P01-MVP-009`, `P01-SUCCESS-008`).
-- Pet management after sign-up, catalog edit/delete, and manual appointment cancellation/rescheduling are absent.
-- The user interface has no automated tests; every status above rests on API-level tests and code inspection.
-- Several provider-side stories are not covered by delivered code or validated tests.
+**Acceptance criteria.** 75 of the 75 iteration-2 criteria in scope have passing evidence. AC-085 is verified at data level only, because it concerns orders (P07 round 3).
 
-Supporting records: `docs/REQUIREMENTS_COVERAGE.md` (5 implemented, 3 partial, 1 not implemented), `README.md`, `IMPLEMENTATION_INDEX.md`, and `DOCUMENTATION_VALIDATION_V2.md` (statuses re-checked against the routes).
+**Incomplete or unverified:**
+- ordering (deferred);
+- a booking clicked through the booking screen, which was never automated;
+- real speech, which is team-reported.
 
 ## 4. Functional and Technical Quality
 
-### Test results and relevant quality evidence
+### Test results
 
-The current verified result is the final post-fix state, executed on the deployed commit `8c439b7`; earlier reports are historical snapshots.
+| Suite | Result on the repository (`dev`) | Run by / date |
+|---|---|---|
+| Project (`npm test`) | 321/321 | P09, 2026-11-30 |
+| QA (node) | 241/241, 0 todo | P09, 2026-11-30 |
+| Project browser (`tests/e2e`) | 14/14 | P09, 2026-11-30 |
+| QA browser | 22/22 | P07, 2026-11-30; the client has not changed since |
+| Coverage of `src/**` | 99.16 % line, 95.38 % branch, 97.87 % function | P07 round 3 |
+| Mutation check | 6/6 detected | P07 |
 
-- Project suite (`npm test`): 175 of 175 passing, 0 skipped. Executed on 2026-10-14 and in GitHub Actions run 38477141692.
-- QA suite (P07): 143 of 143 passing, 0 skipped, with the test database configured. Same two executions. Without `TEST_DATABASE_URL` exported, only 27 of its 143 tests run and the rest are reported as skipped; CI has a guard step against that.
-- Total: 318 tests passing, 0 failing. Local evidence: `artifacts/08_deployment/evidence/p08_rerun_ci_local.txt`.
-- `TEST_ANALYSIS_REPORT.md` (round 2) gives `PASS_WITH_WARNINGS` with no unresolved BLOCKER or CRITICAL defect. The combined coverage measured in P07 (on its own revision) was about 98.74% lines, 95.01% branches and 96.43% functions; it was not re-measured in this evaluation.
-- Local test success demonstrates technical readiness in a controlled environment; hosted readiness is covered by the smoke test only (section 5).
+**On the deployed revision `9251e2c`:**
+- GitHub run `42907160509`: green, all steps, browser E2E included.
+- Locally: 301/301 and 143/143.
+- The current QA suite: 235/241, with the 6 failures explained above.
 
 ### Defects and their status
 
-- `DEF-001` (NUL-character input produced HTTP 500) was fixed in P07.3 and re-tested; the 2026-10-14 runs include its regression tests.
-- No unresolved BLOCKER or CRITICAL defect remains in the QA record.
-- Deployment-related defects found and fixed on 2026-10-13 (Vercel entry-point detection and routing, five failed smoke runs, three failed deployments) are resolved: the last two Production smoke runs pass. They revealed that an assumption of the architecture (P05-ASM-019) was wrong; see section 6.
+| Defect | Severity | Status |
+|---|---|---|
+| DEF-101: spoken answers cut inside prices and times | MAJOR | Resolved on `dev`. It was introduced by the V4 redesign, so it never reached Production. The protective part of TEST-UT-106 passes on `9251e2c` |
+| DEF-102: greeting without example questions | MINOR | Resolved on `dev`; never in Production |
+| DEF-103: provider-name rule | MINOR | Resolved on `dev` by team decision (BR-052 as written). Production keeps the previous rule |
 
-### Security, reliability, maintainability, compatibility findings
+There is no unresolved BLOCKER or CRITICAL defect. P07 is `PASS_WITH_WARNINGS`.
 
-- Security: origin enforcement, authorization checks and no-sensitive-data behaviors are covered by the QA suite; on the hosted platform the origin guard (SMOKE-05) and the Argon2 sign-in path (SMOKE-06) behave correctly, HTTPS with HSTS is served, API responses are `no-store`, and no secret appears in the repository, workflows or documents (P08 scan). The `Secure` cookie attribute over real HTTPS and `FEATURES` in Production were checked by hand by the team, who report that the checks passed (attestation, no individual values recorded); `NODE_ENV` was not observed.
-- Reliability: the smoke test shows the function, routing and database path work. No uptime, error-rate or load measurement exists. Neon scales to zero, so the first request after idle can take seconds.
-- Maintainability: modular architecture and a documentation set that agrees with the code (route, table, variable and link checks pass). The deployment depends on an unused `import express` in `src/index.js` and on the file name `src/application.js` to satisfy Vercel's detection, which is fragile and is documented.
-- Compatibility: `engines.node` is `>=22`; the team reports having checked the Node.js version Vercel uses and that the check passed (value not recorded). The CI runner image and action versions were pinned on 2026-10-14 ahead of the 2026-10-19 change of `ubuntu-latest`; the new combination has not run on GitHub yet.
+### Security, reliability, maintainability, compatibility
 
-### Explicit measurement gaps
+**Security:**
+- **Covered:** access control, the origin guard, no logging or storage of assistant questions (TEST-AS-005), and no secrets in the repository.
+- **Production:** `npm audit --omit=dev` reports body-parser 2.3.0 **high** (GHSA-27r3-jxmh-p828) and qs 6.16.0 moderate. `dev` has 0 vulnerabilities, but `dev` is not deployed (EVAL-013).
+- **Speech:** Chrome sends recognition audio to the browser vendor. This is accepted under TD-11 and P01-ASSUMPTION-028.
 
-- No browser UI test suite.
-- No automated hosted test of a signed-in flow or the UI, and none of load or failover; the manual check is an unrecorded attestation.
-- No user adoption or business-performance metrics.
-- No formal performance or security certification benchmarks.
+**Reliability:**
+- Smoke checks pass, and the iteration-2 routes answer.
+- No uptime, latency or error-rate measurement exists.
+- Neon scales to zero.
+
+**Maintainability:**
+- Modular structure; the assistant has a rule table with unit tests.
+- The documentation matches the code: 35 routes, the links and the variables were checked by script.
+- Weakness: the V4 visual layer hard-codes values (`identity.css`; CR-012 amended).
+
+**Compatibility:**
+- Target browsers: Chrome desktop and Chrome Android (ADR-022, NFR-003).
+- Only Chromium was automated. Firefox, Safari and devices are team-reported.
+
+### Measurement gaps
+
+- No load or performance measurement.
+- No accessibility audit beyond keyboard and focus checks in the browser tests. The screen-reader result is team-reported.
+- No record of real-voice tests.
+- No user data.
 
 ## 5. Deployment and Operational Readiness
 
-### Actual deployment status
+**Actual deployment status: deployed and operation verified at smoke level; Production runs `9251e2c`.** This evaluator corroborated it on 2026-11-30T08:15Z:
+- **Latest Production deployment:** `7695045969` for `9251e2c` (2026-11-10). The `main` head is `9251e2c` and the `dev` head is `12b2e56`.
+- **Checks on `9251e2c`:** `build-and-test` and `smoke` both succeeded.
+- **Client served:** `index-FliW_7gA.js` and `index-ut7iXz_W.css`, the same names as P08's rebuild of `9251e2c`.
+- **Smoke test:** 9/9, 0 skipped.
+- **Iteration-2 routes:** `/api/owner/pets`, `/api/assistant/messages`, `/api/search/voice` and `/api/provider/working-hours` answer 401 `UNAUTHENTICATED` without a session.
 
-P08 status: `READY_WITH_ASSUMPTIONS`; P08 validation: `PASS_WITH_WARNINGS` (2026-10-14). Supported by evidence: **the application was deployed and its operation was verified at smoke level.** The evaluator corroborated it independently:
+**Automation and reproducibility:**
+- **CI:** runs install, a database guard, the build, the project suite, browser E2E and the QA suite.
+- **Smoke:** a post-deploy smoke test runs on every Production deployment. All three Production pushes since 2026-10-14 had green CI and green smoke.
+- **Reproducibility:** a clean rebuild reproduced the served client exactly.
+- **Setup commands:** re-executed by P09, including migrations on a fresh database.
 
-- The GitHub deployments API shows Production deployments by `vercel[bot]`, the latest for commit `8c439b7` (2026-10-13T22:20:50Z), state `success`; the head of `main` is the same commit.
-- The smoke test run by this evaluation against `https://vetcare-mvp.vercel.app` passed 9 of 9 with no check skipped (2026-10-14T05:52Z).
-- The client files served by Production have the same content-hashed names as a local build of the same commit.
-- GitHub Actions: CI run 38477141692 (all steps green) and the post-deployment smoke run 38477169616 (green) for that commit.
+**Outstanding prerequisites:**
+- release `dev`, or at least its lockfile, then re-run P08 (EVAL-012, EVAL-013);
+- make `build-and-test` required on `main` (EVAL-007);
+- record that migration `002` is applied on Neon and record the manual checks (EVAL-014);
+- exercise one rollback (EVAL-011).
 
-### Automation and reproducibility evidence
-
-- Workflow files exist and have executed on GitHub: 19 CI runs (17 green; the 2 red runs executed no job) and 30 post-deployment smoke runs (2 green on Production, 5 red, 3 skipped because the deployment failed, 20 skipped by design on Preview). The five red runs were followed by fixes and then by two green runs; two of them were on deployments that Vercel itself called successful, so the verification step does detect an unusable deployment.
-- Build and tests are reproducible from a clean install (`npm ci`, lockfile, Node 22 from `.nvmrc`) and run the same on GitHub and locally.
-- The documentation describes variables (names and owners, no values), the deployment procedure, verification, rollback and troubleshooting (`DEPLOYMENT.md`).
-
-### Verification results and outstanding prerequisites
-
-- Verified: build, 318 tests, Production deployment, nine smoke checks (health, database, session, guards, origin refusal, Argon2 sign-in path, client page, deep links, JSON 404), revision correspondence for the client.
-- Verified only by human attestation (team, 2026-10-14; all manual tests reported as passed, no individual values recorded): UI behavior of the main journeys; signed-in flows; the `Secure` cookie; `FEATURES`; the Node.js version on Vercel.
-- Not verified: `NODE_ENV` in the function; rollback (Vercel and Neon); Preview deployments; the Neon database locale; the changed workflows (not yet run on GitHub).
-- Outstanding prerequisites for stronger readiness: make `build-and-test` a required check on `main` (a GitHub setting for the repository admin); one green CI run and one green smoke run with the pinned workflows; recorded values and, preferably, an automated browser-level test of the main journeys.
-- Deployment success, a green workflow and a passing smoke test are not proof of production readiness for real users, and are not presented as such.
+A deployment that passes its smoke test is not production readiness for real users, and is not presented as such.
 
 ## 6. Documentation and Traceability
 
-### Documentation completeness and accuracy
-
-The documentation set is present and now agrees with the verified state:
-
-- `README.md`, `docs/SETUP.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/DATA_MODEL.md`, `docs/USER_GUIDE.md`, `docs/TESTING.md`, `docs/REQUIREMENTS_COVERAGE.md`, `docs/KNOWN_LIMITATIONS.md`, `artifacts/09_documentation/DOCUMENTATION_REPORT.md` (v1.2), and `artifacts/08_deployment/DEPLOYMENT.md` (v2.0).
-- P09 status `READY_WITH_ASSUMPTIONS`; its validation `PASS_WITH_WARNINGS`. The evaluator's mechanical checks (relative links, documented routes against registered routes, tables, client routes, variables) found no broken reference after three small corrections made in that round.
-
-### Relevant traceability gaps
-
-- Deployment elements trace to the architecture (TD-14, ADR-014, CR-021, CR-024, ADR-006) and to executed evidence; the traceability table in `DEPLOYMENT.md` is complete for the deployment.
-- The mapping from requirements to tests exists in the P07 reports for the 15 stories of the first sprint; the remaining stories have no tests because they have no code.
-- The success criteria `P01-SUCCESS-001` to `-008` are assessed here through the nine capability areas (see section 7); no per-criterion measurement exists.
-
-### Important inconsistencies between artifacts
-
-- **Architecture versus the working deployment (P09-DISC-006, P08 VAL-003): resolved on 2026-10-14.** `ARCHITECTURE_V2.md` §5.5 and assumption P05-ASM-019 assumed that Vercel detects `src/index.js` and a `rewrites` rule; the working configuration uses explicit `builds` and `routes`, a renamed entry file and an unused import. `ARCHITECTURE_V3.md` §1.4 now records it as P05-CHG-001 and the header comment of `src/index.js` was rewritten. V3 was validated by the P05 validator (`ARCHITECTURE_VALIDATION_V3.md`, PASS, which also added risk P05-RISK-020: the working configuration relies on a legacy Vercel property, `builds`, and a deprecated one, `handle: filesystem`; both still work). Limit: it was not tested whether the unused `import express` is still needed.
-- The first issue of this evaluation, `DEPLOYMENT.md` v1.0 and `DOCUMENTATION_REPORT.md` v1.0 described the deployment as blocked or an unverified report; those statements are superseded and the current versions agree.
-- Historical implementation and test reports describe earlier states; they are read as snapshots.
+- **Completeness and accuracy:**
+  - P09 2.0 is `READY_WITH_ASSUMPTIONS`; its validation is `PASS_WITH_WARNINGS`.
+  - The documentation describes the repository code and states every Production difference with «En producción» notes.
+  - P09's validator sampled those notes against `origin/main` and found them accurate.
+  - Every setup and test command except the Docker demo was executed.
+- **Traceability:**
+  - **Requirements:** capabilities map to P01-MVP IDs, stories and acceptance criteria; P07 maps every in-scope iteration-2 criterion to tests.
+  - **Defects:** they trace to stories, commits and regression tests.
+  - **Deployment:** traces to ADRs and evidence.
+- **Inconsistencies between artifacts:**
+  - The requirements (v4.3, CR-P06-002) and the decided DEF-103 rule hold on `dev` but not in Production. This is documented and intentional, pending release (P08 VAL-103, P09-DISC-101).
+  - `FRONTEND_AUDIT.md` (2026-11-19) predates later fixes (P09 VAL-103).
 
 ## 7. Success Criteria and Outcome Assessment
 
-The project's approved success criteria are `P01-SUCCESS-001` to `-008`. They map to the nine capability areas of section 3 (accounts and pets, provider setup and publishing, search, booking, authentication, appointment management, the end-to-end journey, ordering). This evaluation assesses them through the capability areas, as the first issue did; the nine-count summary (5 met, 3 partially met, 1 not met, 0 unmeasured) applies only to the nine documented capability areas. It is a coverage summary, not a canonical count of the criteria. Operational outcomes and user/business outcomes are assessed separately and are not part of that count.
+There are 11 approved criteria: P01-SUCCESS-001 to -008 (V4) and -009 to -011 (V5). V5 states that -001, -002 and -006 are now expected to be fully met. The original criteria are unchanged.
 
-| Category | Result |
-|---|---|
-| Demonstrated outcomes | PARTIALLY_VERIFIED |
-| Operational outcomes | PARTIALLY_VERIFIED (deployed and smoke-verified; no uptime, latency or error-rate measurement) |
-| User/business outcomes | DATA_UNAVAILABLE |
-| Unmeasured criteria (within the nine capability areas) | None (0) |
+| ID | Criterion (short) | Evidence | Status |
+|---|---|---|---|
+| P01-SUCCESS-001 | Owner signs up with a pet, then adds, edits and removes pets | TEST-PET-*, E2E-001/002 | MET |
+| P01-SUCCESS-002 | Provider signs up, completes profile and hours, publishes and **updates** services and products | TEST-CM-*, E2E-020; profile and hours tests | MET |
+| P01-SUCCESS-003 | Search across Bogotá, species filter, provider details and type | search tests; E2E-030/032 | MET |
+| P01-SUCCESS-004 | Book a 1-hour slot within hours, independent-vet rule, address for home visits | booking integration tests (P06, P07); slot rules | MET (API level; see -007) |
+| P01-SUCCESS-005 | Both roles create an account and sign in to their own interface | identity tests; view walk with role checks | MET |
+| P01-SUCCESS-006 | Either party cancels or reschedules; the provider sees its appointments in one place | TEST-CH-*, E2E-010/011/012 | MET |
+| P01-SUCCESS-007 | From "my pet needs a service" to a booked appointment without outside channels | Each step is tested (search and profile in the browser; booking through the API); no single recorded walk-through; team-reported manual check | PARTIALLY_MET |
+| P01-SUCCESS-008 | Order a product to an address; the provider sees the order | Not implemented; deferred by TD-29 (P01-OOS-016) | NOT_MET (deferred) |
+| P01-SUCCESS-009 | Find a service or product using only the voice, species applied | E2E-101 with simulated recognition; TEST-VS-*; real voice team-reported | PARTIALLY_MET |
+| P01-SUCCESS-010 | The assistant answers INT-01 to INT-06 correctly with current data, shows text **and reads it aloud**, with a helpful fallback | TEST-AS-* (all intents, fallback); E2E-110 to E2E-116 with simulated synthesis; real voices team-reported | PARTIALLY_MET |
+| P01-SUCCESS-011 | Without speech support or permission, typing still works for search and the assistant | E2E-103, E2E-115, E2E-122 (no-support paths) | MET |
 
-Detailed assessment:
+**Totals:** 7 met, 3 partially met, 1 not met (deferred), 0 unmeasured.
 
-- Met / demonstrated: five capability areas (search, accounts/authentication, provider profile, working hours, booking) are supported by passing automated tests and implementation records; the hosted application serves them behind a verified deployment; their user interface has no automated tests and a team-reported manual check without recorded values.
-- Partially met: three capability areas (catalog, pet management, appointment management).
-- Not met: product ordering.
-- Operational outcomes: the application is reachable, serves the client, answers its API and reaches its database on the target platform. That is the only operational measurement available.
-- User and business outcomes: none can be assessed. To evaluate adoption, a real user group and measures such as completed bookings and returning users would have to be collected after launch.
-- `P01-SUCCESS-007` (a path from need to appointment without any outside channel) cannot be judged by the evaluator: the team reports having walked the main journeys by hand on 2026-10-14, but no record exists of the whole path from need to appointment.
+The «partially met» criteria are not failures. The behavior is verified, but the part that needs a real user (a real voice, or a recorded end-to-end walk) rests only on team statements.
+
+**By category:**
+- **Demonstrated outcomes:** PARTIALLY_VERIFIED. As above.
+- **Operational outcomes:** PARTIALLY_VERIFIED. Production is deployed and smoke-verified. There is no uptime, latency or error-rate data, and Production runs an older build.
+- **User and business outcomes:** DATA_UNAVAILABLE. To assess them, collect after launch: completed bookings, how often voice search and the assistant are used versus typed search, assistant fallback rate, and returning users.
 
 ## 8. Risks and Prioritized Recommendations
 
-Open findings are ordered by priority. EVAL-001 of the first issue is resolved and kept in the list so the history is not lost.
+**New and open findings:**
 
-| Finding ID | Description | Priority | Evidence / gap | Expected benefit | Suggested next action |
-|---|---|---|---|---|---|
-| EVAL-002 | Product ordering is still not implemented. | HIGH | `docs/REQUIREMENTS_COVERAGE.md`; `README.md`; `IMPLEMENTATION_INDEX.md`; P01-MVP-009, P01-SUCCESS-008 | Closes a major MVP gap and aligns with approved scope | Implement the ordering flow and validate it end to end |
-| EVAL-003 | Pet management remains partial after sign-up. | HIGH | `docs/REQUIREMENTS_COVERAGE.md`; P01-MVP-005, P01-SUCCESS-001 | Completes core pet-owner workflows | Implement add/edit/remove pet actions and verify them |
-| EVAL-004 | Appointment management is incomplete beyond booking and listing. | MEDIUM | Requirement coverage; P01-MVP-007, P01-SUCCESS-006 | Aligns the MVP with the approved cancel/reschedule behavior | Implement manual cancellation and rescheduling after confirming UX decisions |
-| EVAL-005 | Catalog maintenance is incomplete. | MEDIUM | `README.md`; coverage; P01-MVP-003, P01-SUCCESS-002 | Completes provider-side lifecycle | Implement update/delete and validate with tests |
-| EVAL-007 | CI is not an enforced gate for Production: `build-and-test` is not a required check on `main`, and Vercel deploys in parallel with CI. | MEDIUM | GitHub branch API (`required_status_checks` off); timestamps of run 38477141692 and deployment 7051516022; P08 VAL-001, P08-RISK-002 | A failing commit could no longer reach Production unnoticed | The repository admin makes `build-and-test` required on `main` and records it; revalidate P08 |
-| EVAL-008 | No automated test of the user interface, and the manual production check (browser, test account, `Secure` cookie, `FEATURES`, Node.js version) is a team attestation without recorded values. | LOW | `artifacts/08_deployment/evidence/manual_production_check_2026-10-14.md`; P07 findings F-04, W-3; P08 VAL-006 | Repeatable evidence for the journeys | Record the observed values in the evidence file; consider a browser-level test suite. Downgraded from MEDIUM after the team reported the manual check |
-| EVAL-009 | The pinned CI environment (`ubuntu-24.04`, `actions/checkout@v7`, `actions/setup-node@v7`, changed 2026-10-14 ahead of the 2026-10-19 change of `ubuntu-latest`) has not run on GitHub. | LOW | Workflow files; P08 VAL-002, P08-RISK-008 | Keeps the verified pipeline reproducible | Open a pull request and confirm one green CI run, then one green smoke run. Downgraded from MEDIUM after the change was applied |
-| EVAL-010 | RESOLVED on 2026-10-14. The architecture and a code comment disagreed with the working deployment (P09-DISC-006). | RESOLVED | `ARCHITECTURE_V3.md` §1.4 (P05-CHG-001); `src/index.js` header | n/a | None; V3 validated (PASS). Open details: the need for the unused `import express` is untested, and the reliance on legacy Vercel properties is registered as P05-RISK-020 |
-| EVAL-011 | Rollback (Vercel promote, Neon restore) was never exercised; migrations have no down step. | LOW | `DEPLOYMENT.md` §10; P08 VAL-007 | Confidence to recover | Exercise one rollback on the real project |
-| EVAL-006 | Real-user outcome data is unavailable, so product value cannot be demonstrated. | LOW | No usage telemetry or business data | Future proof of value | Collect metrics once real users exist |
-| EVAL-001 | RESOLVED. The first issue reported that deployment was blocked (BLOCKER). | RESOLVED | P08 re-run: deployment verified; `DEPLOYMENT_VALIDATION_V2.md` | n/a | None; remaining deployment follow-ups are EVAL-007 to EVAL-011 |
+| Finding ID | Description | Priority | Evidence / gap | Expected benefit | Suggested next action | Related |
+|---|---|---|---|---|---|---|
+| EVAL-012 | Production runs `9251e2c`, not the verified code. Missing there: provider-name search (AC-038 v4.3), the DEF-103 rule, the pets fixes and the V4 redesign | HIGH | P08 §9 (235/241 on `9251e2c`), P08-LIMIT-007, VAL-103; `p10_iter2_live_checks.txt` | Users get the verified build; the documentation's Production notes can be removed | Open a pull request `dev` → `main` (no migration needed), merge with green CI, check the post-deploy smoke, then re-run P08 and P09 | CR-P06-002, DEF-103, US-016, US-037, US-004–007 |
+| EVAL-013 | Known vulnerabilities in Production dependencies: body-parser 2.3.0 high (DoS), qs 6.16.0 moderate | HIGH | `artifacts/08_deployment/evidence/p08_iter2_npm_audit_deployed.txt`; P08 VAL-101 | Removes a known DoS exposure of the public API | Release the lockfile, alone or with EVAL-012 | P08-RISK-009 |
+| EVAL-007 | CI is not a required check on `main`; Vercel deploys in parallel | MEDIUM | GitHub branch API (protection off, 2026-11-30) | Prevents a failing commit from reaching Production | Repository admin requires `build-and-test` on `main` | P08-RISK-002 |
+| EVAL-014 | The real-voice, browser, device, screen-reader and hosted tests, and migration `002` on Neon, exist only as team statements. P01-RISK-015 planned recorded manual evidence of the voice path | MEDIUM | P07 §12, P08-LIMIT-008, P09-ASSUMPTION-101 | Turns attestations into evidence. Needed to call P01-SUCCESS-009/010 fully met | Write a short dated record (browser and version, device, steps, result); attach the `npm run migrate:status` output | P01-RISK-015, P01-SUCCESS-009/010 |
+| EVAL-008 | No automated booking click-through, and no recorded end-to-end walk from need to appointment | LOW (reduced: browser suites now exist) | Browser specs create appointments through the API | Closes P01-SUCCESS-007 | Add one browser test: search → profile → book → «Mis citas» | P01-SUCCESS-007, US-019 |
+| EVAL-015 | The QA browser suite (22) is not in CI; the smoke test has no iteration-2 check | LOW | `ci.yml`; P08-LIMIT-009/010 | Regression safety for voice and assistant screens on every change | Add a CI step for the QA browser config; add read-only route checks to the smoke script | — |
+| EVAL-016 | Known assistant limits: dotted names («Dr. Huesos»), and «Escuchar» wording differs from the UX templates | LOW | US-016 V2 W-01; P07 INFO-104, INFO-105 | Better answers for real provider names | Keep periods inside names when matching; align the spoken templates or amend UX | BR-052, US-042 |
+| EVAL-011 | Rollback never exercised; migrations have no down step | LOW | `DEPLOYMENT.md` §10 | Confidence to recover | Exercise one Vercel rollback | — |
+| EVAL-017 | The Docker demo stack was never executed by the pipeline, and `FRONTEND_AUDIT.md` is stale | LOW | P09 GAP-101/102 | Trustworthy demo instructions | Run the stack once and record it; date or refresh the audit | — |
+| EVAL-006 | No real-user or business data | LOW | — | Evidence of value | Collect the metrics listed in §7 after launch | — |
+
+**Findings resolved or closed since issue 2:**
+
+| Finding ID | Resolution |
+|---|---|
+| EVAL-002 | Ordering. **CLOSED as explicitly deferred** by team decision TD-29 (P01-OOS-016); it stays a known gap (P01-SUCCESS-008) |
+| EVAL-003 | Pets. **RESOLVED**: US-004 to US-007 implemented and verified |
+| EVAL-004 | Appointment changes. **RESOLVED**: US-022, US-023, US-025, US-026 |
+| EVAL-005 | Catalog maintenance. **RESOLVED**: US-011, US-012, US-014, US-015 |
+| EVAL-009 | Pinned CI environment. **RESOLVED**: green runs on `ubuntu-24.04` and `@v7` for three Production pushes |
+| EVAL-001, EVAL-010 | Resolved in issue 2 |
 
 ## 9. Next Evaluation Steps
 
-Evidence, tests or measurements needed to resolve outstanding uncertainties:
+Evidence that would resolve the remaining uncertainty:
+1. After releasing `dev`:
+   - the Production deployment record;
+   - the green smoke test;
+   - the current QA suite passing against the deployed commit;
+   - `npm audit` at 0 on the deployed lockfile.
+2. A dated record of the manual tests (real voice in Chrome desktop and Android, other browsers, the screen reader) and `migrate:status` from Neon.
+3. One automated booking click-through.
+4. The required check enabled on `main`.
+5. After real use: the usage metrics in §7.
 
-- A recorded or automated browser-level walk-through of the owner and provider journeys on Production (the team reports a manual one without recorded values).
-- The Production settings that are only attested or inferred, written down (`FEATURES` empty, `NODE_ENV`, Node.js version, Neon locale).
-- The required status check on `main`, then one green CI and smoke run with the pinned runner and actions.
-- Completion or explicit deferral of the missing ordering, pet, catalog and appointment-management workflows.
-- Real user or business metrics, if the team wants to claim product impact.
-
-Conditions for reassessment:
-
-- The remaining feature gaps are implemented or explicitly deferred by the team.
-- The hosted journeys have been exercised beyond the smoke test.
-- The CI gate is enforced and the pipeline passes on the new CI environment.
-- User or business data exists to support outcome claims.
+**Conditions for reassessment:** EVAL-012 and EVAL-013 closed by a verified release. On that evidence the verdict is expected to move to `READY_FOR_NEXT_STAGE`, unless the release itself reveals a problem.
 
 ## 10. Final Verdict
 
-Final verdict: NEEDS_ITERATION
+**Final verdict: NEEDS_ITERATION**
 
-Justification:
+**Justification:**
+- **Since issue 2:** iteration 2 met its approved scope. The four capability gaps of iteration 1 are closed or explicitly deferred, the voice and assistant features exist, and the evidence is strong: 598 automated tests, browser coverage of every view, 75/75 acceptance criteria, no open defect and a working deployment. The reason for issue 2's verdict, incomplete scope, no longer applies.
+- **What holds the verdict now:** the delivery state. The build that P07 to P09 verified is not the build users get. Production also carries a **known high-severity vulnerability** whose fix is already in the repository. Both are HIGH findings (EVAL-012, EVAL-013) that should be addressed before the project proceeds as planned. The team's 2026-11-30 decision to document rather than release is respected and recorded, but it does not remove the risk.
+- **Why not `BLOCKED`:** there is no BLOCKER or CRITICAL defect, P07 to P09 are `PASS_WITH_WARNINGS`, and the evaluation could be completed.
+- **Why not `READY_FOR_NEXT_STAGE`:** that would understate a known vulnerability on the public site and the gap between the verified and the deployed build.
 
-- The repository contains credible evidence of a working MVP core: 318 passing automated tests, a verified build, and a deployment on the target platform with a passing smoke test that the evaluator reproduced.
-- The reason for the verdict is no longer the deployment (the first issue's BLOCKER is resolved). It is the incomplete scope: product ordering is not implemented and pet, catalog and appointment management are partial, together with verification gaps that matter for a release (no automated UI evidence and a manual check that is attested but not recorded, an unenforced CI gate, workflows changed but not yet run).
-- There is no unresolved BLOCKER or CRITICAL defect, and P07 and P08 are `PASS_WITH_WARNINGS`, so the verdict is not `BLOCKED`. `READY_FOR_NEXT_STAGE` is not supported because the approved scope is incomplete and the user interface is unverified.
-
-This verdict does not say the project has failed. It says that the evidence supports technical progress and a working deployed core, but not a release as planned or proven business value.
+This verdict does not say the project failed. It says the work is done and verified, and that one release, with no new development and no migration, separates it from a delivered state that matches its evidence. It makes no claim about adoption or business value.
 
 ## 11. Incomplete evaluation tasks
 
-The following evaluation tasks remain incomplete because the necessary evidence is absent or not executable in the inspected environment:
-
-- Browser-level and signed-in verification of the hosted application by the evaluator (no test account or UI tests were available to the evaluator; creating accounts on the production database was not done). The team-reported manual check is the only UI evidence.
-- Inspection of the Vercel and Neon dashboards (rollback, Node.js version, locale, variable values).
-- Real-user and business-outcome assessment.
-- Full validation of all remaining story-level requirements beyond the implemented flows.
-- A per-criterion assessment of `P01-SUCCESS-001` to `-008` with original targets; this evaluation uses the nine capability areas as its unit, as the first issue did.
+- Signed-in verification of Production by the evaluator. No account was created on the production database; signed-in behavior there rests on P08's code comparison and team statements.
+- Inspection of the Vercel and Neon dashboards: migration state, variables, rollback.
+- Real-voice and multi-browser checks. Only team statements are available.
+- User and business outcome assessment. No data exists.

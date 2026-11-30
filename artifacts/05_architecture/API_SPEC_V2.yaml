@@ -371,7 +371,7 @@ paths:
       tags: [Catalog and discovery]
       operationId: searchOfferings
       summary: Text search over services and products of all providers.
-      description: US-016, US-017; FR-017 to FR-019; AC-038 to AC-043, AC-086; P02-ASM-013. Case- and accent-insensitive substring match on offering names (P05-ASM-009). Zero results is a normal empty list (AC-040). Result order is not specified (P04-ASM-006).
+      description: US-016, US-017; FR-017 to FR-019; AC-038 to AC-043, AC-086; P02-ASM-013. Case- and accent-insensitive substring match on offering names and on the public name of the offering's provider (P05-ASM-009; provider name added by CR-P06-002, 2026-11-29). An offering is listed once even if both names match. Voice search (IF-041) and the assistant (IF-042) use the same matching (BR-042). Zero results is a normal empty list (AC-040). Result order is not specified (P04-ASM-006).
       x-vetcare-interface: IF-007
       x-vetcare-contract: CTR-005
       parameters:

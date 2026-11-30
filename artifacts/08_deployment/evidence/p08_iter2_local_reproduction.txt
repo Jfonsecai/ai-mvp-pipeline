@@ -1,0 +1,55 @@
+P08 iteration 2 — local reproduction of the deployed revision 9251e2c
+Date: 2026-11-30. Detached git worktree of origin/main in a scratch directory (the user's checkout was not touched).
+Node v22.19.0, npm 10.9.3, postgres (PostgreSQL) 18.4 (throwaway cluster, ICU es-CO, port 54330).
+
+== npm ci
+
+added 119 packages in 6s
+
+== npm run build
+computing gzip size...
+../public/index.html                   0.40 kB │ gzip:   0.27 kB
+../public/assets/index-ut7iXz_W.css   27.01 kB │ gzip:   4.35 kB
+../public/assets/index-FliW_7gA.js   372.85 kB │ gzip: 107.35 kB
+
+[32m✓ built in 226ms[39m
+
+== Comparison with Production
+Production https://vetcare-mvp.vercel.app/ references: assets/index-FliW_7gA.js assets/index-ut7iXz_W.css 
+Local build of 9251e2c produces:           assets/index-FliW_7gA.js assets/index-ut7iXz_W.css 
+-> identical content-hashed names: the client in Production is the build of 9251e2c.
+
+== npm test (project suite of 9251e2c)
+# tests 301
+# pass 301
+# fail 0
+# skipped 0
+# todo 0
+
+== QA suite of 9251e2c (iteration 1, 143 tests)
+# tests 143
+# pass 143
+# fail 0
+# skipped 0
+# todo 0
+
+== Browser suite of 9251e2c: not run locally (its config fixes ports 3000/5173, not used on this machine); executed green on GitHub (run 42907160509, step 10)
+
+== Current QA suite (iteration 1 + the 98 iteration-2 tests of P07, from dev 4820855) run against the code of 9251e2c
+# tests 241
+# pass 235
+# fail 6
+# skipped 0
+# todo 0
+Failures (all explained by changes that exist on dev but are not deployed):
+  not ok 1 - TEST-VS-001 AC-038: a provider's name finds its offerings, case- and accent-insensitively, once each
+  not ok 8 - TEST-AS-018 BR-052 AC-134: "Patitas" is a partial match of both "Clínica Patitas" and "Clínica Patitas Norte"
+  not ok 9 - TEST-AS-019 BR-052 AC-134: the full name "Clínica Patitas Norte" also partially matches "Clínica Patitas", so both are listed
+  not ok 10 - TEST-AS-040 BR-052 ARCHITECTURE_V4 §4 row 4: "centro" is a distinctive name word, so "Centro" finds Clínica Centro
+  not ok 5 - TEST-AS-024 BR-042 (CR-P06-002): an offering question naming a provider uses the provider-name matching
+  not ok 6 - TEST-UT-106 DEF-101 AC-149 P04-ASM-032: pauses fall between phrases, never inside a price, a time or "a. m."
+  -> TEST-VS-001, TEST-AS-024: search by provider name (CR-P06-002, 2026-11-29) is not deployed.
+  -> TEST-AS-018, -019, -040: the DEF-103 decision (BR-052 as written, 2026-11-30) is not deployed; Production keeps the 'most specific name wins' rule.
+  -> TEST-UT-106: fails only at its first assertion, 'the answer is still read phrase by phrase'. Phrase-by-phrase reading came with the V4 redesign (ea8882d), which is not deployed; 9251e2c speaks the whole answer as one utterance.
+     The same test without that assertion passes on 9251e2c (prices and times spoken whole, nothing lost): ok 1 - TEST-UT-106, # pass 1 # fail 0.
+     So DEF-101 does not exist in Production and AC-149 / P04-ASM-032 hold there.

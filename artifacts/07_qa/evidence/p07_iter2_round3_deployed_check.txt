@@ -1,0 +1,28 @@
+P07 iteration 2, round 3 — read-only check of the deployed application
+Date: 2026-11-30 (America/Bogota)
+Method: unauthenticated HTTP GET requests (curl) only. No sign-in, no data written.
+
+GET https://vetcare-mvp.vercel.app/            -> 200, loads /assets/index-FliW_7gA.js (372 851 bytes)
+GET https://vetcare-mvp.vercel.app/api/health  -> 200 {"status":"ok"}
+
+Text found in the deployed client bundle (count of occurrences):
+  "Puedes preguntarme, por ejemplo"   1   assistant greeting with examples (US-040)
+  "SpeechRecognition"                 1   voice input (US-034, US-035)
+  "speechSynthesis"                   1   spoken answers (US-041, US-042)
+  "Escuchar"                          1   listen buttons (US-042)
+  "Mis mascotas"                      1   pets (US-004 to US-007)
+  "Reprogramar"                       1   reschedule (US-023, US-024)
+  "--vc-"                             0   V4 identity layer (commits of 2026-11-19) absent
+  "Servicio, producto o proveedor"    0   CR-P06-002 search label (2026-11-29, uncommitted) absent
+  "onPause"                           0   phrase-by-phrase speech (ea8882d, source of DEF-101) absent
+
+origin/main head at check time: 9251e2c (2026-11-10, "Merge pull request #15 from Jfonsecai/dev").
+
+Reading:
+- Iteration-2 features are deployed: assistant, voice input, spoken answers, pets, reschedule.
+- The deployed build predates the V4 redesign: the greeting already has examples and speech is not split
+  into phrases, so DEF-101 and DEF-102 (introduced on 2026-11-19 in dev) are not in the deployed version.
+- Changes on local dev since then (V4 redesign, the 2026-11-29 audit fixes, CR-P06-002, the P07.3 fixes and
+  the DEF-103 decision) are not deployed.
+- That the bundle corresponds exactly to 9251e2c was not proven (no rebuild and hash comparison); it is
+  consistent with it.

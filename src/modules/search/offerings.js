@@ -59,7 +59,8 @@ function searchResult(row) {
 /**
  * IF-007 / IF-045 search query, shared by the text search, the voice search and the assistant
  * (BR-042: voice adds no other matching). `q` is already validated and trimmed; `species` is a
- * SpeciesFilter. Removed offerings are excluded (CR-029).
+ * SpeciesFilter. Removed offerings are excluded (CR-029). The text matches the offering name or the
+ * provider's public name (P02-ASM-013 as amended 2026-11-29), the same for all three callers.
  */
 export async function searchOfferings(db, { q, species = 'all' }) {
   // Text and species both apply (AC-086); "all" adds no condition (AC-043).
@@ -75,8 +76,10 @@ export async function searchOfferings(db, { q, species = 'all' }) {
               p.provider_id, p.public_name, p.provider_type
          FROM offering o
          JOIN provider_profile p ON p.provider_id = o.provider_id
-        WHERE translate(lower(o.name), '${ACCENT_FROM}', '${ACCENT_TO}')
-              LIKE '%' || translate(lower($1), '${ACCENT_FROM}', '${ACCENT_TO}') || '%' ESCAPE E'\\\\'
+        WHERE (translate(lower(o.name), '${ACCENT_FROM}', '${ACCENT_TO}')
+               LIKE '%' || translate(lower($1), '${ACCENT_FROM}', '${ACCENT_TO}') || '%' ESCAPE E'\\\\'
+               OR translate(lower(p.public_name), '${ACCENT_FROM}', '${ACCENT_TO}')
+               LIKE '%' || translate(lower($1), '${ACCENT_FROM}', '${ACCENT_TO}') || '%' ESCAPE E'\\\\')
           AND o.removed_at IS NULL${speciesCondition}`,
     params,
   );

@@ -127,3 +127,7 @@ US-012 can be considered validated with warnings: both required criteria pass wi
 ## 13. Corrective Actions and Retest Guidance
 
 No failed or blocking finding. Follow-ups: F-04 — manual pass of the dialog (evidence: a short written record of the keyboard sequence and the screen-reader announcement, plus a screenshot at 375 px and 1280 px); F-08 — after applying migration 002 on Neon, remove a test service with an upcoming appointment through the deployed UI and confirm the cancelled state in both appointment lists.
+
+## 14. Addendum (2026-11-29) — migration 002 on Neon
+
+The team verified on 2026-11-29 that `migrations/002_iteration2_removal.sql` is applied on the Neon database used by the deployment. This closes the Neon part of F-08. Evidence: the team's verification (Casaviejas); this record did not access Neon itself. The status of the local development database `vetcare_dev` is not covered by this addendum.

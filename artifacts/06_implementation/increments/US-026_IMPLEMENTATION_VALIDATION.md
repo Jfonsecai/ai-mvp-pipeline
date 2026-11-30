@@ -23,3 +23,17 @@
 | `git diff --check` | PASS. |
 
 Keyboard/screen-reader review, hosted runtime validation, and PostgreSQL-backed verification remain follow-ups; this result is not a release sign-off.
+
+## Addendum (2026-11-29) — PostgreSQL tests executed
+
+The PostgreSQL cases that were skipped in this report were run on a throwaway PostgreSQL 18 (ICU `es-CO`) with the real migrations:
+
+| Check | Result |
+|---|---|
+| `node --test tests/booking.test.js tests/booking-reschedule.database.test.js` | PASSED — 17/17, 0 skipped |
+| `npm test` | PASSED — 312/312, 0 skipped |
+
+- **AC-067** is now **PASS**, no longer NOT_RUN. The test `AC-060 / AC-061: owner moves appointment and both appointment views show the persisted new time` also covers the provider's move: provider context, `POST /api/provider/appointments/:id/reschedule` → 200, the new time in both lists, and the stored UTC value.
+- **AC-068** is now **PASS**. The test `US-026 / EDGE-010: provider cannot reschedule an appointment that has started or was cancelled` returns 409 `APPOINTMENT_NOT_CHANGEABLE`.
+
+The status stays **PASS_WITH_WARNINGS**. The remaining follow-ups are the keyboard/screen-reader review and the hosted runtime.

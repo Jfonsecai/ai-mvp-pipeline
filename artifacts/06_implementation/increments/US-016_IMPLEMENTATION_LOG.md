@@ -123,3 +123,14 @@ The documented API/UX screen is shared with US-017 and includes a species filter
 - Commands/results: focused search tests 10/10; `npm test` 129/129; `npm run build` passed; `git diff --check` passed.
 - Explicit exclusion: no US-017 species filter; no US-018 profile, booking or ordering behavior.
 - Independent checks requested: compare endpoint query/response with API_SPEC, verify authorization/data scope and result details, inspect initial/loading/error/empty UI states, and check no species-filter behavior has entered the change.
+
+## 13. Addendum (2026-11-29) — search by provider name (CR-P06-002)
+
+Commit `ea8882d` (2026-11-19) added matching on the provider's public name to the typed search, behind a flag (`includeProviderNames`) that only `GET /api/search` turned on. The team accepted the behavior as a requirement on 2026-11-29 (`artifacts/03_planning/CHANGE_REQUEST_CR-P06-002.md`; AC-038 and P02-ASM-013 amended).
+
+Changes:
+- `src/modules/search/offerings.js`: the flag is removed. `searchOfferings` always matches the offering name or the provider's public name, so the typed search, the voice search and the assistant share the same matching (BR-042).
+- `client/src/pages/OwnerSearch.jsx`: the field label is «Servicio, producto o proveedor». The initial text and the empty-field error mention providers.
+- `tests/search-provider-name.database.test.js` (new, 7 tests).
+
+Results: full suite with a throwaway PostgreSQL 321/321; without a database 211 pass, 110 skipped; build passed. Re-validation: `US-016_IMPLEMENTATION_VALIDATION_V2.md`.

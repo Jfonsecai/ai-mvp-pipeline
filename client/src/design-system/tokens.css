@@ -6,6 +6,9 @@
  * Note: breakpoint tokens cannot be used inside @media queries (CSS limitation); they document the
  * values, and media queries must repeat 768px / 1024px as written in UX_SPEC 4.5.
  * tests/design-tokens.test.js checks this file against UX_SPEC section 4.
+ * Amended 2026-11-29 (ARCHITECTURE_V4 §19.1): these are the base tokens used by global.css. The V4 visual
+ * layer, identity.css (loaded last), overrides them with its own palette (`--vc-*`, documented in
+ * UX_SPEC_V4) and may use raw values.
  */
 :root {
 

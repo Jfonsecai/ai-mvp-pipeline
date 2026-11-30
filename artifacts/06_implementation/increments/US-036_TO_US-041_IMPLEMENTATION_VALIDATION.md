@@ -67,3 +67,34 @@ The log matches the code; §5.3 and §5.4 record the defects found during implem
 ## 8.13 Retest Guidance
 
 After deployment: on Chrome desktop and Android, ask one question by voice and listen to the answer; record the question, the displayed answer and whether it was read aloud in Spanish.
+
+## 8.14 Addendum (2026-11-29) — US-038 and search by provider name
+
+From commit `ea8882d` (2026-11-19) until 2026-11-29, the assistant's offering answers did not match provider names, while the typed search did. That broke the «same matching» part of BR-042 and FR-045. CR-P06-002 made the shared search always match the provider name.
+
+Evidence: `tests/search-provider-name.database.test.js`. «¿Qué servicios ofrece Clínica Patitas?» returns an `offerings` answer with that clinic's two services. With the previous code, this test fails.
+
+Known limit, recorded and not changed: the assistant removes periods before searching, so «¿Qué servicios ofrece Dr. Huesos?» searches «Dr Huesos» and finds nothing (`US-016_IMPLEMENTATION_VALIDATION_V2.md`, W-01). The status of this report does not change.
+
+## 8.15 Addendum (2026-11-30) — findings of P07 (iteration 2)
+
+P07 tested these stories in a browser with the speech APIs simulated (`artifacts/07_qa/TEST_ANALYSIS_REPORT_V2.md`). It found two regressions introduced after this validation, both corrected in P07.3 (`artifacts/07_qa/BUG_FIX_REPORT_V2.md`):
+- **DEF-101 (US-041, AC-149, MAJOR):** since commit `ea8882d` (2026-11-19), spoken answers were cut inside prices and times («45.» + «000 pesos»). Corrected in `client/src/voice/speech.js`. Regression tests TEST-UT-106 and TEST-E2E-110.
+- **DEF-102 (US-040, AC-148, MINOR):** since commit `1e70077` (2026-11-19), the greeting had no example questions. The UX_SPEC_V3 text was restored in `OwnerAssistant.jsx`. Regression test TEST-E2E-111.
+
+Still open:
+- **DEF-103 (US-037, AC-134, MINOR):** the «most specific name wins» rule of this implementation, and the extra ignored words (`centro`, articles), are not in ARCHITECTURE_V4. ARCHITECTURE_V4 itself differs from BR-052. A team decision is pending.
+
+The status of this report does not change.
+
+## 8.16 Addendum (2026-11-30) — DEF-103 decided: provider names follow BR-052
+
+The team chose BR-052 as written. P07.3 round 3 changed `matchProviders` in `src/modules/assistant/intents.js`:
+- **Matching.** Every provider whose whole name, or at least one distinctive name word, appears in the question is a match. With several matches the assistant lists them (AC-134).
+- **Removed.** The «most specific name wins» rule of this implementation is gone, and `centro` is no longer ignored.
+- **Generic words.** `doctor` and `doctora` were added to the generic words.
+- **Docs.** ARCHITECTURE_V4 §4 row 4 was reworded and §19.5 added.
+- **Behavior change for US-037.** With «Clínica Patitas» and «Clínica Patitas Norte», a question naming either one now lists both.
+- **Tests.** `tests/assistant.test.js` was updated. The QA suite passes 241/241 and the project suite 321/321 (`artifacts/07_qa/BUG_FIX_REPORT_V2.md`, round 3).
+
+The status of this report does not change.

@@ -102,7 +102,7 @@ Unchanged (ADR-002 modular monolith). COMP-013 is a new backend module; COMP-014
 | 1. `action_request` | **(v4.1)** An appointment action verb (`agend`, `reserv`, `cancel`, `reprogram`, `cambia`) together with `cita` or `turno`, or a leading imperative (`agenda`, `reserva`, `cancela`, `reprograma`). Link `search` for `agend`/`reserv`; `owner_appointments` for `cancel`/`reprogram`/`cambia`. Purchase words (`compr`, `pedir`, `vend`) are **not** actions: they are offering words (rule 6), because ordering is deferred. (BR-045, AC-129) |
 | 2. `help` | `ayuda`, `que puedo (preguntar|hacer)`, `que sabes`, `como funciona`. (AC-145) |
 | 3. `my_appointments` | `mi cita`, `mis citas`, `proxima cita`, `cuando es mi`, `tengo cita`. (AC-141 to AC-144) |
-| 4. provider detail | A provider name is found in the question (BR-052: every active provider whose normalized public name is contained in the question, or whose name tokens of 3+ letters, excluding `clinica`, `veterinaria`, `veterinario`, `vet`, all appear in it). With hour words (`horario`, `hora`, `abre`, `atiende`, `cierra`) → `provider_hours`; with contact words (`direccion`, `donde`, `queda`, `telefono`, `contacto`, `correo`, `llamar`) → `provider_contact`; several providers → `several_matches`; a detail word but no provider → `no_match`. |
+| 4. provider detail | A provider name is found in the question (BR-052, partial match, reworded 2026-11-30 for DEF-103: every active provider whose normalized public name appears in the question as whole words, or at least one of whose distinctive name words appears in it; a distinctive word has 3+ letters and is not `clinica`, `veterinaria`, `veterinario`, `vet`, `doctor`, `doctora` or a function word `del`, `los`, `las`, `con`, `por`, `para`, `una`, `unos`, `unas`; all matches are listed, see §19.5). With hour words (`horario`, `hora`, `abre`, `atiende`, `cierra`) → `provider_hours`; with contact words (`direccion`, `donde`, `queda`, `telefono`, `contacto`, `correo`, `llamar`) → `provider_contact`; several providers → `several_matches`; a detail word but no provider → `no_match`. |
 | 5. `providers` | Provider words (`veterinari`, `clinica`, `proveedor`) with a list word (`hay`, `cuales`, `que`, `disponible`, `lista`). Type: `clinica(s)` → clinics; `independiente(s)` → independents; `domicilio`/`casa` → providers with an active service whose modality is `home` or `both` (BR-054). |
 | 6. `offerings` | Offering words (`quien ofrece`, `donde (hay|venden|ofrecen|compro|consigo)`, `compr`, `pedir`, `vend`, `cuanto (cuesta|vale)`, `precio`, `valor`, `servicio`, `producto`, `hay`) and a non-empty remainder: the text after removing these words and question words (`quien`, `que`, `cual(es)`, `cuanto`, `donde`, `hay`, `ofrece(n)`, `cuesta(n)`, `vale(n)`, `precio`, `valor`, `de`, `del`, `el`, `la`, `los`, `las`, `un`, `una`) is passed to the **same phrase interpreter as voice search** (IF-045: BR-043 species, BR-044 fillers) and then to the search function, including the BR-053 retry. Empty remainder → `fallback`. |
 | 7. `fallback` | Everything else, including medical questions (BR-046, AC-147). |
@@ -401,3 +401,88 @@ No REQUIRES_DECISION item.
 - [x] Decisions recorded (ADR-019 to -022) with alternatives; V3 constraints amended explicitly (CR-030).
 - [x] Assumptions explicit; no REQUIRES_DECISION.
 - [x] Parallel tracks and step 0 defined for a one-day sprint.
+
+## 19. Addendum (2026-11-29) — elements implemented after this version
+
+The V4 visual redesign and the local demo stack (commits `1e70077`, `ea8882d` of 2026-11-19, `origin/dev` `6e88d8b`) added the elements below without an architecture update. The loose-ends audit of 2026-11-29 found them, and the team decided to document them as they are. No code changed for this addendum.
+
+### 19.1 CR-012 amended for the V4 visual layer (team decision, 2026-11-29)
+
+CR-012 / ADR-013 required `client/src/design-system/tokens.css` to be the single source of visual values, with no raw colors or sizes in the styles. Since the V4 redesign, the client loads three style sheets in this order (`client/src/main.jsx`):
+
+| File | Role | Raw values |
+|---|---|---|
+| `tokens.css` | The 68 base tokens of `UX_SPEC_V2.md` §4, unchanged. | Only token definitions. |
+| `global.css` | Base styles; uses only those tokens. | None. `tests/design-tokens.test.js` enforces it. |
+| `identity.css` | **V4 visual layer** (`UX_SPEC_V4.md`). It overrides the base styles with the VetCare palette, the Inter font, photos, radii and spacing. It defines its own `--vc-*` custom properties for the palette. | Allowed. |
+
+**Amended rule.**
+- CR-012 still applies in full to `tokens.css` and `global.css`.
+- `identity.css` may use raw colors and lengths.
+- Its palette variables (`--vc-*` in `:root`) must equal the table in `UX_SPEC_V4.md` («Decisión 2026-11-29 — tokens y capa visual»).
+- `tests/design-tokens.test.js` checks that equality.
+- Every `var(--…)` in `identity.css` must be defined in `tokens.css` or in `identity.css`; the same test file checks it. It was added on 2026-11-29 after `.chip` was found using `var(--vc-border-input)`, which is defined nowhere. The browser then drew the day and time chip borders in the text color. The rule now uses `var(--color-border-input)`, the input-border token of `global.css`.
+- A palette change is made in `UX_SPEC_V4.md` first, then in `identity.css`.
+
+**Rationale.** Moving about 57 hex colors, 40 `rgba()` values and about 140 distinct lengths into tokens would either create one token per value or change the design by rounding to a scale. The team preferred to record the current layer.
+
+**Known limitation.** The visual values of V4 are not all centralized. A global change, such as a new spacing scale, has to be made by editing `identity.css`.
+
+### 19.2 External services used by the client
+
+None of these existed in V4 §4. All of them are reached by the **browser**; the API makes no outbound call.
+
+| Service | Where | When it is contacted | Data sent | Failure behavior |
+|---|---|---|---|---|
+| Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`) | `@import` at the top of `identity.css` | Every page load | The usual request data (IP address, user agent, referrer); no account data | The font stack falls back to `ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif`. |
+| Unsplash image CDN (`images.unsplash.com`) | `client/src/design-system/demo-images.js`, `identity.css`, `SignIn.jsx`, `AboutUs.jsx` | When a screen shows a picture: sign-in, about, pet cards, appointment cards, provider pages | The request data and the fixed photo id | Pictures are decorative and chosen from a fixed list by a hash of the record id. They are **not** photos of the user's pet or of the provider. The pet card hides a picture that fails to load. |
+| WhatsApp (`wa.me`) | Provider public profile (`ProviderPublicProfile.jsx`) | Only when the owner clicks the phone link (new tab, `noopener noreferrer`) | The provider's published phone; a 10-digit number is prefixed with `57` | Handled by WhatsApp. |
+| Gmail (`mail.google.com`) | Same | Only on click | The provider's published contact email | Requires a Google account in that browser. |
+| Google Maps (`www.google.com/maps/search`) | Same | Only on click | The provider's published address | Handled by Google Maps. |
+
+**Privacy (NFR-002, NFR-007).**
+- The links carry only data the provider made public, and only when the owner clicks them.
+- Google Fonts and Unsplash receive the visitor's network metadata on page load. This is not covered by any requirement, and no consent text exists.
+- NFR-007 (audio, transcriptions and conversations not stored) is unaffected.
+
+**Availability.** Without these services, VetCare keeps working, with a fallback font and without pictures.
+
+### 19.3 Local Docker Compose demo stack (development only)
+
+`Dockerfile`, `.dockerignore` and `compose.yaml` define a **local** demo environment. They are not part of the production architecture: Vercel and Neon remain the only deployment (§5.5 of V2/V3), and Vercel does not use these files.
+
+| Compose service | Image / command | Role |
+|---|---|---|
+| `database` | `postgres:16-alpine`; database `vetcare_demo`; port `127.0.0.1:55432`; volume `vetcare_demo_data` | Disposable demo database. |
+| `migrate` | Project image (`node:22-bookworm-slim`, `npm ci`); `npm run migrate` | Applies `migrations/` to the demo database. |
+| `seed` | `node scripts/seed-demo.js` | Loads demo accounts, pets, offerings, appointments and orders. It refuses to run unless `NODE_ENV=development`, `DEMO_SEED=true` and the target is `database:5432/vetcare_demo`. |
+| `api` | `node scripts/dev-server.js`; host port `127.0.0.1:3002` | Express API against the demo database. |
+| `web` | Vite dev server with `API_PROXY_TARGET=http://api:3000`, `VITE_DEMO_MODE=true`; port `127.0.0.1:5173` | Client. Demo mode shows the demo-account buttons on sign-in. |
+
+All ports are bound to `127.0.0.1`. The credentials in `compose.yaml` and the demo password are demo-only values. How to use it: `docs/DEMO_DATA.md`.
+
+The seed also inserts 12 `product_order` rows, although ordering (US-027 to US-033) is DEFERRED and no screen or endpoint reads them. The team decided on 2026-11-29 to keep this as it is.
+
+### 19.4 Search matches the provider name (CR-P06-002, team decision 2026-11-29)
+
+COMP-008 `searchOfferings` (`src/modules/search/offerings.js`) matches the text against the offering name **or** the public name of its provider (`provider_profile.public_name`). The rules of P05-ASM-009 apply to both names: case- and accent-insensitive substring match, `ñ` kept distinct, LIKE metacharacters searched literally. The species filter and the exclusion of removed offerings (CR-029) apply as before. An offering is listed once even if both names match.
+
+- The typed search (IF-007), the voice search (IF-041) and the assistant (IF-042) call the same function with the same matching, so BR-042 holds.
+- Commit `ea8882d` (2026-11-19) had added the provider name behind a flag that only the typed search turned on. That broke BR-042 until this change removed the flag.
+- Known limit: the assistant removes periods from the question, so `Dr. Huesos` is searched as `Dr Huesos` and does not match. `tests/search-provider-name.database.test.js` records it.
+- Tests: `tests/search-provider-name.database.test.js` (7 tests).
+
+### 19.5 Provider-name matching in the assistant follows BR-052 (DEF-103, team decision 2026-11-30)
+
+P07 of iteration 2 found three different rules for recognizing a provider name in an assistant question (DEF-103):
+- BR-052: a partial match on the public name, every match listed;
+- the §4 row 4 text of this document: all distinctive name words must appear;
+- the code: the most specific match wins, and `centro` and articles are ignored.
+
+On 2026-11-30 the team chose **BR-052 as written**. §4 row 4 was reworded and `matchProviders` (`src/modules/assistant/intents.js`) changed accordingly:
+- **Rule.** A provider matches when its whole normalized name appears in the question as whole words, or when at least one distinctive word of its name does.
+- **Several matches.** All matching providers are returned: up to 5 are listed and the owner chooses (AC-134, EDGE-042). There is no "most specific" preference.
+- **Generic words.** `doctor` and `doctora` are generic name words, so a title alone does not match every «Doctor …» provider. Short function words are ignored for the same reason. `centro` is a distinctive word.
+- **Accepted consequence.** When one name contains another («Clínica Patitas», «Clínica Patitas Norte»), a question naming either lists both.
+- **Requirements.** BR-052, AC-134 and EDGE-042 are unchanged.
+- **Tests.** `tests/assistant.test.js`; QA TEST-AS-013 to -019 and TEST-AS-040 (`artifacts/07_qa/BUG_FIX_REPORT_V2.md`, round 3).

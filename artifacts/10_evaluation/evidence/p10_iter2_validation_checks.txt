@@ -1,0 +1,31 @@
+P10 iteration 2 — validator checks, 2026-11-30T08:18:30Z
+OK   eval_metrics.json parses
+OK   requirements sum = total (13)
+OK   production requirements sum = total
+OK   success criteria sum = total (11)
+OK   success id lists match counts
+OK   tests_passed 598 = 321+241+14+22
+OK   finding counts match id lists
+OK   EVAL-012: MD priority "HIGH" vs JSON HIGH
+OK   EVAL-013: MD priority "HIGH" vs JSON HIGH
+OK   EVAL-007: MD priority "MEDIUM" vs JSON MEDIUM
+OK   EVAL-014: MD priority "MEDIUM" vs JSON MEDIUM
+OK   EVAL-008: MD priority "LOW (reduced: browser suites now exist)" vs JSON LOW
+OK   EVAL-015: MD priority "LOW" vs JSON LOW
+OK   EVAL-016: MD priority "LOW" vs JSON LOW
+OK   EVAL-011: MD priority "LOW" vs JSON LOW
+OK   EVAL-017: MD priority "LOW" vs JSON LOW
+OK   EVAL-006: MD priority "LOW" vs JSON LOW
+OK   verdict agrees (NEEDS_ITERATION)
+OK   requirement totals in MD match JSON
+OK   success totals in MD match JSON
+OK   all 24 evidence_sources exist
+OK   P07 summary: 75 AC, 99.16 / 95.38
+OK   evaluator live smoke 9/9 recorded
+OK   P08 QA run on 9251e2c: 235 pass
+OK   P08 audit: body-parser high
+OK   P08 GitHub history present
+OK   docs/REQUIREMENTS_COVERAGE.md lists 13 capabilities (same unit as P10)
+OK   approved success criteria found in the visions: 11 (P01-SUCCESS-001, P01-SUCCESS-002, P01-SUCCESS-003, P01-SUCCESS-004, P01-SUCCESS-005, P01-SUCCESS-006, P01-SUCCESS-007, P01-SUCCESS-008, P01-SUCCESS-009, P01-SUCCESS-010, P01-SUCCESS-011)
+
+28 OK, 0 FAIL

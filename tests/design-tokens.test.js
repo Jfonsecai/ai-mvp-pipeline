@@ -1,4 +1,6 @@
-// ADR-013 / CR-012: tokens.css is the single source of visual values and must equal UX_SPEC section 4.
+// ADR-013 / CR-012: tokens.css holds the 68 base tokens and must equal UX_SPEC (V2) section 4; global.css
+// uses only those tokens. CR-012 as amended on 2026-11-29 (ARCHITECTURE_V4 §19.1): identity.css, the V4
+// visual layer, may use raw values, but its palette (`--vc-*` in :root) must equal the table in UX_SPEC_V4.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { UX_SPEC_PATH, read } from './helpers.js';
@@ -33,4 +35,25 @@ test('base styles use only tokens (no raw colors or sizes) - CR-012', () => {
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/@media[^{]+\{/g, '');
   assert.ok(!/\b\d+(\.\d+)?(px|rem|em)\b/.test(declarations), 'no raw lengths outside media-query breakpoints');
+});
+
+test('identity.css palette equals the UX_SPEC_V4 table - CR-012 as amended 2026-11-29', () => {
+  const spec = read('artifacts/04_ux/UX_SPEC_V4.md').replace(/\r\n/g, '\n');
+  const start = spec.indexOf('## Decisión 2026-11-29 — tokens y capa visual (CR-012)');
+  assert.ok(start >= 0, 'UX_SPEC_V4 section present');
+  const end = spec.indexOf('\n## ', start + 1);
+  const section = spec.slice(start, end === -1 ? undefined : end);
+  const documented = new Map([...section.matchAll(/^\| `--(vc-[a-z0-9-]+)` \| `([^`]+)` \|/gm)].map((m) => [m[1], m[2]]));
+  const root = read('client/src/design-system/identity.css').match(/:root\s*\{([^}]*)\}/)[1];
+  const defined = new Map([...root.matchAll(/--(vc-[a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+  assert.equal(documented.size, 16);
+  assert.deepEqual([...defined.keys()].sort(), [...documented.keys()].sort());
+  for (const [name, value] of documented) assert.equal(defined.get(name).toLowerCase(), value.toLowerCase(), `--${name}`);
+});
+
+test('identity.css only references custom properties that are defined', () => {
+  const identity = read('client/src/design-system/identity.css');
+  const defined = new Set([...`${read('client/src/design-system/tokens.css')}\n${identity}`.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+  const undefinedRefs = [...new Set([...identity.matchAll(/var\(\s*(--[a-z0-9-]+)/g)].map((m) => m[1]))].filter((name) => !defined.has(name));
+  assert.deepEqual(undefinedRefs, []);
 });

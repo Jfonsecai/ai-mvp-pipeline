@@ -1,0 +1,10 @@
+P07 iteration 2 — execution environment (2026-11-30)
+
+Machine:          Windows 10 Pro 10.0.19045 (local workstation)
+Node.js:          v22.19.0
+Test database:    throwaway local PostgreSQL 18.4 (x86_64-windows), database vetcare_test,
+                  locale provider ICU, locale es-CO (datcollate/datctype C), port 54330, every suite in its own schema
+Browser:          Playwright 1.65.0 Chromium (installed 2026-11-30 with the user's approval), headless
+Repository:       dev at 6e88d8b6f35fe61736b4cb3a6950ef43596ff1c8 plus the uncommitted work of 2026-11-29/30
+                  (loose-ends audit, CR-P06-002); see git status
+Hosted runtime:   not used (Vercel/Neon were not exercised by P07)

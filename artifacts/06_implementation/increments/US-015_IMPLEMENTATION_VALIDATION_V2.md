@@ -114,3 +114,7 @@ No failed or blocking finding. Follow-ups: F-10 — the team reviews the diff an
 ## 14. Addendum (2026-11-10): F-10 closed
 
 The team reviewed the exact wording of the five amended criteria and of `CHANGE_REQUEST_CR-P06-001.md` (chat, 2026-11-10: "La revisamos") and accepted it as written, so finding F-10 is closed. The final status is unchanged: **PASS_WITH_WARNINGS** (remaining warnings: F-07, F-08, and the follow-up of the moved clauses in US-027, US-028 and US-029). Nothing has been committed.
+
+## 15. Addendum (2026-11-29) — migration 002 on Neon
+
+The team verified on 2026-11-29 that `migrations/002_iteration2_removal.sql` is applied on the Neon database used by the deployment. This closes the Neon part of F-08. Evidence: the team's verification (Casaviejas); this record did not access Neon itself. The status of the local development database `vetcare_dev` is not covered by this addendum.

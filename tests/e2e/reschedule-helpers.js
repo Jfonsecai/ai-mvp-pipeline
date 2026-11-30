@@ -37,6 +37,8 @@ export async function signInAndOpenReschedule(page) {
   await page.getByRole('button', { name: 'Iniciar sesión' }).click();
   await expect(page.getByRole('alert')).toContainText('No pudimos iniciar sesión');
   await expect(page).toHaveURL(/\/sign-in$/);
+  // After a failure the chosen type is kept (UX_SPEC_V2 SCR-UX-001); only the password is retyped.
+  await expect(page.getByRole('radio', { name: 'Dueño de mascota' })).toBeChecked();
 
   await page.getByLabel('Contraseña').fill(state.password);
   await page.getByRole('button', { name: 'Iniciar sesión' }).click();

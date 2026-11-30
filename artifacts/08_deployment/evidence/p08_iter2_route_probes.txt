@@ -1,0 +1,12 @@
+P08 iteration 2 — unauthenticated route probes against https://vetcare-mvp.vercel.app (2026-11-30T07:45:18Z)
+No cookie is sent, so every guarded route must answer 401 UNAUTHENTICATED before doing anything; an absent route answers 404 NOT_FOUND.
+GET /api/owner/pets -> {"code":"UNAUTHENTICATED"} HTTP 401
+GET /api/provider/working-hours -> {"code":"UNAUTHENTICATED"} HTTP 401
+GET /api/provider/offerings -> {"code":"UNAUTHENTICATED"} HTTP 401
+GET /api/owner/appointments/00000000-0000-4000-8000-000000000000/reschedule-context -> {"code":"UNAUTHENTICATED"} HTTP 401
+GET /api/provider/appointments/00000000-0000-4000-8000-000000000000/reschedule-context -> {"code":"UNAUTHENTICATED"} HTTP 401
+GET /api/search?q=vacuna -> {"code":"UNAUTHENTICATED"} HTTP 401
+POST /api/assistant/messages -> {"code":"UNAUTHENTICATED"} HTTP 401
+POST /api/search/voice -> {"code":"UNAUTHENTICATED"} HTTP 401
+POST /api/owner/appointments/00000000-0000-4000-8000-000000000000/reschedule -> {"code":"UNAUTHENTICATED"} HTTP 401
+GET /api/route-that-does-not-exist -> {"code":"NOT_FOUND"} HTTP 404
