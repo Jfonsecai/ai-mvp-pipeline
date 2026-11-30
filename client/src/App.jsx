@@ -20,6 +20,7 @@ import AboutUs from './pages/AboutUs.jsx';
 import PublishService from './pages/PublishService.jsx';
 import PublishProduct from './pages/PublishProduct.jsx';
 import OrderProduct from './pages/OrderProduct.jsx';
+import OwnerOrders from './pages/OwnerOrders.jsx';
 
 const homePath = (type) => type === 'owner' ? '/owner/home' : '/provider/appointments';
 
@@ -41,10 +42,10 @@ function GuestOnly({ session, children }) {
 function RolePage({ session, role, children, onSignedOut }) {
   if (session.state !== 'active') return <Navigate to="/sign-in" replace />;
   if (session.accountType !== role) return <Navigate to="/not-found" replace />;
-  return <SignedInScreen accountType={role} onSignedOut={onSignedOut}>{children}</SignedInScreen>;
+  return <SignedInScreen accountType={role} features={session.features || []} onSignedOut={onSignedOut}>{children}</SignedInScreen>;
 }
 
-function SignedInScreen({ accountType, children, onSignedOut }) {
+function SignedInScreen({ accountType, features = [], children, onSignedOut }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const buttonRef = useRef(null);
@@ -87,6 +88,7 @@ function SignedInScreen({ accountType, children, onSignedOut }) {
     if (label === 'Asistente') return <svg {...common}><path d="M12 3a8 8 0 0 0-4.6 14.5L7 21l4-2a9 9 0 0 0 1 .1 8 8 0 1 0 0-16Z"/><path d="M9 12h.01M12 12h.01M15 12h.01"/></svg>;
     if (label === 'Mis citas' || label === 'Citas') return <svg {...common}><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M4 9h16M8 13h3M8 17h3"/></svg>;
     if (label === 'Mis mascotas') return <svg {...common}><path d="M12 20c-4.5 0-8-2.4-8-5.5S7.6 9 12 9s8 2.4 8 5.5S16.5 20 12 20Z"/><circle cx="5" cy="7" r="1.6"/><circle cx="9" cy="4.5" r="1.6"/><circle cx="15" cy="4.5" r="1.6"/><circle cx="19" cy="7" r="1.6"/></svg>;
+    if (label === 'Mis pedidos') return <svg {...common}><path d="M4 7h16l-1 13H5L4 7Z"/><path d="M9 7a3 3 0 0 1 6 0M8 11v.01M16 11v.01"/></svg>;
     if (label === 'Catálogo') return <svg {...common}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 6h16M8 10h7M8 14h8"/></svg>;
     if (label === 'Horario') return <svg {...common}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>;
     return <svg {...common}><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0M19 4l1 1 2-2"/></svg>;
@@ -106,6 +108,7 @@ function SignedInScreen({ accountType, children, onSignedOut }) {
         <NavLink to="/owner/assistant">{iconFor('Asistente')}<span>Asistente</span></NavLink>
         <NavLink to="/owner/appointments">{iconFor('Mis citas')}<span>Mis citas</span></NavLink>
         <NavLink to="/owner/pets">{iconFor('Mis mascotas')}<span>Mis mascotas</span></NavLink>
+        {features.includes('orders') && <NavLink to="/owner/orders">{iconFor('Mis pedidos')}<span>Mis pedidos</span></NavLink>}
       </nav>}
       <div className="account-menu" data-account-menu>
         <button ref={buttonRef} className="button-secondary" type="button" aria-label="Cuenta" aria-expanded={menuOpen} aria-controls="account-menu-panel" onClick={() => setMenuOpen((open) => !open)}><span className="account-menu-label">Cuenta</span><PawMark className="account-brand-mark" /></button>
@@ -157,7 +160,7 @@ function RoutedApp({ session, setSession, onSignedOut }) {
   return <Routes>
     <Route path="/estado-tecnico" element={<TechnicalStatus />} />
     <Route path="/about" element={session.state === 'active'
-      ? <SignedInScreen accountType={session.accountType} onSignedOut={onSignedOut}><AboutUs accountType={session.accountType} /></SignedInScreen>
+      ? <SignedInScreen accountType={session.accountType} features={session.features || []} onSignedOut={onSignedOut}><AboutUs accountType={session.accountType} /></SignedInScreen>
       : <Navigate to="/sign-in" replace />} />
     <Route path="/" element={<SessionHome session={session} />} />
     <Route path="/sign-in" element={session.state === 'active'
@@ -166,6 +169,9 @@ function RoutedApp({ session, setSession, onSignedOut }) {
     <Route path="/owner/sign-up" element={<GuestOnly session={session}><OwnerSignUp onAuthenticated={setSession} /></GuestOnly>} />
     <Route path="/provider/sign-up" element={<GuestOnly session={session}><ProviderSignUp onAuthenticated={setSession} /></GuestOnly>} />
     <Route path="/owner/home" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerSearch features={session.features || []} /></RolePage>} />
+    <Route path="/owner/orders" element={session.features?.includes('orders')
+      ? <RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerOrders /></RolePage>
+      : <Navigate to="/owner/home" replace />} />
     <Route path="/owner/products/:productId/order" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OrderProduct /></RolePage>} />
     <Route path="/owner/assistant" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerAssistant /></RolePage>} />
     <Route path="/owner/appointments" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerAppointments /></RolePage>} />

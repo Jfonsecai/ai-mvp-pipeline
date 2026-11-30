@@ -20,7 +20,7 @@ Evidencia:
 
 ## Capacidades no disponibles
 
-- **Pedidos de productos (NOT_IMPLEMENTED, diferido):** no hay rutas de API ni flujo de compra. El catálogo publica y muestra productos; la tabla `product_order` existe sin uso en la aplicación. Diferido, no cancelado (P01-OOS-016).
+- **Pedidos de productos (parcial en este repositorio):** US-027 permite pedir un producto y US-029 consultar pedidos del dueño si el interruptor `orders` está activo. Producción (`9251e2c`) no tiene estos cambios. La vista de pedidos del proveedor (US-028), cambios de estado (US-030), cancelaciones (US-031/US-032) y gestión de disponibilidad (US-033) siguen pendientes.
 - **Fuera del alcance de la iteración 1:** pagos, notificaciones, reseñas y calificaciones, seguimiento en tiempo real, verificación de proveedores, otras ciudades, cuentas administrativas y gestión de personal o capacidad de las clínicas.
 - **Fuera del alcance de la iteración 2:**
   - el asistente es solo de consulta: no agenda, no cancela, no reprograma y no hace pedidos (P01-OOS-011);
@@ -64,7 +64,7 @@ Evidencia:
 - **Valores visuales no centralizados (solo en `dev`):**
   - `identity.css` usa colores y medidas directamente en lugar de tokens. CR-012 se enmendó para permitirlo (ARCHITECTURE_V4 §19.1).
   - Solo la paleta `--vc-*` está documentada en UX_SPEC_V4 y verificada por una prueba.
-- **Semilla de demostración con pedidos:** `scripts/seed-demo.js` (solo en Docker local) inserta 12 pedidos en `product_order`, aunque los pedidos están diferidos y ninguna pantalla los muestra. El equipo decidió mantenerlo así (2026-11-29).
+- **Semilla de demostración con pedidos:** `scripts/seed-demo.js` (solo en Docker local) inserta 12 pedidos para mostrar la vista del dueño US-029. El Compose local habilita `orders`; consulte [DEMO_DATA](DEMO_DATA.md). Las acciones del proveedor permanecen pendientes.
 - **Configuración de Vercel:**
   - `vercel.json` usa `builds` y `routes`;
   - el punto de entrada de Vercel es `src/index.js`, que importa `express` sin usarlo para que Vercel lo reconozca;

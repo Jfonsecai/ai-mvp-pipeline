@@ -11,13 +11,23 @@ const PRODUCT = '22222222-2222-4222-8222-222222222222';
 const PROVIDER = '11111111-1111-4111-8111-111111111111';
 const row = { id: PRODUCT, name: 'Alimento', species: 'cat', price_cop: 45000, available: true, removed_at: null, provider_id: PROVIDER, provider_type: 'clinic', provider_name: 'Clínica Vet' };
 
-function makeDb(product = row) {
-  const sessions = fakeSessionDb({ owner: { account_id: OWNER, account_type: 'owner', last_seen_at: new Date('2026-11-30T11:55:00Z'), absolute_expires_at: new Date('2026-11-30T20:00:00Z'), ended_at: null } });
+function makeDb(product = row, orders = []) {
+  const sessions = fakeSessionDb({
+    owner: { account_id: OWNER, account_type: 'owner', last_seen_at: new Date('2026-11-30T11:55:00Z'), absolute_expires_at: new Date('2026-11-30T20:00:00Z'), ended_at: null },
+    other: { account_id: '44444444-4444-4444-8444-444444444444', account_type: 'owner', last_seen_at: new Date('2026-11-30T11:55:00Z'), absolute_expires_at: new Date('2026-11-30T20:00:00Z'), ended_at: null },
+    provider: { account_id: PROVIDER, account_type: 'provider', last_seen_at: new Date('2026-11-30T11:55:00Z'), absolute_expires_at: new Date('2026-11-30T20:00:00Z'), ended_at: null },
+  });
   const state = { inserted: null };
   return {
     state,
     query(text, params = []) {
       if (/^\s*SELECT s\.account_id/.test(text) || /^\s*UPDATE session SET last_seen_at/.test(text)) return sessions.query(text, params);
+      if (/FROM product_order po/.test(text)) {
+        assert.match(text, /JOIN offering o ON o\.id = po\.product_id AND o\.provider_id = po\.provider_id/);
+        assert.doesNotMatch(text, /o\.removed_at IS NULL/);
+        assert.match(text, /ORDER BY po\.placed_at DESC/);
+        return { rows: params[0] === OWNER ? orders : [] };
+      }
       if (/SELECT o\.id, o\.name, o\.species/.test(text)) {
         assert.match(text, /p\.provider_id/);
         assert.match(text, /p\.provider_id = o\.provider_id/);
@@ -80,6 +90,28 @@ test('AC-089: unavailable or removed products cannot be ordered', async () => {
     assert.equal(response.status, 409);
     assert.deepEqual(await response.json(), { code: 'PRODUCT_UNAVAILABLE' });
   }
+});
+
+test('US-029 IF-029: owner order list returns details including soft-removed products and scopes by session owner', async () => {
+  const placedAt = new Date('2026-11-29T18:30:00Z');
+  const fixture = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', product_id: PRODUCT, product_name: 'Alimento retirado', provider_id: PROVIDER, provider_type: 'clinic', provider_name: 'Clínica Vet', quantity: 2, unit_price_cop: 45000, total_cop: 90000, delivery_address: 'Calle 1 # 2', status: 'in_delivery', placed_at: placedAt };
+  const request = await open(makeDb(row, [fixture]));
+  const response = await request('/api/owner/orders', { headers });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { orders: [{ id: fixture.id, product: { id: PRODUCT, name: 'Alimento retirado' }, provider: { id: PROVIDER, name: 'Clínica Vet', type: 'clinic' }, quantity: 2, unitPriceCop: 45000, totalCop: 90000, deliveryAddress: 'Calle 1 # 2', status: 'in_delivery', placedAt: placedAt.toISOString() }] });
+
+  const otherOwner = await request('/api/owner/orders', { headers: { ...headers, cookie: 'vetcare_session=other' } });
+  assert.deepEqual(await otherOwner.json(), { orders: [] });
+});
+
+test('US-029 IF-029 is owner-only and hidden when the orders switch is off', async () => {
+  const request = await open(makeDb());
+  const provider = await request('/api/owner/orders', { headers: { ...headers, cookie: 'vetcare_session=provider' } });
+  assert.equal(provider.status, 404); // wrong account type is indistinguishable from an unavailable route
+  const disabled = await open(makeDb(), []);
+  const response = await disabled('/api/owner/orders', { headers });
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { code: 'NOT_FOUND' });
 });
 
 test('ordering operations stay hidden when the orders switch is off', async () => {

@@ -1,6 +1,6 @@
 # API
 
-La API HTTP de Express se monta bajo `/api`. Los métodos, las rutas y los controles de acceso se verificaron por inspección de los registros de rutas y de los handlers. El 2026-11-30 un script comparó esta tabla con las rutas registradas en `src/`: hay 35 en el código y 35 en la tabla, sin diferencias. Producción tiene las mismas 35 rutas; P08 comprobó que las de la iteración 2 responden `UNAUTHENTICATED` sin sesión. El contrato vigente está en `artifacts/05_architecture/API_SPEC_V2.yaml`; esta tabla resume las rutas registradas y su uso desde el frontend.
+La API HTTP de Express se monta bajo `/api`. El contrato vigente está en `artifacts/05_architecture/API_SPEC_V2.yaml`; esta tabla resume las rutas registradas y su uso desde el frontend. Las rutas de pedidos requieren el interruptor `orders` además de una sesión de dueño.
 
 | Método | Ruta | Acceso / notas |
 |---|---|---|
@@ -24,6 +24,8 @@ La API HTTP de Express se monta bajo `/api`. Los métodos, las rutas y los contr
 | GET | `/api/search` | Dueño autenticado. El texto se busca en el nombre del servicio o producto y en el nombre público del proveedor (CR-P06-002), sin distinguir mayúsculas ni tildes. En producción (`9251e2c`) solo se busca por el nombre del servicio o producto. |
 | GET | `/api/providers/:providerId` | Dueño autenticado. |
 | GET | `/api/services/:serviceId/booking-context` | Dueño autenticado. |
+| GET | `/api/products/:productId/order-context` | Dueño autenticado; requiere `orders` (US-027). |
+| GET, POST | `/api/owner/orders` | Dueño autenticado; listar sus pedidos (US-029) y crear un pedido (US-027); requiere `orders`. |
 | GET, POST | `/api/owner/appointments` | Dueño autenticado. |
 | GET | `/api/provider/appointments` | Proveedor autenticado. |
 | POST | `/api/provider/appointments/:appointmentId/cancel` | Proveedor autenticado; solo su cita futura programada. Conserva el registro como cancelado y lo devuelve actualizado; el dueño lo ve como cancelado en sus citas. |
@@ -35,6 +37,6 @@ La API HTTP de Express se monta bajo `/api`. Los métodos, las rutas y los contr
 | POST | `/api/search/voice` | Dueño autenticado; interpreta la búsqueda por voz y devuelve los mismos resultados que la búsqueda escrita con ese texto (BR-042). |
 | POST | `/api/assistant/messages` | Dueño autenticado. Devuelve respuestas informativas del asistente: texto, hasta 5 elementos con su destino, y el total. No guarda la pregunta (BR-050). En producción, los nombres de proveedor se reconocen con la regla anterior a DEF-103. |
 
-El frontend usa las rutas de producto registradas, incluidos los CRUD de mascotas, perfiles, horarios, ofertas y citas. No hay endpoints registrados para pedidos. Cambiar el horario del proveedor puede producir cancelaciones automáticas según la lógica de reservas; véase [limitaciones](KNOWN_LIMITATIONS.md).
+El frontend usa las rutas de producto registradas, incluidos los CRUD de mascotas, perfiles, horarios, ofertas, citas y los flujos de pedido implementados para US-027 y US-029. La vista del proveedor y las operaciones para cambiar o cancelar pedidos aún están pendientes. Cambiar el horario del proveedor puede producir cancelaciones automáticas según la lógica de reservas; véase [limitaciones](KNOWN_LIMITATIONS.md).
 
 Los endpoints de salud no aparecen en el contrato de producto P05; se documentan como comportamiento operativo añadido (P06 IMPLEMENTATION_LOG, DEV-001), no como capacidades MVP. API y página técnica de estado se tratan como comportamiento no especificado en artefactos de producto. Las solicitudes mutantes están sujetas a protección de origen; no inferir que “público” implica ausencia de ese control.

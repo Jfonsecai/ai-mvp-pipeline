@@ -1,4 +1,4 @@
-// COMP-012 Ordering — US-027 (IF-027 order context and IF-028 place order).
+// COMP-012 Ordering — US-027 (IF-027/IF-028), US-029 (IF-029).
 import { Router } from 'express';
 import { Outcome } from '../../shared/outcomes.js';
 import { isUuid } from '../../shared/ids.js';
@@ -40,6 +40,22 @@ function order(row) {
 
 export function createOrderingRouter({ db, guard }) {
   const router = Router();
+  router.get('/owner/orders', guard({ role: 'owner', feature: 'orders' }), async (req, res) => {
+    const result = await db.query(
+      `SELECT po.id, po.product_id, o.name AS product_name,
+              po.provider_id, p.provider_type, p.public_name AS provider_name,
+              po.quantity, po.unit_price_cop, po.total_cop, po.delivery_address,
+              po.status, po.placed_at
+         FROM product_order po
+         JOIN offering o ON o.id = po.product_id AND o.provider_id = po.provider_id
+         JOIN provider_profile p ON p.provider_id = po.provider_id
+        WHERE po.owner_id = $1
+        ORDER BY po.placed_at DESC, po.id DESC`,
+      [req.session.accountId],
+    );
+    res.json({ orders: result.rows.map(order) });
+  });
+
   router.get('/products/:productId/order-context', guard({ role: 'owner', feature: 'orders' }), async (req, res) => {
     if (!isUuid(req.params.productId)) throw new Outcome('NOT_FOUND');
     const result = await db.query(
