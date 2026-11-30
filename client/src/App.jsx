@@ -170,7 +170,7 @@ function RoutedApp({ session, setSession, onSignedOut }) {
     <Route path="/provider/sign-up" element={<GuestOnly session={session}><ProviderSignUp onAuthenticated={setSession} /></GuestOnly>} />
     <Route path="/owner/home" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerSearch features={session.features || []} /></RolePage>} />
     <Route path="/owner/orders" element={session.features?.includes('orders')
-      ? <RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerOrders /></RolePage>
+      ? <RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerOrders features={session.features || []} /></RolePage>
       : <Navigate to="/owner/home" replace />} />
     <Route path="/owner/products/:productId/order" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OrderProduct /></RolePage>} />
     <Route path="/owner/assistant" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerAssistant /></RolePage>} />

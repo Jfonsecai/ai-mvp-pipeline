@@ -17,12 +17,12 @@ function makeDb(product = row, orders = []) {
     other: { account_id: '44444444-4444-4444-8444-444444444444', account_type: 'owner', last_seen_at: new Date('2026-11-30T11:55:00Z'), absolute_expires_at: new Date('2026-11-30T20:00:00Z'), ended_at: null },
     provider: { account_id: PROVIDER, account_type: 'provider', last_seen_at: new Date('2026-11-30T11:55:00Z'), absolute_expires_at: new Date('2026-11-30T20:00:00Z'), ended_at: null },
   });
-  const state = { inserted: null };
+  const state = { inserted: null, orders: [...orders] };
   return {
     state,
     query(text, params = []) {
       if (/^\s*SELECT s\.account_id/.test(text) || /^\s*UPDATE session SET last_seen_at/.test(text)) return sessions.query(text, params);
-      if (/FROM product_order po/.test(text)) {
+          if (/FROM product_order po/.test(text)) {
         assert.match(text, /JOIN offering o ON o\.id = po\.product_id AND o\.provider_id = po\.provider_id/);
         assert.doesNotMatch(text, /o\.removed_at IS NULL/);
         assert.match(text, /ORDER BY po\.placed_at DESC/);
@@ -39,10 +39,30 @@ function makeDb(product = row, orders = []) {
       return {
         async query(text, params = []) {
           if (text === 'BEGIN' || text === 'COMMIT' || text === 'ROLLBACK') return { rows: [] };
+          if (/FROM product_order po/.test(text) && /FOR UPDATE OF po/.test(text)) {
+            assert.match(text, /po\.owner_id = \$2/);
+            const found = state.orders.find((item) => item.id === params[0] && item.owner_id === params[1]);
+            return { rows: found ? [{
+              ...found,
+              product_name: found.product_name ?? 'Alimento',
+              provider_type: found.provider_type ?? 'clinic',
+              provider_name: found.provider_name ?? 'Clínica Vet',
+            }] : [] };
+          }
+          if (/UPDATE product_order/.test(text)) {
+            assert.match(text, /status = 'cancelled'/);
+            assert.match(text, /AND status = 'confirmed'/);
+            const found = state.orders.find((item) => item.id === params[0] && item.owner_id === params[1] && item.status === 'confirmed');
+            if (!found) return { rows: [] };
+            found.status = 'cancelled';
+            return { rows: [{ status: 'cancelled' }] };
+          }
           if (/SELECT o\.id, o\.name/.test(text)) return { rows: product ? [{ ...product }] : [] };
           if (/INSERT INTO product_order/.test(text)) {
             state.inserted = params;
-            return { rows: [{ id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', product_id: PRODUCT, provider_id: PROVIDER, quantity: params[3], unit_price_cop: params[4], total_cop: params[3] * params[4], delivery_address: params[5], status: 'confirmed', placed_at: new Date('2026-11-30T12:00:00Z') }] };
+            const created = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', product_id: PRODUCT, provider_id: PROVIDER, owner_id: params[0], product_name: 'Alimento', provider_type: 'clinic', provider_name: 'Clínica Vet', quantity: params[3], unit_price_cop: params[4], total_cop: params[3] * params[4], delivery_address: params[5], status: 'confirmed', placed_at: new Date('2026-11-30T12:00:00Z') };
+            state.orders.push(created);
+            return { rows: [created] };
           }
           throw new Error(`Unexpected query: ${text}`);
         }, release() {},
@@ -110,6 +130,48 @@ test('US-029 IF-029 is owner-only and hidden when the orders switch is off', asy
   assert.equal(provider.status, 404); // wrong account type is indistinguishable from an unavailable route
   const disabled = await open(makeDb(), []);
   const response = await disabled('/api/owner/orders', { headers });
+  assert.equal(response.status, 404);
+  assert.deepEqual(await response.json(), { code: 'NOT_FOUND' });
+});
+
+function savedOrder(status = 'confirmed', ownerId = OWNER) {
+  return {
+    id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', owner_id: ownerId, product_id: PRODUCT,
+    product_name: 'Alimento', provider_id: PROVIDER, provider_type: 'clinic', provider_name: 'Clínica Vet',
+    quantity: 2, unit_price_cop: 45000, total_cop: 90000, delivery_address: 'Calle 1 # 2',
+    status, placed_at: new Date('2026-11-29T18:30:00Z'),
+  };
+}
+
+test('US-031 AC-096: owner cancels a confirmed order and receives the cancelled order', async () => {
+  const db = makeDb(row, [savedOrder()]);
+  const request = await open(db, ['orders', 'order_cancel_owner']);
+  const response = await request(`/api/owner/orders/${savedOrder().id}/cancel`, { method: 'POST', headers });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).status, 'cancelled');
+  assert.equal(db.state.orders[0].status, 'cancelled');
+});
+
+test('US-031 AC-097 / EDGE-022: in-delivery and closed orders cannot be cancelled', async () => {
+  for (const status of ['in_delivery', 'closed']) {
+    const db = makeDb(row, [savedOrder(status)]);
+    const request = await open(db, ['orders', 'order_cancel_owner']);
+    const response = await request(`/api/owner/orders/${savedOrder().id}/cancel`, { method: 'POST', headers });
+    assert.equal(response.status, 409);
+    assert.deepEqual(await response.json(), { code: 'ORDER_STATUS_CHANGED' });
+    assert.equal(db.state.orders[0].status, status);
+  }
+});
+
+test('US-031 cancellation is owner-only, hides another owner order, and has its own feature switch', async () => {
+  const orderId = savedOrder().id;
+  const request = await open(makeDb(row, [savedOrder()]), ['orders', 'order_cancel_owner']);
+  const otherOwner = await request(`/api/owner/orders/${orderId}/cancel`, { method: 'POST', headers: { ...headers, cookie: 'vetcare_session=other' } });
+  assert.equal(otherOwner.status, 404);
+  const provider = await request(`/api/owner/orders/${orderId}/cancel`, { method: 'POST', headers: { ...headers, cookie: 'vetcare_session=provider' } });
+  assert.equal(provider.status, 404);
+  const disabled = await open(makeDb(row, [savedOrder()]), ['orders']);
+  const response = await disabled(`/api/owner/orders/${orderId}/cancel`, { method: 'POST', headers });
   assert.equal(response.status, 404);
   assert.deepEqual(await response.json(), { code: 'NOT_FOUND' });
 });

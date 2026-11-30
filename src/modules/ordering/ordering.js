@@ -1,4 +1,4 @@
-// COMP-012 Ordering — US-027 (IF-027/IF-028), US-029 (IF-029).
+// COMP-012 Ordering — US-027 (IF-027/IF-028), US-029 (IF-029), US-031 (IF-032 owner cancel).
 import { Router } from 'express';
 import { Outcome } from '../../shared/outcomes.js';
 import { isUuid } from '../../shared/ids.js';
@@ -38,7 +38,7 @@ function order(row) {
   };
 }
 
-export function createOrderingRouter({ db, guard }) {
+export function createOrderingRouter({ db, guard, clock }) {
   const router = Router();
   router.get('/owner/orders', guard({ role: 'owner', feature: 'orders' }), async (req, res) => {
     const result = await db.query(
@@ -93,5 +93,37 @@ export function createOrderingRouter({ db, guard }) {
     });
     res.status(201).json(created);
   });
+
+  router.post('/owner/orders/:orderId/cancel', guard({ role: 'owner', feature: 'order_cancel_owner' }), async (req, res) => {
+    if (!isUuid(req.params.orderId)) throw new Outcome('NOT_FOUND');
+    const cancelled = await withTransaction(db, async (client) => {
+      const found = await client.query(
+        `SELECT po.id, po.product_id, o.name AS product_name, po.provider_id,
+                pp.provider_type, pp.public_name AS provider_name, po.quantity,
+                po.unit_price_cop, po.total_cop, po.delivery_address, po.status, po.placed_at
+           FROM product_order po
+           JOIN offering o ON o.id = po.product_id AND o.provider_id = po.provider_id AND o.kind = 'product'
+           JOIN provider_profile pp ON pp.provider_id = po.provider_id
+          WHERE po.id = $1 AND po.owner_id = $2
+          FOR UPDATE OF po`,
+        [req.params.orderId.toLowerCase(), req.session.accountId],
+      );
+      const current = found.rows[0];
+      if (!current) throw new Outcome('NOT_FOUND');
+      if (current.status !== 'confirmed') throw new Outcome('ORDER_STATUS_CHANGED');
+
+      const updated = await client.query(
+        `UPDATE product_order
+            SET status = 'cancelled', status_changed_at = $3
+          WHERE id = $1 AND owner_id = $2 AND status = 'confirmed'
+          RETURNING status`,
+        [current.id, req.session.accountId, clock.now()],
+      );
+      if (!updated.rows.length) throw new Outcome('ORDER_STATUS_CHANGED');
+      return order({ ...current, status: updated.rows[0].status });
+    });
+    res.json(cancelled);
+  });
+
   return router;
 }
