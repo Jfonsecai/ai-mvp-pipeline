@@ -15,6 +15,7 @@ import { createPublicProviderProfileRouter } from './search/provider-profile.js'
 import { createPetsRouter } from './pets/owner-pet.js';
 import { createBookingRouter } from './scheduling/booking.js';
 import { createAssistantRouter } from './assistant/assistant.js';
+import { createOrderingRouter } from './ordering/ordering.js';
 
 export const modules = [
   { createRouter: createIdentityRouter },
@@ -26,4 +27,5 @@ export const modules = [
   { createRouter: createPetsRouter },
   { createRouter: createBookingRouter },
   { createRouter: createAssistantRouter },
+  { createRouter: createOrderingRouter },
 ];

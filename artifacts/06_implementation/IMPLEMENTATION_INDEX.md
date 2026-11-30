@@ -2,6 +2,12 @@
 
 Last updated: 2026-11-30
 
+## SPRINT-003 (iteration 3)
+
+| HU ID | HU title | Priority / sprint | Implementation status | Validation status | Implementation log | Validation report | Blockers / warnings | Last updated |
+|---|---|---|---|---|---|---|---|---|
+| US-027 | Order a product to my address | P0 / SPRINT-003 | IMPLEMENTED_WITH_LIMITATIONS | FAIL | `artifacts/06_implementation/increments/US-027_IMPLEMENTATION_LOG.md` | `artifacts/06_implementation/increments/US-027_IMPLEMENTATION_VALIDATION.md` | F-01 HIGH: provider visibility from AC-069 awaits planned US-028; revalidate after it. Production order switches are guarded off until P08. Build passed; 326/326 tests passed. | 2026-11-30 |
+
 | HU ID | HU title | Priority / sprint | Implementation status | Validation status | Implementation log | Validation report | Blockers / warnings | Last updated |
 |---|---|---|---|---|---|---|---|---|
 | US-002 | Sign up as a provider | P0 / SPRINT-001 | READY_FOR_VALIDATION | PASS_WITH_WARNINGS | `artifacts/06_implementation/increments/US-002_IMPLEMENTATION_LOG.md` | `artifacts/06_implementation/increments/US-002_IMPLEMENTATION_VALIDATION_V2.md` | Sign-in destination awaits US-003; Vercel/Neon Argon2id and deployment condition COND-001 remain unverified. Prior FAIL retained in V1 report. 2026-11-29: the sign-in destination now exists (US-003 validated); provider sign-up leads to `/provider/profile`. | 2026-10-11 |
