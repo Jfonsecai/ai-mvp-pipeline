@@ -48,6 +48,19 @@ npx playwright test --config artifacts/07_qa/test_suites/e2e/playwright.qa.confi
 
 ## Resultados conocidos
 
+Ejecución de P09, 2026-11-30, sobre este repositorio (`dev` `288aecc`, que ya incluye P08, más la documentación de P09). Se usó PostgreSQL 18 desechable con ICU `es-CO` y Chromium de Playwright 1.65.0; la suite de navegador corrió en los puertos 3301 y 5181:
+
+| Suite | Resultado |
+|---|---|
+| `npm test` | 321 de 321 aprobadas, 0 omitidas |
+| Suite de QA | 241 de 241 aprobadas, 0 omitidas, 0 pendientes |
+| Suite de navegador del proyecto (`npm run test:e2e`) | 14 de 14 aprobadas |
+| `npm run build` | PASÓ |
+
+La suite de navegador de QA (22 pruebas) no se volvió a correr en P09; su último resultado es el de P07, en la tabla siguiente. El cliente no cambió desde entonces.
+
+**Producción.** P08 corrió las suites del commit desplegado, `9251e2c`: proyecto 301/301 y QA 143/143. También corrió la suite de QA actual (241) contra el código de ese commit: pasan 235. Las 6 que fallan prueban cambios que existen en `dev` y no en producción (`artifacts/08_deployment/DEPLOYMENT.md` §9).
+
 P07 de la iteración 2, 2026-11-30 (PostgreSQL 18 desechable con ICU `es-CO`; Chromium de Playwright 1.65.0). Veredicto final: PASS_WITH_WARNINGS (`artifacts/07_qa/TEST_ANALYSIS_REPORT_V2.md`):
 
 | Suite | Resultado |
@@ -56,7 +69,7 @@ P07 de la iteración 2, 2026-11-30 (PostgreSQL 18 desechable con ICU `es-CO`; Ch
 | `npm test` (`tests/*.test.js`) | 321 de 321 aprobadas |
 | Suite de navegador de QA | 22 de 22 aprobadas |
 | Suite de navegador del proyecto (`npm run test:e2e`) | 14 de 14 aprobadas |
-| Cobertura de `src/**` (ambas suites de Node) | 99,16 % de líneas, 95,48 % de ramas |
+| Cobertura de `src/**` (ambas suites de Node) | 99,16 % de líneas, 95,48 % de ramas en la ronda 2; 99,16 % y 95,38 % en la ronda 3 |
 | `npm run build` | PASÓ |
 
 P07 encontró y corrigió dos defectos del asistente: leía los precios y las horas en fragmentos (DEF-101) y el saludo no tenía preguntas de ejemplo (DEF-102). Ambos ya tienen pruebas de regresión.
@@ -96,6 +109,6 @@ Resultados ejecutados el 2026-10-14 sobre el commit `8c439b7`, con una base Post
 | `npm test` (`tests/*.test.js`) | 175 de 175 aprobadas, 0 omitidas |
 | Suite de QA | 143 de 143 aprobadas, 0 omitidas |
 
-La integración continua de GitHub Actions ejecuta ambas suites, más un paso que falla si la base de datos de pruebas no está disponible (para que las omisiones no pasen por éxito); el run del commit `8c439b7` terminó con todos los pasos en éxito (`artifacts/08_deployment/evidence/p08_rerun_github_history.txt`). `artifacts/07_qa/TEST_EXECUTION_REPORT.md` y `artifacts/06_implementation/RUNTIME_VALIDATION_REPORT_2026-10-12.md` conservan resultados anteriores de sus propias ejecuciones. P09 no ejecutó las pruebas por sí mismo; cita las ejecuciones de P08.
+La integración continua de GitHub Actions ejecuta ambas suites, más un paso que falla si la base de datos de pruebas no está disponible (para que las omisiones no pasen por éxito); el run del commit `8c439b7` terminó con todos los pasos en éxito (`artifacts/08_deployment/evidence/p08_rerun_github_history.txt`). `artifacts/07_qa/TEST_EXECUTION_REPORT.md` y `artifacts/06_implementation/RUNTIME_VALIDATION_REPORT_2026-10-12.md` conservan resultados anteriores de sus propias ejecuciones. En la iteración 1, P09 no ejecutó las pruebas y citó las ejecuciones de P08.
 
 En la validación local de US-023 del 2026-11-10, la suite del proyecto pasó 293/293, la suite de navegador pasó 3/3 y `npm run build` pasó, con PostgreSQL 16 desechable. El informe y la evidencia visual están en `artifacts/06_implementation/increments/US-023_IMPLEMENTATION_VALIDATION_V2.md` y `artifacts/06_implementation/evidence/US-023/`. La automatización de Chromium cubre teclado y foco en ese flujo; no sustituye pruebas con lector de pantalla, revisión humana independiente ni validación del entorno hospedado.

@@ -2,6 +2,8 @@
 
 El archivo [`compose.yaml`](../compose.yaml) levanta una base PostgreSQL aislada, aplica las migraciones, carga cuentas y datos de demostración, inicia la API y publica el frontend. La semilla solo se ejecuta en el servicio Docker local `seed`; exige `NODE_ENV=development` y `DEMO_SEED=true`, y el script se niega a ejecutarse en producción. No se importa durante el build de Vercel ni forma parte de las migraciones de producción.
 
+> **Sin verificar por ejecución en P09 (2026-11-30):** los comandos de esta página se contrastaron con `compose.yaml`, `Dockerfile` y `scripts/seed-demo.js`, pero no se ejecutaron.
+
 ## Iniciar
 
 Desde la raíz del repositorio:

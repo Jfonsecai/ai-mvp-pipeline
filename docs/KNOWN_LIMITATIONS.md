@@ -1,43 +1,98 @@
 # Limitaciones y alcance conocido
 
-## Capacidades no disponibles o fuera del alcance actual
+## Producción frente a este repositorio
 
-- **Pedidos de productos (NOT_IMPLEMENTED / DEFERRED):** no hay rutas API ni flujo de compra en la aplicación. El catálogo solo publica y muestra productos.
-- **Pagos, notificaciones, reseñas/calificaciones, seguimiento en tiempo real, verificación de proveedores y panel administrativo:** no hay flujos implementados.
-- **Asistente:** responde sobre información disponible en VetCare; no ofrece recomendaciones médicas ni realiza acciones como agendar, cancelar o reprogramar por el usuario.
-- **Voz:** la entrada y lectura en voz alta dependen del soporte y permisos del navegador; las acciones equivalentes por texto e interfaz permanecen disponibles.
+Producción (`https://vetcare-mvp.vercel.app`) corre el commit `9251e2c` de `main`, desplegado el 2026-11-10. Este repositorio (`dev`) tiene cambios posteriores que no están publicados: el 2026-11-30 el equipo decidió no publicarlos en P08. Lo que un usuario **no** encuentra hoy en producción:
 
-Mascotas, catálogo de ofertas y citas cuentan con operaciones de gestión implementadas en el backend y conectadas desde el frontend. El cambio de horario de un proveedor puede cancelar automáticamente citas futuras que queden fuera de disponibilidad.
+| Cambio en `dev` | Efecto en producción |
+|---|---|
+| Diseño visual V4 (2026-11-19) | Producción tiene el diseño anterior. No están la página «Acerca de» (`/about`), las fotos ilustrativas, la fuente Inter ni los enlaces a WhatsApp, Gmail y Google Maps del perfil del proveedor. Los problemas que trajo el rediseño y que se corrigieron en `dev` tampoco llegaron a producción: las respuestas habladas cortadas en precios y horas (DEF-101), el saludo sin ejemplos (DEF-102), la falta del selector de tipo de cuenta al iniciar sesión y el borde de los chips de día y hora |
+| Búsqueda por nombre del proveedor (CR-P06-002) | En producción la búsqueda escrita, la de voz y la del asistente solo encuentran por el nombre del servicio o producto |
+| Regla de nombres del asistente (DEF-103, 2026-11-30) | Producción usa la regla anterior: gana la coincidencia más específica e ignora palabras como «centro». «Centro» no encuentra a «Clínica Centro», y «Patitas» responde solo por «Clínica Patitas» sin avisar que existe «Clínica Patitas Norte» |
+| Arreglos de «Mis mascotas» (2026-11-29) | En producción el formulario exige la edad, pero si se enviara vacía se guardaría como 0; un error al retirar una mascota no se muestra |
+| Dependencias actualizadas (2026-11-29) | Producción usa body-parser 2.3.0 (vulnerabilidad alta de denegación de servicio, GHSA-27r3-jxmh-p828) y qs 6.16.0 (moderada, GHSA-6pq8-jhm2-2vcw). En `dev` ya están corregidas |
 
-## Comportamiento no especificado en artefactos de producto
+Las rutas de la API son las mismas en ambas versiones: 35 rutas.
 
-- `/estado-tecnico` es una página diagnóstica en cliente. P06 IMPLEMENTATION_LOG DEV-003 registra que no pertenece a las pantallas de UX especificadas; se conserva aquí como comportamiento técnico no promovido a MVP.
-- `/api/health` y `/api/health/db` son interfaces operativas implementadas pero ausentes del contrato API de producto (P06 DEV-001).
-- `schema_migration` es una tabla de control creada por el migrador, no listada en el modelo de datos de producto (P06 DEV-002).
-- La configuración de despliegue en Vercel (`builds` y `routes` en `vercel.json`, el renombrado de `src/app.js` a `src/application.js` y la importación de `express` en `src/index.js`) difiere de lo que supone ARCHITECTURE_V2 §5.5; la corrección quedó registrada en ARCHITECTURE_V3 §1.4 (cambio P05-CHG-001; P09-DISC-006, P08 VAL-003). Se desconoce si el `import express` sin uso sigue siendo necesario con la configuración actual: no se probó sin él.
+Evidencia:
+- `artifacts/08_deployment/DEPLOYMENT.md` §9 y §14 (P08-LIMIT-007, P08-RISK-009);
+- `artifacts/08_deployment/evidence/p08_iter2_qa_suite_on_deployed_revision.tap`: la suite de QA actual pasa 235/241 contra `9251e2c`, y las 6 fallas son exactamente estos cambios.
 
-- **Servicios externos en el navegador:** la fuente (Google Fonts) y las fotografías (Unsplash) se cargan desde terceros, que reciben la IP y los datos del navegador del visitante. No hay requisito ni aviso de privacidad para esto. Si fallan, la aplicación funciona con la fuente del sistema y sin fotos. Las fotos son ilustrativas y no corresponden a la mascota ni al proveedor. Los enlaces a WhatsApp, Gmail y Google Maps se abren solo al hacer clic. Registro: ARCHITECTURE_V4 §19.2 (2026-11-29).
-- **Valores visuales no centralizados:** `identity.css` (capa visual V4) usa colores y medidas directamente en lugar de tokens. CR-012 se enmendó el 2026-11-29 para permitirlo (ARCHITECTURE_V4 §19.1). Solo la paleta `--vc-*` está documentada en UX_SPEC_V4 y verificada por una prueba. Un cambio global de espaciado o tamaños exige editar `identity.css`.
-- **Asistente y nombres con punto:** el asistente quita los puntos de la pregunta antes de buscar. «¿Qué servicios ofrece Dr. Huesos?» busca «Dr Huesos» y no encuentra al proveedor «Dr. Huesos». La búsqueda escrita tampoco encuentra «Dr Huesos» sin el punto. Registro: `US-016_IMPLEMENTATION_VALIDATION_V2.md` (W-01).
-- **Asistente y nombres de proveedor parecidos (DEF-103, decidido el 2026-11-30):** el asistente reconoce un proveedor por coincidencia parcial del nombre (BR-052) y lista todos los que coinciden. Si un nombre contiene a otro («Clínica Patitas» y «Clínica Patitas Norte»), cualquier pregunta por uno de los dos muestra la lista con ambos y el dueño elige. Registro: `artifacts/07_qa/BUG_FIX_REPORT_V2.md`, ronda 3.
-- **Semilla de demostración con pedidos:** `scripts/seed-demo.js` (solo en Docker local) inserta 12 pedidos en `product_order`, aunque los pedidos están diferidos y ninguna pantalla ni ruta los muestra. El equipo decidió mantenerlo así (2026-11-29).
+## Capacidades no disponibles
 
-Los cuatro primeros puntos de esta lista (hasta la configuración de Vercel) se registran en `artifacts/09_documentation/DOCUMENTATION_REPORT.md` como discrepancias/elementos no especificados, sin decidir si deben añadirse a los artefactos de producto.
+- **Pedidos de productos (NOT_IMPLEMENTED, diferido):** no hay rutas de API ni flujo de compra. El catálogo publica y muestra productos; la tabla `product_order` existe sin uso en la aplicación. Diferido, no cancelado (P01-OOS-016).
+- **Fuera del alcance de la iteración 1:** pagos, notificaciones, reseñas y calificaciones, seguimiento en tiempo real, verificación de proveedores, otras ciudades, cuentas administrativas y gestión de personal o capacidad de las clínicas.
+- **Fuera del alcance de la iteración 2:**
+  - el asistente es solo de consulta: no agenda, no cancela, no reprograma y no hace pedidos (P01-OOS-011);
+  - no hay IA generativa ni servicios de voz pagos (P01-OOS-012);
+  - no hay voz ni asistente para proveedores (P01-OOS-013);
+  - no se guardan audio, transcripciones ni conversaciones (P01-OOS-014);
+  - solo español, sin palabra de activación ni escucha continua (P01-OOS-015).
 
-## Fuera de alcance
+## Voz y asistente
 
-Los artefactos P01 excluyen pagos, notificaciones, seguimiento en tiempo real, calificaciones/reseñas, verificación de proveedores, cobertura de otras ciudades, cuentas administrativas y gestión de personal/capacidad de clínicas. No se describen como funciones disponibles.
+- **Dependencia del navegador:**
+  - La búsqueda por voz y el asistente por voz necesitan `SpeechRecognition` o `webkitSpeechRecognition`, permiso de micrófono, red y HTTPS. Los navegadores objetivo son Chrome de escritorio y Chrome de Android (ADR-022, NFR-003); en los demás se usa el texto.
+  - La lectura en voz alta necesita `speechSynthesis`.
+  - Sin soporte, el botón de micrófono o «Escuchar» no aparece y todo sigue disponible por texto.
+- **Procesamiento de voz externo:** en Chrome, el reconocimiento de voz lo procesa el servicio del fabricante del navegador. VetCare no recibe audio (ARCHITECTURE_V4 §4.2).
+- **Pruebas de voz:** las pruebas automáticas usan simulaciones del navegador. El equipo informó el 2026-11-30 que probó con resultado satisfactorio:
+  - la voz real;
+  - Firefox y Safari;
+  - dispositivos móviles;
+  - un lector de pantalla;
+  - la aplicación desplegada.
 
-## Verificación y estado del despliegue
+  Esas pruebas no tienen evidencia guardada en el repositorio (`artifacts/07_qa/TEST_ANALYSIS_REPORT_V2.md` §12).
+- **Nombres con punto:** el asistente quita los puntos de la pregunta, así que «¿Qué servicios ofrece Dr. Huesos?» busca «Dr Huesos» y no encuentra al proveedor «Dr. Huesos». La búsqueda escrita tampoco encuentra «Dr Huesos» sin el punto (`US-016_IMPLEMENTATION_VALIDATION_V2.md`, W-01).
+- **Nombres de proveedor parecidos (en `dev`):**
+  - El asistente reconoce un proveedor por coincidencia parcial del nombre (BR-052) y lista todos los que coinciden. Si el nombre de uno contiene al de otro («Clínica Patitas» y «Clínica Patitas Norte»), cualquier pregunta por uno de los dos muestra la lista con ambos y el dueño elige.
+  - Las palabras «clínica», «veterinaria», «veterinario», «vet», «doctor» y «doctora» no identifican a un proveedor por sí solas (`artifacts/07_qa/BUG_FIX_REPORT_V2.md`, ronda 3).
+- **Texto de «Escuchar»:** lo que se lee difiere de las plantillas de UX, aunque incluye los datos requeridos (P07 INFO-104).
 
-La aplicación está desplegada en Vercel y Neon y verificada por P08 (2026-10-14, commit `8c439b7`, estado READY_WITH_ASSUMPTIONS). Las siguientes limitaciones siguen vigentes:
+## Comportamiento no especificado en los artefactos de producto
 
-- **La integración continua no bloquea la publicación.** La comprobación `build-and-test` no es obligatoria en `main` y Vercel despliega en paralelo con GitHub Actions. Requiere un ajuste de protección de rama por el administrador del repositorio (P08-RISK-002).
-- **Sin reversión probada.** La reversión de Vercel y la restauración de Neon no se ejercitaron; las migraciones no tienen paso atrás (P08 §10).
-- **Entornos de vista previa sin verificar.** El smoke test se ejecuta solo contra producción; las URL únicas de despliegue están protegidas por Vercel (P08-LIMIT-002).
-- **Cobertura de navegador parcial.** Desde P07 de la iteración 2 (2026-11-30), Playwright recorre todas las vistas en escritorio y móvil y prueba en Chromium las acciones de la iteración 2. En las pruebas automáticas la voz se simula. El 2026-11-30 el equipo informó que probó, con resultado satisfactorio, voz real, Firefox, Safari, dispositivos móviles, lector de pantalla y la aplicación desplegada. Esas pruebas no tienen evidencia guardada en el repositorio (`artifacts/07_qa/TEST_ANALYSIS_REPORT_V2.md` §12).
-- **Verificación de despliegue histórica.** El smoke test es de solo lectura y no inicia sesión. El equipo reportó haber probado a mano recorridos principales el 2026-10-14, pero no registró los valores observados individuales (`artifacts/08_deployment/evidence/manual_production_check_2026-10-14.md`). `NODE_ENV` en la función y el comportamiento de búsqueda sin acentos en la base de Neon no tienen registro.
-- **Versión de Node en Vercel:** `engines.node` es `>=22`; el equipo reporta haberla consultado, pero el valor no está registrado.
-- **Entorno de CI cambiado, sin ejecutar todavía:** el 2026-10-14 los workflows pasaron a `ubuntu-24.04` y a `actions/checkout@v7` y `actions/setup-node@v7` (antes `ubuntu-latest` y `@v4`, que cambia a Ubuntu 26 el 2026-10-19). Los resultados citados en esta documentación se obtuvieron con las versiones anteriores; falta una ejecución verde en GitHub con las nuevas (P08-RISK-008).
+- `/estado-tecnico` es una página de diagnóstico del cliente, fuera de las pantallas de UX especificadas (P06 IMPLEMENTATION_LOG, DEV-003).
+- `/api/health` y `/api/health/db` son endpoints operativos que no están en el contrato de producto (P06 DEV-001).
+- `schema_migration` es la tabla de control del migrador y no forma parte del modelo de datos de producto (P06 DEV-002).
+- `/about` («Acerca de nosotros», solo en `dev`) no tiene requisito. El equipo decidió mantenerla así (2026-11-29).
+- **Servicios externos en el navegador (solo en `dev`):**
+  - La fuente (Google Fonts) y las fotografías (Unsplash) se cargan desde terceros, que reciben la IP y los datos del navegador del visitante. No hay requisito ni aviso de privacidad para esto.
+  - Si fallan, la aplicación funciona con la fuente del sistema y sin fotos. Las fotos son ilustrativas: no corresponden a la mascota ni al proveedor.
+  - Los enlaces a WhatsApp, Gmail y Google Maps se abren solo al hacer clic.
+  - Registro: ARCHITECTURE_V4 §19.2.
+- **Valores visuales no centralizados (solo en `dev`):**
+  - `identity.css` usa colores y medidas directamente en lugar de tokens. CR-012 se enmendó para permitirlo (ARCHITECTURE_V4 §19.1).
+  - Solo la paleta `--vc-*` está documentada en UX_SPEC_V4 y verificada por una prueba.
+- **Semilla de demostración con pedidos:** `scripts/seed-demo.js` (solo en Docker local) inserta 12 pedidos en `product_order`, aunque los pedidos están diferidos y ninguna pantalla los muestra. El equipo decidió mantenerlo así (2026-11-29).
+- **Configuración de Vercel:**
+  - `vercel.json` usa `builds` y `routes`;
+  - el punto de entrada de Vercel es `src/index.js`, que importa `express` sin usarlo para que Vercel lo reconozca;
+  - la composición de la aplicación está en `src/application.js` (antes `app.js`).
 
-Los resultados de pruebas citados en [TESTING](TESTING.md) provienen de ejecuciones de P08; P09 no ejecutó las pruebas ni el smoke test por sí mismo. Los informes de P06 conservan resultados históricos por historia de usuario.
+  Esto quedó registrado en ARCHITECTURE_V3 §1.4 (P05-CHG-001). No se probó si la importación sin uso sigue siendo necesaria.
+
+`artifacts/09_documentation/DOCUMENTATION_REPORT.md` registra estos puntos como discrepancias, sin decidir si deben pasar a los artefactos de producto.
+
+## Despliegue y verificación
+
+P08 de la iteración 2 (2026-11-30, READY_WITH_ASSUMPTIONS) verificó el despliegue de `9251e2c`:
+- CI en verde, con las pruebas de navegador incluidas;
+- despliegue de producción exitoso;
+- 9 de 9 comprobaciones de humo;
+- rutas de la iteración 2 activas y protegidas;
+- el cliente servido es idéntico al build de ese commit.
+
+Limitaciones vigentes:
+
+- **La integración continua no bloquea la publicación.** `build-and-test` no es una comprobación obligatoria en `main`, y Vercel despliega en paralelo con GitHub Actions. Requiere que el administrador del repositorio ajuste la protección de rama (P08-RISK-002).
+- **Vulnerabilidades en producción:** body-parser y qs (véase la primera sección; P08-RISK-009).
+- **Comprobaciones reportadas por el equipo, sin registro en el repositorio:**
+  - que la migración `002` está aplicada en Neon;
+  - las pruebas manuales de la iteración 2;
+  - la prueba manual de producción del 2026-10-14 (P08-LIMIT-008).
+- **El smoke test no cubre la iteración 2.** Las comprobaciones de las rutas nuevas se hicieron a mano y no llegan a la base de datos (P08-LIMIT-010).
+- **Pruebas que no corren en CI:** la suite de navegador de QA (22 pruebas) no corre en GitHub Actions (P08-LIMIT-009).
+- **Reversión no probada:** la reversión de Vercel y la restauración de Neon no se ejercitaron, y las migraciones no tienen paso atrás (P08 §10).
+- **Vista previa sin verificar:** el smoke test solo se ejecuta contra producción (P08-LIMIT-002).
+- **Datos sin registrar:** no consta en ningún registro `NODE_ENV` en la función, el locale de la base de Neon ni la versión de Node en Vercel.

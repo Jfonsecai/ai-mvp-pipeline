@@ -4,7 +4,7 @@
 
 VetCare es un marketplace web para conectar a dueños de mascotas con clínicas veterinarias y veterinarios independientes. Desde la aplicación se pueden descubrir servicios por especie, consultar perfiles, reservar citas presenciales o a domicilio y administrar las citas. Los proveedores pueden mantener su perfil y horario, publicar servicios y productos y consultar las citas reservadas. La interfaz está en español y presenta precios en pesos colombianos (COP).
 
-Este documento describe las pantallas y rutas implementadas en el cliente actual. Los pedidos de productos, pagos, notificaciones, calificaciones y administración no tienen un flujo implementado. Las mascotas se pueden consultar, agregar, editar y eliminar desde la aplicación.
+Este documento describe las pantallas y rutas implementadas en el cliente de este repositorio (rama `dev`). Producción (`9251e2c`) usa una versión anterior del cliente, sin el diseño V4, sin `/about` y sin los enlaces a WhatsApp, Gmail y Maps; véase [limitaciones](KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio). Los pedidos de productos, pagos, notificaciones, calificaciones y administración no tienen un flujo implementado. Las mascotas se pueden consultar, agregar, editar y eliminar desde la aplicación.
 
 ## Tecnologías y estructura
 

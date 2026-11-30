@@ -1,0 +1,56 @@
+P09 iteration 2 — validator checks, 2026-11-30T08:08:16Z
+
+== README headings (15 required, in order)
+1:# VetCare
+5:## Propósito y problema
+11:## Funcionalidades implementadas
+36:## Tecnología
+46:## Requisitos previos
+54:## Inicio rápido
+70:## Configuración
+81:## Uso
+88:## Estructura del proyecto
+102:## Pruebas
+120:## Índice de documentación
+136:## Limitaciones y alcance
+147:## Estado del proyecto
+160:## Trazabilidad del pipeline
+175:## Equipo y licencia
+
+== Required documents
+present README.md
+present docs/SETUP.md
+present docs/ARCHITECTURE.md
+present docs/API.md
+present docs/DATA_MODEL.md
+present docs/USER_GUIDE.md
+present docs/TESTING.md
+present docs/REQUIREMENTS_COVERAGE.md
+present docs/KNOWN_LIMITATIONS.md
+present artifacts/09_documentation/DOCUMENTATION_REPORT.md
+
+== Report structure
+3:## 1. Document Metadata 29:## 2. Documentation Summary 46:## 3. Documentation Inventory 65:## 4. Implementation Evidence Summary 77:## 5. Capability Coverage 95:## 6. Verification Log 113:## 7. Discrepancies 131:## 8. Known Limitations 143:## 9. Documentation Gaps 151:## 10. Documentation Assumptions 158:## 11. Open Questions 166:## 12. Documentation Risks 174:## 13. Scope Summary 212:## 14. Traceability Summary 224:## 15. Documentation Status 237:## Generation Metadata 
+
+== Sampled claims against code
+strictPort in vite config: 1
+MAX_ITEMS (assistant list size): MAX_ITEMS = 5
+assistant normalize removes periods: 2
+GENERIC_NAME_TOKENS includes doctor and not centro: true true
+main still ignores centro: 1
+main SignIn has account type selector: 2
+main has /about route: 0
+main search matches provider name: 2
+seed product_order rows: 1
+BR-049 localStorage preference: 2
+dev:client script: npm run dev --workspace client
+e2e web port env: 1
+TEST-AS-005 exists: 1
+
+== Secret scan of README, docs and the report
+none
+Demo passwords appear only in docs/DEMO_DATA.md (fictitious local accounts; see the generation's observation)
+docs/DEMO_DATA.md:3
+
+== Source/artifact modifications by P09 (git status outside README, docs and 09_documentation)
+none besides P08 files

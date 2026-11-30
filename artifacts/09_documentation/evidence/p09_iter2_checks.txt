@@ -1,0 +1,72 @@
+P09 iteration 2 — documentation checks, 2026-11-30
+Repository: dev 288aecc (P08 committed by the team at 02:55) plus uncommitted P09 documentation. Node v22.19.0. Throwaway PostgreSQL 18 (ICU es-CO), port 54330; fresh database vetcare_p09 for the migration check.
+
+#### 1. Setup commands (docs/SETUP.md)
+== migrate:status (fresh database)
+> node --env-file-if-exists=.env scripts/migrate.js --status
+
+pending  001_initial_schema.sql
+pending  002_iteration2_removal.sql
+== migrate
+
+applied 001_initial_schema.sql
+applied 002_iteration2_removal.sql
+Applied 2 migration(s).
+== migrate:status (after)
+> node --env-file-if-exists=.env scripts/migrate.js --status
+
+applied  001_initial_schema.sql
+applied  002_iteration2_removal.sql
+== migrate again (idempotent)
+skip    001_initial_schema.sql (already applied)
+skip    002_iteration2_removal.sql (already applied)
+Nothing to apply.
+== migrate refuses with VERCEL set
+
+Refusing to run migrations inside a Vercel build or function (ARCHITECTURE 5.5).
+== tables
+account appointment offering pet product_order provider_profile schema_migration session working_hours 
+pet.removed_at offering.removed_at 
+== build
+../public/assets/index-CXN-I43W.css   69.84 kB │ gzip:  12.34 kB
+../public/assets/index-DqM-td_j.js   388.44 kB │ gzip: 112.33 kB
+
+✓ built in 528ms
+
+#### 2. Local API (PORT=3301 npm run dev:api, DATABASE_URL -> vetcare_p09)
+== dev:api (PORT=3301) and dev:client (--port 5181, API_PROXY_TARGET=http://localhost:3301), 2026-11-30
+http://localhost:3301/api/health -> {"status":"ok"} HTTP 200
+http://localhost:3301/api/health/db -> {"status":"ok","database":"ok"} HTTP 200
+Note: the same run started 'npm run dev:client -- --port 5181'; the argument does not reach Vite through the nested npm call, so Vite opened its fixed port 5173 instead. The process was stopped within about two minutes. docs/SETUP.md now documents the working form (npm run dev --workspace client -- --port N), which the browser suite uses (section 3).
+
+#### 3. Test suites (TEST_DATABASE_URL -> throwaway database)
+npm test:
+# tests 321
+# pass 321
+# fail 0
+# skipped 0
+# todo 0
+QA suite:
+# tests 241
+# pass 241
+# fail 0
+# skipped 0
+# todo 0
+npm run test:e2e with VETCARE_E2E_WEB_PORT=5181 VETCARE_E2E_API_PORT=3301:
+  14 passed (32.5s)
+(The three tracked US-023 screenshots it rewrites were restored with git checkout afterwards.)
+
+#### 4. Documentation consistency (script check_api.cjs)
+API: 35 routes registered in src/, 35 method+path rows in docs/API.md
+Links and paths: 166 checked, 0 broken
+
+#### 5. Inventories
+Client routes in client/src/App.jsx:
+"*" "/" "/about" "/estado-tecnico" "/not-found" "/owner/appointments" "/owner/appointments/:appointmentId/reschedule" "/owner/assistant" "/owner/home" "/owner/pets" "/owner/providers/:providerId" "/owner/services/:serviceId/book" "/owner/sign-up" "/provider/appointments" "/provider/appointments/:appointmentId/reschedule" "/provider/catalog" "/provider/products/:offeringId/edit" "/provider/products/new" "/provider/profile" "/provider/services/:offeringId/edit" "/provider/services/new" "/provider/sign-up" "/provider/working-hours" "/sign-in" 
+Routes in production (origin/main) client but not in dev: none; in dev but not production: /about
+.env.example names: APP_ORIGIN DATABASE_URL DATABASE_URL_UNPOOLED FEATURES NODE_ENV PORT SESSION_ABSOLUTE_HOURS SESSION_IDLE_MINUTES 
+Tables after migrate: account appointment offering pet product_order provider_profile schema_migration session working_hours
+
+#### 6. Secret scan of README.md and docs/*.md
+no connection string with password, token or key
+Observation: docs/DEMO_DATA.md lists the passwords of the fictitious demo accounts. They exist only in the local Docker database vetcare_demo (scripts/seed-demo.js refuses any other target and requires NODE_ENV=development and DEMO_SEED=true) and are already in client/src/pages/SignIn.jsx (demo mode only).
