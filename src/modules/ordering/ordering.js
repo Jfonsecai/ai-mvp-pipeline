@@ -1,0 +1,81 @@
+// COMP-012 Ordering — US-027 (IF-027 order context and IF-028 place order).
+import { Router } from 'express';
+import { Outcome } from '../../shared/outcomes.js';
+import { isUuid } from '../../shared/ids.js';
+import { withTransaction } from '../../shared/transaction.js';
+
+const FIELDS = new Set(['productId', 'quantity', 'deliveryAddress']);
+const invalid = (fields) => new Outcome('VALIDATION_FAILED', { fields });
+
+export function validatePlaceOrder(input) {
+  const fields = [];
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return { fields: [{ field: 'form', reason: 'REQUIRED' }] };
+  for (const key of Object.keys(input)) if (!FIELDS.has(key)) fields.push({ field: key, reason: 'NOT_ALLOWED' });
+  if (typeof input.productId !== 'string' || !isUuid(input.productId)) fields.push({ field: 'productId', reason: input.productId == null || input.productId === '' ? 'REQUIRED' : 'INVALID_FORMAT' });
+  if (typeof input.quantity !== 'number' || !Number.isInteger(input.quantity)) fields.push({ field: 'quantity', reason: input.quantity == null ? 'REQUIRED' : 'INVALID_FORMAT' });
+  else if (input.quantity < 1 || input.quantity > 99) fields.push({ field: 'quantity', reason: 'OUT_OF_RANGE' });
+  let deliveryAddress;
+  if (typeof input.deliveryAddress !== 'string') fields.push({ field: 'deliveryAddress', reason: input.deliveryAddress == null ? 'REQUIRED' : 'INVALID_FORMAT' });
+  else {
+    deliveryAddress = input.deliveryAddress.trim();
+    if (!deliveryAddress) fields.push({ field: 'deliveryAddress', reason: 'REQUIRED' });
+    else if ([...deliveryAddress].length > 300) fields.push({ field: 'deliveryAddress', reason: 'TOO_LONG' });
+  }
+  return fields.length ? { fields } : { value: { productId: input.productId.toLowerCase(), quantity: input.quantity, deliveryAddress } };
+}
+
+function order(row) {
+  return {
+    id: row.id,
+    product: { id: row.product_id, name: row.product_name },
+    provider: { id: row.provider_id, name: row.provider_name, type: row.provider_type },
+    quantity: Number(row.quantity),
+    unitPriceCop: Number(row.unit_price_cop),
+    totalCop: Number(row.total_cop),
+    deliveryAddress: row.delivery_address,
+    status: row.status,
+    placedAt: new Date(row.placed_at).toISOString(),
+  };
+}
+
+export function createOrderingRouter({ db, guard }) {
+  const router = Router();
+  router.get('/products/:productId/order-context', guard({ role: 'owner', feature: 'orders' }), async (req, res) => {
+    if (!isUuid(req.params.productId)) throw new Outcome('NOT_FOUND');
+    const result = await db.query(
+      `SELECT o.id, o.name, o.species, o.price_cop, o.available, p.provider_id,
+              p.provider_type, p.public_name AS provider_name
+         FROM offering o JOIN provider_profile p ON p.provider_id = o.provider_id
+        WHERE o.id = $1 AND o.kind = 'product' AND o.removed_at IS NULL`,
+      [req.params.productId.toLowerCase()],
+    );
+    const row = result.rows[0];
+    if (!row) throw new Outcome('NOT_FOUND');
+    res.json({ product: { id: row.id, name: row.name, species: row.species, priceCop: Number(row.price_cop), available: row.available }, provider: { id: row.provider_id, name: row.provider_name, type: row.provider_type } });
+  });
+
+  router.post('/owner/orders', guard({ role: 'owner', feature: 'orders' }), async (req, res) => {
+    const validation = validatePlaceOrder(req.body);
+    if (validation.fields) throw invalid(validation.fields);
+    const created = await withTransaction(db, async (client) => {
+      const found = await client.query(
+        `SELECT o.id, o.name, p.provider_id, o.price_cop, o.available, o.removed_at,
+                p.provider_type, p.public_name AS provider_name
+           FROM offering o JOIN provider_profile p ON p.provider_id = o.provider_id
+          WHERE o.id = $1 AND o.kind = 'product' FOR SHARE OF o`,
+        [validation.value.productId],
+      );
+      const product = found.rows[0];
+      if (!product || product.removed_at || !product.available) throw new Outcome('PRODUCT_UNAVAILABLE');
+      const result = await client.query(
+        `INSERT INTO product_order (owner_id, product_id, provider_id, quantity, unit_price_cop, delivery_address)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING id, product_id, provider_id, quantity, unit_price_cop, total_cop, delivery_address, status, placed_at`,
+        [req.session.accountId, product.id, product.provider_id, validation.value.quantity, product.price_cop, validation.value.deliveryAddress],
+      );
+      return order({ ...result.rows[0], product_name: product.name, provider_name: product.provider_name, provider_type: product.provider_type });
+    });
+    res.status(201).json(created);
+  });
+  return router;
+}

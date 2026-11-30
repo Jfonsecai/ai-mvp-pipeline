@@ -31,7 +31,7 @@ const priceLabel = new Intl.NumberFormat('es-CO', {
   maximumFractionDigits: 0,
 });
 
-function SearchResult({ result }) {
+function SearchResult({ result, canOrder }) {
   const image = offeringPhoto(result.id);
   return <li className="search-result">
     <div className="search-result-photo">
@@ -46,12 +46,13 @@ function SearchResult({ result }) {
       <div className="search-card-actions">
         <strong>{priceLabel.format(result.priceCop)}</strong>
         {result.kind === 'service' && <Link className="button-link result-action" to={`/owner/services/${result.id}/book`} aria-label={`Agendar cita: ${result.name}`}>Agendar cita</Link>}
+        {result.kind === 'product' && canOrder && <Link className="button-link result-action" to={`/owner/products/${result.id}/order`} aria-label={`Pedir producto: ${result.name}`}>Pedir producto</Link>}
       </div>
     </div>
   </li>;
 }
 
-export default function OwnerSearch() {
+export default function OwnerSearch({ features = [] }) {
   const { state: locationState } = useLocation();
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
@@ -239,7 +240,7 @@ export default function OwnerSearch() {
             {results.length} {results.length === 1 ? 'resultado' : 'resultados'} para «{submittedQuery}»
           </p>
           <ul className="search-results-list">
-            {results.map((result) => <SearchResult key={result.id} result={result} />)}
+            {results.map((result) => <SearchResult key={result.id} result={result} canOrder={features.includes('orders')} />)}
           </ul>
         </>}
       </section>
