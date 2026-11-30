@@ -21,13 +21,15 @@ Esta guía describe el código de este repositorio. Producción (`https://vetcar
    - Al retirar una mascota, sus citas próximas se cancelan y siguen visibles como «Cancelada».
    - Si retira la última mascota, tendrá que agregar otra para poder agendar.
 7. **Escuchar.** En el perfil de un proveedor y en cada cita de «Mis citas», el botón «Escuchar» lee un resumen en voz alta. Solo aparece si el navegador puede leer en voz alta. «Detener», o salir de la pantalla, corta la lectura.
-8. **Asistente.** En `/owner/assistant` puede preguntar escribiendo o por voz.
+8. **Mis pedidos (este repositorio; con `orders` activo).** Abre `/owner/orders` o la pestaña «Mis pedidos» para ver productos, cantidades, proveedor, dirección, total y estado. Los pedidos se agrupan en «En curso» y «Finalizados». En la demo Docker inicia sesión con el botón «Entrar como dueño».
+   - **En producción:** esta pantalla todavía no está desplegada.
+9. **Asistente.** En `/owner/assistant` puede preguntar escribiendo o por voz.
    - **Qué responde:** qué veterinarias hay (también solo clínicas, independientes o a domicilio), quién ofrece algo, cuánto cuesta, el horario y el contacto de un proveedor, y sus próximas citas.
    - **Cómo responde:** con un texto corto y hasta 5 elementos enlazados, y lee la respuesta en voz alta. Puede silenciar la voz, y la elección se recuerda en el dispositivo, o detener la lectura en curso.
    - **Qué no hace:** no agenda, no cancela, no reprograma y no da consejos médicos. Para esas acciones enlaza a la pantalla correspondiente.
    - **Varios proveedores:** si el nombre coincide con varios, los lista para que elija.
    - **En producción:** el asistente usa la regla anterior para reconocer nombres; véase [limitaciones](KNOWN_LIMITATIONS.md).
-9. **Cuenta.** El menú «Cuenta» tiene «Acerca de nosotros» (`/about`) y «Cerrar sesión».
+10. **Cuenta.** El menú «Cuenta» tiene «Acerca de nosotros» (`/about`) y «Cerrar sesión».
    - **En producción:** no existe «Acerca de nosotros».
 
 ## Proveedor
@@ -48,6 +50,6 @@ Los proveedores no tienen búsqueda por voz ni asistente (P01-OOS-013).
 ## Notas
 
 - `/estado-tecnico` muestra comprobaciones técnicas y no es parte del recorrido de producto.
-- No hay compra de productos: los pedidos están diferidos.
+- El pedido de productos y la vista de pedidos del dueño están disponibles en este repositorio cuando `orders` está activo; la gestión de pedidos del proveedor y pagos no está disponible. Producción aún no tiene estas funciones.
 - Los controles de voz dependen de las capacidades y permisos del navegador (véase [limitaciones](KNOWN_LIMITATIONS.md#voz-y-asistente)).
 - **Pruebas:** las pruebas de navegador recorren todas estas pantallas y sus acciones principales en Chromium, con la voz simulada ([pruebas](TESTING.md)). El uso en otros navegadores, en dispositivos y con voz real lo reporta el equipo, sin evidencia en el repositorio.

@@ -4,7 +4,7 @@
 
 VetCare es un marketplace web para conectar a dueños de mascotas con clínicas veterinarias y veterinarios independientes. Desde la aplicación se pueden descubrir servicios por especie, consultar perfiles, reservar citas presenciales o a domicilio y administrar las citas. Los proveedores pueden mantener su perfil y horario, publicar servicios y productos y consultar las citas reservadas. La interfaz está en español y presenta precios en pesos colombianos (COP).
 
-Este documento describe las pantallas y rutas implementadas en el cliente de este repositorio (rama `dev`). Producción (`9251e2c`) usa una versión anterior del cliente, sin el diseño V4, sin `/about` y sin los enlaces a WhatsApp, Gmail y Maps; véase [limitaciones](KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio). Los pedidos de productos, pagos, notificaciones, calificaciones y administración no tienen un flujo implementado. Las mascotas se pueden consultar, agregar, editar y eliminar desde la aplicación.
+Este documento describe las pantallas y rutas implementadas en el cliente de este repositorio (rama `dev`). Producción (`9251e2c`) usa una versión anterior del cliente, sin el diseño V4, sin `/about`, sin los enlaces a WhatsApp, Gmail y Maps y sin el flujo de pedidos; véase [limitaciones](KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio). En este repositorio US-027 permite pedir un producto y US-029 consultar los pedidos propios cuando el interruptor `orders` está activo. Pagos, notificaciones, calificaciones y administración no tienen un flujo implementado. Las mascotas se pueden consultar, agregar, editar y eliminar desde la aplicación.
 
 ## Tecnologías y estructura
 
@@ -18,7 +18,7 @@ Este documento describe las pantallas y rutas implementadas en el cliente de est
 
 Al cargar, la aplicación consulta la sesión. Las páginas privadas requieren una cuenta activa y del rol correspondiente; si el usuario no ha iniciado sesión se le envía a `/sign-in`, y una cuenta de otro tipo no puede abrir la ruta privada. El enlace de marca «VetCare» vuelve a `/`, que redirige al inicio apropiado según el tipo de cuenta.
 
-El encabezado de una sesión de dueño ofrece «Buscar», «Asistente», «Mis citas» y «Mis mascotas». El de proveedor ofrece «Citas», «Catálogo», «Horario» y «Perfil». En pantallas pequeñas, el encabezado muestra la marca VetCare y la navegación pasa a una barra inferior. El menú «Cuenta» permite abrir «Acerca de nosotros» y cerrar sesión; el cierre limpia el estado local y solicita cerrar la sesión en la API. Si la sesión vence, el cliente vuelve a inicio de sesión con un aviso.
+El encabezado de una sesión de dueño ofrece «Buscar», «Asistente», «Mis citas» y «Mis mascotas»; cuando `orders` está activo, también ofrece «Mis pedidos». El de proveedor ofrece «Citas», «Catálogo», «Horario» y «Perfil». En pantallas pequeñas, el encabezado muestra la marca VetCare y la navegación pasa a una barra inferior. El menú «Cuenta» permite abrir «Acerca de nosotros» y cerrar sesión; el cierre limpia el estado local y solicita cerrar la sesión en la API. Si la sesión vence, el cliente vuelve a inicio de sesión con un aviso.
 
 ## Vistas públicas y acceso
 
@@ -43,6 +43,7 @@ Todas requieren sesión de dueño.
 | `/owner/providers/:providerId` | Perfil público (`ProviderPublicProfile`) | Revisar información, servicios y productos publicados. El perfil ofrece enlaces de contacto a WhatsApp, Gmail y Google Maps cuando hay datos disponibles. Desde un servicio se continúa a agendar. |
 | `/owner/services/:serviceId/book` | Agendar cita (`BookAppointment`) | Revisar servicio, proveedor, especie, precio y modalidad; seleccionar una mascota compatible, el lugar cuando hay más de una modalidad, fecha y horario. Para atención a domicilio se indica dirección. Al confirmar se crea la cita y se vuelve a «Mis citas». Si el horario dejó de estar disponible, se informa y se recargan opciones. |
 | `/owner/appointments` | Mis citas (`OwnerAppointments`) | Consultar, cancelar o reprogramar citas elegibles. Las acciones de cancelación requieren confirmación; mensajes de retorno notifican los cambios. |
+| `/owner/orders` | Mis pedidos (`OwnerOrders`) | Con `orders` activo, consultar pedidos propios, agrupados por estado; incluye estados de pedidos asociados a productos retirados. |
 | `/owner/appointments/:appointmentId/reschedule` | Reprogramar cita (`RescheduleAppointment`) | Ver el contexto de la cita, recorrer semanas, seleccionar un día y una hora disponibles y confirmar. Se conservan mascota, servicio, modalidad y lugar; si la cita ya no admite cambios se presenta el aviso correspondiente. |
 | `/owner/pets` | Mis mascotas (`OwnerPets`) | Consultar, agregar, editar y retirar las mascotas asociadas a la cuenta. Agregar y editar se realizan en un modal; «Retirar» pide confirmación con el diálogo del navegador y avisa que las citas próximas de la mascota se cancelarán. Tras guardar o retirar, la lista se actualiza sin mensaje adicional. |
 
@@ -85,10 +86,10 @@ Las horas mostradas para reservas se expresan en hora de Bogotá. Las etiquetas,
 
 - Se pueden reservar citas de servicios veterinarios en clínica o a domicilio, de acuerdo con la modalidad ofrecida.
 - Dueños y proveedores pueden cancelar o reprogramar sus citas futuras elegibles desde sus respectivas cuentas.
-- Los proveedores pueden publicar, editar y eliminar ofertas; el catálogo de productos no incluye compra ni pedidos.
+- Los proveedores pueden publicar, editar y eliminar ofertas. En este repositorio, los dueños pueden pedir productos y consultar sus pedidos cuando `orders` está activo; las pantallas del proveedor para pedidos y los cambios de estado aún no están implementados.
 - Las mascotas se registran durante el alta del dueño y luego se pueden agregar, editar y eliminar.
 - El diagnóstico `/estado-tecnico` comprueba infraestructura y no forma parte de la navegación de producto.
-- Pagos, pedidos de productos, notificaciones, reseñas/calificaciones, seguimiento en tiempo real y panel administrativo no están disponibles como flujos del frontend.
+- Pagos, notificaciones, reseñas/calificaciones, seguimiento en tiempo real y panel administrativo no están disponibles como flujos del frontend. El pedido de productos y la vista del dueño no están desplegados en producción.
 
 ## Archivos de referencia
 

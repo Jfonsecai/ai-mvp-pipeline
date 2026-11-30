@@ -22,7 +22,7 @@ Estado del código de este repositorio (rama `dev`). La cobertura completa, con 
 - **Gestión de mascotas, IMPLEMENTED.** Agregar, ver, editar y retirar mascotas.
 - **Catálogo del proveedor, IMPLEMENTED.** Publicar, editar y eliminar servicios y productos.
 - **Perfil y horario del proveedor, IMPLEMENTED.**
-- **Pedidos de productos, NOT_IMPLEMENTED (diferido).** Existe la tabla `product_order`, pero no hay rutas ni pantallas.
+- **Pedidos de productos, PARCIAL en este repositorio.** US-027 permite pedir un producto y US-029 permite al dueño consultar sus pedidos. El Compose local habilita `orders`; el flujo de producción aún no incluye estas historias. La vista de pedidos del proveedor (US-028), actualización/cancelación de pedidos (US-030 a US-032) y control de existencias (US-033) siguen pendientes.
 
 **Producción usa una versión anterior.** `https://vetcare-mvp.vercel.app` corre el commit `9251e2c` (10 de noviembre de 2026). Tiene todas las funcionalidades de esta lista, pero no los cambios posteriores de `dev`:
 - el diseño visual V4, con la página «Acerca de», las fotos y los enlaces a WhatsApp, Gmail y Maps;
@@ -30,6 +30,8 @@ Estado del código de este repositorio (rama `dev`). La cobertura completa, con 
 - la regla de nombres del asistente decidida el 2026-11-30 (DEF-103);
 - dos arreglos de la pantalla de mascotas;
 - las dependencias actualizadas.
+
+Además, producción no tiene el flujo de pedidos de productos de US-027 a US-033; US-027 y US-029 están disponibles en este repositorio y en la demo local.
 
 Detalle en [limitaciones](docs/KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio).
 
@@ -135,7 +137,7 @@ GitHub Actions ejecuta las tres en cada pull request. Detalle en [Pruebas](docs/
 
 ## Limitaciones y alcance
 
-- **Diferidos:** los pedidos de productos (US-027 a US-033).
+- **Pendiente del flujo de pedidos:** US-028 y US-030 a US-033. US-027 y US-029 están implementadas en el repositorio; solo aparecen en entornos con el interruptor `orders` habilitado. Producción todavía no las tiene.
 - **Fuera del alcance:**
   - pagos, notificaciones, reseñas, seguimiento en tiempo real, verificación de proveedores, administración y otras ciudades;
   - en la iteración 2: acciones por voz o desde el asistente, IA generativa o servicios de voz pagos, voz para proveedores, guardar audio o conversaciones, y otros idiomas.
