@@ -5,6 +5,7 @@
 - Node.js 22 o posterior (package.json y .nvmrc).
 - npm.
 - PostgreSQL accesible para operaciones con datos y migraciones.
+- Opcional: Docker Desktop, solo para el entorno local de demostración (`compose.yaml`).
 
 ## Instalación
 
@@ -42,6 +43,8 @@ Ejecute en terminales separadas:
 npm run dev:api
 npm run dev:client
 ```
+
+**Alternativa con Docker (solo demostración local).** Si tiene Docker Desktop, `docker compose up --build` levanta todo con datos de demostración: base PostgreSQL 16, migraciones, semilla, API en el puerto 3002 y cliente en el 5173. No requiere `.env` ni PostgreSQL instalado. Consulte [DEMO_DATA](DEMO_DATA.md) para las cuentas y los comandos de parada y limpieza. Como usa el puerto 5173, no lo ejecute a la vez que `npm run dev:client`. Este entorno no se usa en el despliegue.
 
 El script local de API usa el puerto 3000 y el cliente Vite el 5173; Vite redirige las solicitudes `/api` al servidor local. Abra `http://localhost:5173`. La ruta `/estado-tecnico` es una página diagnóstica interna/técnica; los artefactos la identifican como no especificada en UX (P06 IMPLEMENTATION_LOG, DEV-003), no como parte del flujo de producto.
 

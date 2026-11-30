@@ -1,13 +1,13 @@
 {
   "backlog_metadata": {
-    "version": "3.2",
+    "version": "3.4",
     "previous_version": "2.0 (product_backlog_priori_v2.json, iteration 1)",
     "stage": "P03",
     "status": "READY_WITH_ASSUMPTIONS",
-    "source": "artifacts/02_requirements/product_backlog_requirements_v4.json v4.2 (P02)",
+    "source": "artifacts/02_requirements/product_backlog_requirements_v4.json v4.3 (P02)",
     "source_version": "P02 v4.1 + CR-027 + team decisions TD-21 to TD-33 (2026-11-09)",
     "generated": "2026-11-09",
-    "revision_note": "v3.2 applies CR-P06-001 (artifacts/03_planning/CHANGE_REQUEST_CR-P06-001.md, 2026-11-10): the order-related clauses of AC-037 and AC-085 (US-015) move to AC-089, AC-072 and AC-090 (US-027, US-028, US-029, still DEFERRED).",
+    "revision_note": "v3.3 (2026-11-29): delivery status only. The 19 COMMITTED iteration-2 stories and the CONDITIONAL US-042 are set to DONE: each is implemented and has a PASS_WITH_WARNINGS validation in artifacts/06_implementation/IMPLEMENTATION_INDEX.md. US-042 keeps iteration_2_status CONDITIONAL and sprint null as its planning record; it was delivered within iteration 2. Criteria, priorities and planning fields are unchanged; US-027 to US-033 remain DEFERRED. Earlier: v3.2 applies CR-P06-001 (artifacts/03_planning/CHANGE_REQUEST_CR-P06-001.md, 2026-11-10): the order-related clauses of AC-037 and AC-085 (US-015) move to AC-089, AC-072 and AC-090 (US-027, US-028, US-029, still DEFERRED). v3.4 (2026-11-29): AC-038 (US-016) amended by CR-P06-002 (artifacts/03_planning/CHANGE_REQUEST_CR-P06-002.md): the text search also matches the provider's public name. No status, priority or estimate changed.",
     "item_status_values": [
       "DONE",
       "PLANNED",
@@ -593,7 +593,7 @@
         "David",
         "Jhonier"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-005",
@@ -659,7 +659,7 @@
         "David",
         "Jhonier"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-005",
@@ -717,7 +717,7 @@
         "David",
         "Jhonier"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-005",
@@ -788,7 +788,7 @@
         "David",
         "Jhonier"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-005",
@@ -1078,7 +1078,7 @@
         "Casanova",
         "Sebas"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-003",
@@ -1139,7 +1139,7 @@
         "Casanova",
         "Sebas"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-003",
@@ -1264,7 +1264,7 @@
         "Casanova",
         "Sebas"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-003",
@@ -1323,7 +1323,7 @@
         "Casanova",
         "Sebas"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-003",
@@ -1356,7 +1356,7 @@
           "id": "AC-038",
           "given": "services and products published by several providers",
           "when": "a signed-in pet owner searches by text",
-          "then": "the results include offerings from all providers whose name matches the text (P02-ASM-013), with no filtering by the owner's location"
+          "then": "the results include offerings from all providers whose name, or whose provider's public name, matches the text (P02-ASM-013), with no filtering by the owner's location"
         },
         {
           "id": "AC-039",
@@ -1844,7 +1844,7 @@
         "Casanova",
         "Jhonier"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-007",
@@ -1913,7 +1913,7 @@
         "Casanova",
         "Jhonier"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-007",
@@ -2038,7 +2038,7 @@
         "Casanova",
         "Sebas"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-007",
@@ -2101,7 +2101,7 @@
         "Casanova",
         "Sebas"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "traceability": {
         "p01_elements": [
           "P01-MVP-007",
@@ -2712,7 +2712,7 @@
         "David",
         "Jhonier"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "iteration_2_status": "COMMITTED",
       "traceability": {
         "p01_elements": [
@@ -2809,7 +2809,7 @@
         "Sebas",
         "Jhonier"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "iteration_2_status": "COMMITTED",
       "traceability": {
         "p01_elements": [
@@ -2910,7 +2910,7 @@
         "David",
         "Sebas"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "iteration_2_status": "COMMITTED",
       "traceability": {
         "p01_elements": [
@@ -2995,7 +2995,7 @@
         "David",
         "Sebas"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "iteration_2_status": "COMMITTED",
       "traceability": {
         "p01_elements": [
@@ -3070,7 +3070,7 @@
         "Casanova",
         "Sebas"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "iteration_2_status": "COMMITTED",
       "traceability": {
         "p01_elements": [
@@ -3140,7 +3140,7 @@
         "David",
         "Sebas"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "iteration_2_status": "COMMITTED",
       "traceability": {
         "p01_elements": [
@@ -3224,7 +3224,7 @@
       "assigned_developers": [
         "Jhonier"
       ],
-      "status": "PLANNED",
+      "status": "DONE",
       "iteration_2_status": "COMMITTED",
       "traceability": {
         "p01_elements": [
@@ -3300,7 +3300,7 @@
       "assigned_developers": [
         "Jhonier"
       ],
-      "status": "CONDITIONAL",
+      "status": "DONE",
       "iteration_2_status": "CONDITIONAL",
       "traceability": {
         "p01_elements": [

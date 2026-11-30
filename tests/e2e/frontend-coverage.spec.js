@@ -3,6 +3,8 @@ import { readState } from './reschedule-helpers.js';
 
 async function signIn(page, email, password, expectedHome) {
   await page.goto('/sign-in');
+  // FR-003: the account type is chosen explicitly; the expected home tells which one.
+  await page.getByRole('radio', { name: expectedHome.startsWith('/owner') ? 'Dueño de mascota' : 'Proveedor' }).check();
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña').fill(password);
   await page.getByRole('button', { name: 'Iniciar sesión' }).click();

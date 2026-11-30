@@ -24,7 +24,12 @@ const MY_APPOINTMENTS = /\b(mi|mis) (proxima |proximas |siguiente )?(cita|citas)
 // Rule 4 — provider detail words (INT-04).
 const HOURS_WORD = /\b(horario|horarios|hora|horas|abre|abren|atiende|atienden|cierra|cierran)\b/;
 const CONTACT_WORD = /\b(direccion|donde queda|queda|quedan|ubicad\w*|ubicacion|telefono|contacto|correo|email|llamar)\b/;
-const GENERIC_NAME_TOKENS = new Set(['clinica', 'veterinaria', 'veterinario', 'vet', 'centro', 'la', 'el', 'de', 'del', 'los', 'las', 'y']);
+// Name words that do not identify a provider: kind-of-provider words, titles and Spanish function words
+// (BR-052 as decided for DEF-103 on 2026-11-30; "centro" is a real name word, so "Centro" finds Clínica Centro).
+const GENERIC_NAME_TOKENS = new Set([
+  'clinica', 'veterinaria', 'veterinario', 'vet', 'doctor', 'doctora',
+  'del', 'los', 'las', 'con', 'por', 'para', 'una', 'unos', 'unas',
+]);
 
 // Rule 5 — providers list (INT-01, BR-054).
 const PROVIDER_WORD = /\b(veterinari\w*|clinicas?|proveedor\w*|vets?)\b/;
@@ -34,20 +39,18 @@ const LIST_WORD = /\b(hay|cuales|que|disponibles?|lista|existen|conoces|muestram
 const OFFERING_WORD = /\bquien(es)? (ofrece|ofrecen|tiene|tienen|vende|venden|hace|hacen)\b|\bdonde (hay|venden|ofrecen|compro|consigo|puedo)\b|\bcuanto (cuesta|cuestan|vale|valen)\b|\b(precio|precios|valor|servicio|servicios|producto|productos|hay|compr\w*|pedir|vend\w*|ofrece\w*|necesito|busco)\b/;
 
 /**
- * Providers whose name is in the question (BR-052): the whole normalized name is contained, or all
- * its significant tokens (3+ letters, not generic words) appear as words.
+ * Providers whose name is in the question (BR-052, partial match, DEF-103 option 1): the whole
+ * normalized name is contained, or at least one of its distinctive words (3+ letters, not a generic
+ * word) appears as a word of the question. Every match is returned; several → the owner chooses.
  */
 export function matchProviders(normalized, providers) {
   const words = new Set(normalized.split(' '));
-  const scored = providers.map((provider) => {
+  return providers.filter((provider) => {
     const name = normalize(provider.name);
-    const tokens = name.split(' ').filter((t) => t.length >= 3 && !GENERIC_NAME_TOKENS.has(t));
-    const matched = (name && normalized.includes(name)) || (tokens.length > 0 && tokens.every((t) => words.has(t)));
-    return { provider, score: matched ? tokens.length + (normalized.includes(name) ? 0.5 : 0) : 0 };
-  }).filter((entry) => entry.score > 0);
-  // The most specific names win: "patitas norte" picks "Clínica Patitas Norte", not "Clínica Patitas".
-  const best = Math.max(0, ...scored.map((entry) => entry.score));
-  return scored.filter((entry) => entry.score === best).map((entry) => entry.provider);
+    if (!name) return false;
+    const distinctive = name.split(' ').filter((t) => t.length >= 3 && !GENERIC_NAME_TOKENS.has(t));
+    return ` ${normalized} `.includes(` ${name} `) || distinctive.some((t) => words.has(t));
+  });
 }
 
 /**

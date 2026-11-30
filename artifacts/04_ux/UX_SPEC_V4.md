@@ -53,7 +53,7 @@ La referencia es la guía de identidad visual VetCare entregada por el usuario, 
 
 | Rol/acceso | Ruta | Interfaz y uso principal |
 |---|---|---|
-| Invitado | `/sign-in` | Inicio de sesión por correo y contraseña; la cuenta determina el rol, sin selector de rol. Enlaces separados a registro de dueño y proveedor. |
+| Invitado | `/sign-in` | Inicio de sesión eligiendo el tipo de cuenta («¿Cómo quieres entrar?»: Dueño de mascota / Proveedor, obligatorio y sin valor por defecto), correo y contraseña (FR-003, BR-036, AC-077; contenido y mensajes de SCR-UX-001 en `UX_SPEC_V2.md`). Enlaces separados a registro de dueño y proveedor. |
 | Invitado | `/owner/sign-up` | Crear cuenta y primera mascota como dueño. |
 | Invitado | `/provider/sign-up` | Crear cuenta y tipo de proveedor. |
 | Compartida | `/about` | Acerca de VetCare, accesible desde Cuenta para preservar espacio de navegación. |
@@ -62,7 +62,7 @@ La referencia es la guía de identidad visual VetCare entregada por el usuario, 
 | Dueño | `/owner/assistant` | Preguntas por texto/voz, respuestas progresivas, lectura de voz, enlaces contextuales a proveedores y citas. |
 | Dueño | `/owner/appointments` | Próximas e históricas, detalle, escucha, cancelar, reprogramar. |
 | Dueño | `/owner/appointments/:appointmentId/reschedule` | Elegir otra fecha/hora disponible y confirmar. |
-| Dueño | `/owner/pets` | Ver mascotas; agregar/editar en modal; retirar con confirmación. |
+| Dueño | `/owner/pets` | Ver mascotas; agregar/editar en modal; retirar con la confirmación del navegador (detalle en «Decisión 2026-11-29 — pantalla Mis mascotas»). |
 | Dueño | `/owner/providers/:providerId` | Perfil público, servicios, imagen y contacto externo. |
 | Dueño | `/owner/services/:serviceId/book` | Reserva guiada por pasos, selección de mascota, modalidad, horario y confirmación. |
 | Proveedor | `/provider/appointments` | Consultar citas, ver detalles y gestionar/reprogramar las propias. |
@@ -78,7 +78,7 @@ La referencia es la guía de identidad visual VetCare entregada por el usuario, 
 
 ## Reglas de interacción y acceso
 
-1. El inicio de sesión deriva al área correspondiente al rol almacenado en la cuenta. Un dueño no puede abrir rutas de proveedor y un proveedor no puede abrir rutas de dueño.
+1. El inicio de sesión entra con el tipo de cuenta elegido en el formulario y deriva a su área. Un mismo correo puede tener una cuenta de cada tipo (BR-036); el tipo elegido decide cuál entra y nunca se prueba el otro tipo de forma automática. Un dueño no puede abrir rutas de proveedor y un proveedor no puede abrir rutas de dueño.
 2. Buscar y el asistente ofrecen alternativa escrita si voz no está soportada o se deniega el permiso. El saludo automático del asistente no requiere un botón adicional.
 3. Al enviar una pregunta, el espacio de respuesta se reserva antes de mostrar texto; hay una breve pausa y el contenido se revela de forma fluida. Durante pausas de locución, el orbe representa reposo.
 4. Los botones de voz activada/desactivada y detener lectura no desplazan textos ni se reubican al cambiar de estado.
@@ -96,3 +96,77 @@ La suite `tests/e2e/frontend-coverage.spec.js` cubre las rutas públicas y priva
 - Los valores visuales de V2/V3 quedan reemplazados por la paleta VetCare, Inter, fotografías contextuales, componentes redondeados y responsive de este documento.
 - El umbral de 14 px de V4 prevalece frente a tamaños menores especificados en textos anteriores.
 - La matriz de rutas se deriva de `client/src/App.jsx`; si una ruta de producto cambia, actualizar también esta especificación y Playwright.
+
+## Corrección 2026-11-29 — selector de tipo en el inicio de sesión
+
+La primera redacción de V4 (2026-11-19) describía `/sign-in` «sin selector de rol»: el cliente probaba la cuenta de dueño y, si fallaba, la de proveedor. Eso contradecía FR-003, BR-036 y AC-077 (`REQUIREMENTS_V4.md`) y el contrato `POST /api/auth/sign-in` de `API_SPEC_V2.yaml`, que exige `accountType`: con la misma contraseña en ambas cuentas, la de proveedor quedaba inaccesible. Ningún change request aprobó ese cambio, así que se restableció el selector de SCR-UX-001 (`UX_SPEC_V2.md`) con el estilo visual V4. Requisitos, contrato API y backend no cambian.
+
+## Decisión 2026-11-29 — pantalla «Mis mascotas»
+
+La validación de US-004 a US-007 (`US-004_TO_US-007_IMPLEMENTATION_VALIDATION.md`, hallazgos F-03 y F-04) encontró que `/owner/pets` difiere de SCR-UX-019, SCR-UX-020 y del uso de COMP-UX-022 para mascotas en `UX_SPEC_V3.md`. El equipo decidió aceptar la pantalla implementada. Desde esta fecha, lo siguiente **reemplaza** a esas partes de V3 para las mascotas. Los criterios de aceptación (AC-014 a AC-022, AC-078, AC-079) y las reglas de negocio no cambian.
+
+| Elemento | Comportamiento vigente (`client/src/pages/OwnerPets.jsx`) | Reemplaza en V3 |
+|---|---|---|
+| Encabezado | Título «Mis mascotas», texto «Administra las mascotas que puedes elegir al agendar.» y botón primario «Agregar mascota». | SCR-UX-019, layout |
+| Tarjeta de mascota | Foto contextual, nombre y datos «Especie», «Raza», «Edad» («[n] años») y, solo si existen, «Peso» y «Altura». Acciones «Editar» (secundaria) y «Retirar» (enlace). | Acción «Eliminar» y edad «Menos de 1 año» |
+| Formulario (modal) | Títulos «Nueva mascota» / «Editar mascota»; campos «Nombre», «Especie» (Perro / Gato), «Raza», «Edad en años», «Peso en kg (opcional)», «Altura en cm (opcional)». Botones «Agregar mascota» o «Guardar cambios», y «Cancelar». Escape o clic fuera del formulario lo cierran sin cambios. | SCR-UX-020: «Guardar» / «Volver» y página propia |
+| Validación | Alerta «Revisa los campos obligatorios e inténtalo de nuevo.»; bajo cada campo, «Este campo es obligatorio.» o «Revisa este campo.». | Mensajes por campo de SCR-UX-002 (V2) |
+| Retirar | Confirmación nativa del navegador: «¿Quieres retirar a [nombre]? Sus citas próximas serán canceladas.» (Aceptar / Cancelar). | COMP-UX-022 «¿Eliminar a [nombre]?» / «Sí, eliminar» / «No, volver» |
+| Resultado de una acción | Sin toast: al guardar, el modal se cierra y la tarjeta aparece o se actualiza; al retirar, la tarjeta desaparece. | MSG-SAVED y «Mascota eliminada.» |
+| Estado vacío | «No tienes mascotas registradas» y «Agrega una mascota para poder elegirla al agendar una cita.»; el botón «Agregar mascota» del encabezado sigue disponible. | «Aún no tienes mascotas registradas» / «Necesitas al menos una mascota para agendar citas.» |
+| Errores de red | Al cargar: «No pudimos cargar tus mascotas. Intenta de nuevo.» con «Reintentar». Al retirar: «No pudimos retirar la mascota. Intenta de nuevo.» sobre la lista. | MSG-NET |
+
+Las demás acciones destructivas (cancelar cita, eliminar servicio o producto) siguen usando el diálogo COMP-UX-022.
+
+El equipo también aceptó, como están, estos dos detalles (F-05 y F-06 de la misma validación):
+
+| Elemento | Comportamiento vigente | Reemplaza en V3 |
+|---|---|---|
+| Formato de edad y medidas en la tarjeta | La edad se muestra siempre como «[n] años», también «0 años» y «1 años». El peso usa punto decimal («8.5 kg») y la altura, «[n] cm». | «Menos de 1 año» para 0; formato numérico colombiano (coma decimal) |
+| Reserva sin mascotas (`/owner/services/:serviceId/book`) | Aviso «Para agendar necesitas tener al menos una mascota registrada.», sin enlace. El dueño llega a «Mis mascotas» desde la navegación. | Enlace «Agregar mascota» → SCR-UX-020 en el aviso de SCR-UX-006 (P04-ASM-034) |
+
+Son decisiones de presentación: no cambian ningún criterio de aceptación ni regla de negocio.
+
+## Decisión 2026-11-29 — tokens y capa visual (CR-012)
+
+El estilo V4 vive en `client/src/design-system/identity.css`, que se carga después de `tokens.css` y `global.css` y los sobrescribe. CR-012 pedía que todos los valores visuales salieran de `tokens.css`, pero `identity.css` usa colores y medidas propios. El equipo decidió documentar la situación actual en lugar de reescribir el CSS. La regla enmendada está en `ARCHITECTURE_V4.md` §19.1.
+
+- `tokens.css` conserva los 68 tokens base de `UX_SPEC_V2.md` §4, y `global.css` solo usa esos tokens.
+- `identity.css` puede usar colores y medidas directamente.
+- Su paleta, en cambio, debe ser exactamente la de la tabla de abajo. `tests/design-tokens.test.js` lo verifica.
+- Para cambiar un color, primero se actualiza esta tabla y después `identity.css`.
+
+| Variable | Valor | Uso |
+|---|---|---|
+| `--vc-primary` | `#13b8a6` | Primario: marca, acentos y estados seleccionados. |
+| `--vc-primary-strong` | `#087f8c` | Primario profundo: acciones primarias, navegación activa y texto de acción. |
+| `--vc-primary-strong-hover` | `#066b75` | Hover de las acciones primarias. |
+| `--vc-accent-coral` | `#ff8a65` | Acento cálido. |
+| `--vc-accent-yellow` | `#ffd166` | Acento secundario. |
+| `--vc-surface-page` | `#f2faf7` | Fondo general. |
+| `--vc-surface-mint` | `#e0f5ef` | Superficie menta: selección y fondos de apoyo. |
+| `--vc-surface-card` | `#ffffff` | Tarjetas, formularios, menús y diálogos. |
+| `--vc-text` | `#20343b` | Texto principal. |
+| `--vc-text-muted` | `#657980` | Texto secundario. |
+| `--vc-border` | `#dceae5` | Bordes de tarjetas y separadores. |
+| `--vc-ok` | `#16865b` | Estado correcto (cita programada o confirmada). |
+| `--vc-warning` | `#a96610` | Avisos. |
+| `--vc-danger` | `#ba4038` | Errores, cancelación y acciones destructivas. |
+| `--vc-info` | `#3180a4` | Información. |
+| `--vc-card-shadow` | `0 12px 36px rgba(8, 127, 140, .07)` | Sombra de las tarjetas. |
+
+**Recursos externos de la capa visual.** La fuente Inter se carga desde Google Fonts. Si no está disponible, se usan las fuentes del sistema. Las fotografías vienen de Unsplash. Son ilustrativas: se eligen de una lista fija y no son fotos de la mascota ni del proveedor. El detalle y sus implicaciones de privacidad están en `ARCHITECTURE_V4.md` §19.2.
+
+## Decisión 2026-11-29 — búsqueda por nombre de proveedor (CR-P06-002)
+
+En `/owner/home` el texto busca en el nombre del servicio o producto **y** en el nombre público del proveedor. La búsqueda por voz y el asistente usan la misma coincidencia (BR-042). Origen: `artifacts/03_planning/CHANGE_REQUEST_CR-P06-002.md`.
+
+Textos de la pantalla que lo indican:
+
+| Elemento | Texto |
+|---|---|
+| Etiqueta del campo | «Servicio, producto o proveedor» |
+| Estado inicial | «Escribe el nombre de un servicio, un producto o un proveedor para ver las opciones de todos los proveedores.» |
+| Error de campo vacío | «Escribe el nombre de un servicio, un producto o un proveedor para buscar.» |
+
+El aviso de la voz sin texto útil no cambió («Dinos qué servicio o producto necesitas…»).

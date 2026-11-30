@@ -1,0 +1,39 @@
+P07.2 iteration 2 — mutation check (2026-11-30T05:34:48.632Z)
+Each mutant was applied alone, the named test file was run against the throwaway PostgreSQL, and the file was restored.
+Baseline (no mutant): TEST-AS-018, TEST-AS-019 and TEST-AS-040 already fail (BR-052 conflict, DEF-103), so they do not count as detections.
+
+M1 BR-016/EDGE-010: an owner may cancel at the exact start time
+  file: src/modules/scheduling/cancellation.js
+  run: node --test artifacts/07_qa/test_suites/integration/appointment-changes.integration.test.js
+  result: pass 14, fail 1 -> DETECTED
+  failing: TEST-CH-003
+
+M2 BR-034: removing a pet also cancels its past appointments
+  file: src/modules/pets/owner-pet.js
+  run: node --test artifacts/07_qa/test_suites/integration/pets-management.integration.test.js
+  result: pass 12, fail 1 -> DETECTED
+  failing: TEST-PET-032
+
+M3 BR-047: offerings listed by highest price first
+  file: src/modules/assistant/answers.js
+  run: node --test artifacts/07_qa/test_suites/integration/voice-and-assistant.integration.test.js
+  result: pass 30, fail 5 -> DETECTED
+  failing: TEST-AS-018, TEST-AS-019, TEST-AS-040, TEST-AS-020, TEST-AS-022
+
+M4 BR-043: "perro" interpreted as cat
+  file: src/modules/search/voice-phrase.js
+  run: node --test artifacts/07_qa/test_suites/integration/voice-and-assistant.integration.test.js
+  result: pass 30, fail 5 -> DETECTED
+  failing: TEST-VS-010, TEST-VS-014, TEST-AS-018, TEST-AS-019, TEST-AS-040
+
+M5 AC-031: any provider may update any service
+  file: src/modules/catalog/offerings.js
+  run: node --test artifacts/07_qa/test_suites/integration/catalog-maintenance.integration.test.js
+  result: pass 11, fail 1 -> DETECTED
+  failing: TEST-CM-003
+
+M6 BR-045: the assistant answers an action request as help
+  file: src/modules/assistant/assistant.js
+  run: node --test artifacts/07_qa/test_suites/integration/voice-and-assistant.integration.test.js
+  result: pass 31, fail 4 -> DETECTED
+  failing: TEST-AS-003, TEST-AS-018, TEST-AS-019, TEST-AS-040

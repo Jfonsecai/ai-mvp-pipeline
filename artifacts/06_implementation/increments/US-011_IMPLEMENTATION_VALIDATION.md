@@ -184,3 +184,7 @@ Not repeated: the browser checks (they exercise the same code against the same S
 **State of the findings after this run.** F-03 is closed for the test database. What remains of it: the iteration-2 migration on a hosted database. In addition, `npm run migrate:status` shows that
 the project's **development** database (`vetcare_dev`, port 5434) still has `002_iteration2_removal.sql` **pending**; the application code of iteration 2 reads `offering.removed_at`, so running the app
 against that database before `npm run migrate` would fail on catalog, search and booking reads. It was not applied here because it changes the user's development data and was not requested.
+
+## 16. Addendum (2026-11-29) — migration 002 on Neon
+
+The team verified on 2026-11-29 that `migrations/002_iteration2_removal.sql` is applied on the Neon database used by the deployment. This closes the Neon part of F-03. Evidence: the team's verification (Casaviejas); this record did not access Neon itself. The status of the local development database `vetcare_dev` is not covered by this addendum.

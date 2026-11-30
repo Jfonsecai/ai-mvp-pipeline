@@ -21,7 +21,7 @@ La API HTTP de Express se monta bajo `/api`. Métodos, paths y guards se verific
 | DELETE | `/api/provider/offerings/:offeringId` | Proveedor autenticado; elimina (de forma lógica) uno de sus servicios o productos activos; para un servicio cancela además sus citas próximas; responde `{ removed: true, cancelledAppointments }` (0 para un producto). Los pedidos ya hechos de un producto eliminado no se modifican. Otro proveedor, un id inexistente o un elemento ya eliminado devuelven `NOT_FOUND`. |
 | POST | `/api/provider/products` | Proveedor autenticado. |
 | PUT | `/api/provider/products/:offeringId` | Proveedor autenticado; solo sus productos activos; cambia nombre, precio y especie (la disponibilidad no se modifica). Otro proveedor, un servicio, un producto eliminado o un id inexistente devuelven `NOT_FOUND`. |
-| GET | `/api/search` | Dueño autenticado. |
+| GET | `/api/search` | Dueño autenticado. El texto se busca en el nombre del servicio o producto y en el nombre público del proveedor (CR-P06-002); sin distinguir mayúsculas ni tildes. |
 | GET | `/api/providers/:providerId` | Dueño autenticado. |
 | GET | `/api/services/:serviceId/booking-context` | Dueño autenticado. |
 | GET, POST | `/api/owner/appointments` | Dueño autenticado. |
@@ -32,7 +32,7 @@ La API HTTP de Express se monta bajo `/api`. Métodos, paths y guards se verific
 | POST | `/api/owner/appointments/:appointmentId/reschedule` | Dueño autenticado; mueve su cita a un horario disponible. |
 | GET | `/api/provider/appointments/:appointmentId/reschedule-context` | Proveedor autenticado; devuelve horarios disponibles para una cita propia. |
 | POST | `/api/provider/appointments/:appointmentId/reschedule` | Proveedor autenticado; mueve una cita propia a un horario disponible y devuelve su vista actualizada. |
-| POST | `/api/search/voice` | Dueño autenticado; interpreta la búsqueda por voz y devuelve resultados. |
+| POST | `/api/search/voice` | Dueño autenticado; interpreta la búsqueda por voz y devuelve los mismos resultados que la búsqueda escrita con ese texto (BR-042). |
 | POST | `/api/assistant/messages` | Dueño autenticado; devuelve respuestas informativas del asistente. |
 
 El frontend usa las rutas de producto registradas, incluidos los CRUD de mascotas, perfiles, horarios, ofertas y citas. No hay endpoints registrados para pedidos. Cambiar el horario del proveedor puede producir cancelaciones automáticas según la lógica de reservas; véase [limitaciones](KNOWN_LIMITATIONS.md).

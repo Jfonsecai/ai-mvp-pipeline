@@ -1,0 +1,18 @@
+
+> vetcare@0.1.0 build
+> npm run build --workspace client
+
+
+> vetcare-client@0.1.0 build
+> vite build
+
+[36mvite v8.3.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 49 modules transformed.
+rendering chunks...
+computing gzip size...
+../public/index.html                   0.52 kB │ gzip:   0.32 kB
+../public/assets/index-CXN-I43W.css   69.84 kB │ gzip:  12.34 kB
+../public/assets/index-ByS3j5HY.js   388.26 kB │ gzip: 112.20 kB
+
+[32m✓ built in 423ms[39m

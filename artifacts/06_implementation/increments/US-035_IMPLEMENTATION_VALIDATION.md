@@ -81,3 +81,13 @@ US-035 is ready to be considered complete for SPRINT-002, subject to F-03/F-04 i
 ## 8.13 Corrective Actions and Retest Guidance
 
 F-01 and F-02 were corrected by the implementation process after this validation (`OwnerSearch.jsx`: the filter is not changed on `empty_query`; a typed search hides the heard line) and re-tested with the browser walk-through (two added checks). Retest for P08: one real voice search on Chrome desktop and one on Android Chrome against production, recording phrase, heard text, resulting text, filter and number of results.
+
+## 8.14 Addendum (2026-11-29) — migration 002 on Neon
+
+The team verified on 2026-11-29 that `migrations/002_iteration2_removal.sql` is applied on the Neon database used by the deployment. This closes the Neon part of F-04. Evidence: the team's verification (Casaviejas); this record did not access Neon itself. The status of the local development database `vetcare_dev` is not covered by this addendum.
+
+## 8.15 Addendum (2026-11-29) — BR-042 and search by provider name
+
+From commit `ea8882d` (2026-11-19) until 2026-11-29, the typed search matched provider names but the voice search did not. A spoken provider name therefore returned fewer results than the typed one, which broke BR-042 and AC-117 for that kind of query. CR-P06-002 made the shared search always match the provider name.
+
+Evidence: `tests/search-provider-name.database.test.js`. The voice phrase «busco clínica patitas» returns exactly the results of the typed «clínica patitas». With the previous code, this test fails. The other US-035 tests still pass (full suite 321/321). The status of this report does not change.

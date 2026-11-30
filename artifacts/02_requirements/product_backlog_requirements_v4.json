@@ -1,6 +1,6 @@
 {
   "backlog_metadata": {
-    "version": "4.2",
+    "version": "4.3",
     "previous_version": "4.1",
     "stage": "P02",
     "status": "READY_WITH_ASSUMPTIONS",
@@ -38,7 +38,7 @@
       },
       "note": "Team iteration decision recorded by P02; priority, story_points, release, sprint and assigned_developers remain reserved for P03."
     },
-    "revision_note": "v4.1 addresses REQUIREMENTS_VALIDATION_V4.md findings (TD-31 to TD-33). v4.2 applies CR-P06-001 (artifacts/03_planning/CHANGE_REQUEST_CR-P06-001.md, 2026-11-10): the order-related clauses of AC-037 and AC-085 (US-015) move to AC-089, AC-072 and AC-090 (US-027, US-028, US-029, still DEFERRED)."
+    "revision_note": "v4.1 addresses REQUIREMENTS_VALIDATION_V4.md findings (TD-31 to TD-33). v4.2 applies CR-P06-001 (artifacts/03_planning/CHANGE_REQUEST_CR-P06-001.md, 2026-11-10): the order-related clauses of AC-037 and AC-085 (US-015) move to AC-089, AC-072 and AC-090 (US-027, US-028, US-029, still DEFERRED). v4.3 (2026-11-29) applies CR-P06-002 (artifacts/03_planning/CHANGE_REQUEST_CR-P06-002.md): AC-038 and P02-ASM-013 — the text search also matches the provider's public name. No ID created, renamed or deleted."
   },
   "epics": [
     {
@@ -1261,7 +1261,7 @@
           "id": "AC-038",
           "given": "services and products published by several providers",
           "when": "a signed-in pet owner searches by text",
-          "then": "the results include offerings from all providers whose name matches the text (P02-ASM-013), with no filtering by the owner's location"
+          "then": "the results include offerings from all providers whose name, or whose provider's public name, matches the text (P02-ASM-013), with no filtering by the owner's location"
         },
         {
           "id": "AC-039",

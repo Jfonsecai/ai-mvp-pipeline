@@ -59,9 +59,10 @@ function searchResult(row) {
 /**
  * IF-007 / IF-045 search query, shared by the text search, the voice search and the assistant
  * (BR-042: voice adds no other matching). `q` is already validated and trimmed; `species` is a
- * SpeciesFilter. Removed offerings are excluded (CR-029).
+ * SpeciesFilter. Removed offerings are excluded (CR-029). The text matches the offering name or the
+ * provider's public name (P02-ASM-013 as amended 2026-11-29), the same for all three callers.
  */
-export async function searchOfferings(db, { q, species = 'all', includeProviderNames = false }) {
+export async function searchOfferings(db, { q, species = 'all' }) {
   // Text and species both apply (AC-086); "all" adds no condition (AC-043).
   const params = [escapeLikePattern(q)];
   let speciesCondition = '';
@@ -70,11 +71,6 @@ export async function searchOfferings(db, { q, species = 'all', includeProviderN
     speciesCondition = ' AND o.species = $2';
   }
 
-  const providerNameCondition = includeProviderNames
-    ? ` OR translate(lower(p.public_name), '${ACCENT_FROM}', '${ACCENT_TO}')
-              LIKE '%' || translate(lower($1), '${ACCENT_FROM}', '${ACCENT_TO}') || '%' ESCAPE E'\\\\'`
-    : '';
-
   const result = await db.query(
       `SELECT o.id, o.kind, o.name, o.price_cop, o.species, o.modality, o.available,
               p.provider_id, p.public_name, p.provider_type
@@ -82,7 +78,8 @@ export async function searchOfferings(db, { q, species = 'all', includeProviderN
          JOIN provider_profile p ON p.provider_id = o.provider_id
         WHERE (translate(lower(o.name), '${ACCENT_FROM}', '${ACCENT_TO}')
                LIKE '%' || translate(lower($1), '${ACCENT_FROM}', '${ACCENT_TO}') || '%' ESCAPE E'\\\\'
-               ${providerNameCondition})
+               OR translate(lower(p.public_name), '${ACCENT_FROM}', '${ACCENT_TO}')
+               LIKE '%' || translate(lower($1), '${ACCENT_FROM}', '${ACCENT_TO}') || '%' ESCAPE E'\\\\')
           AND o.removed_at IS NULL${speciesCondition}`,
     params,
   );
@@ -97,7 +94,7 @@ export function createSearchRouter({ db, guard }) {
     const speciesFilter = validateSpeciesFilter(req.query.species);
     const fields = [...(validation.fields ?? []), ...(speciesFilter.fields ?? [])];
     if (fields.length) throw new Outcome('VALIDATION_FAILED', { fields });
-    res.json({ results: await searchOfferings(db, { q: validation.value, species: speciesFilter.value, includeProviderNames: true }) });
+    res.json({ results: await searchOfferings(db, { q: validation.value, species: speciesFilter.value }) });
   });
 
   // IF-041 (US-035): the browser sends only the recognized text; it is not stored or logged (CR-027).

@@ -26,9 +26,15 @@ test('UX example questions reach the intended answer kind (SCR-UX-018)', () => {
   assert.equal(intent('¿Qué puedo preguntarte?'), 'help');
 });
 
-test('BR-052: provider names matched by tokens; several matches; unknown provider', () => {
-  assert.equal(classify('horario de patitas norte', P).provider.id, 'p2');
-  assert.equal(classify('¿A qué hora abre Clínica Patitas?', P).provider.id, 'p1');
+test('BR-052: partial match on the name; every match is listed; unknown provider (DEF-103 option 1)', () => {
+  // "Patitas" is part of both "Clínica Patitas" and "Clínica Patitas Norte", so both are offered (AC-134).
+  const both = classify('horario de patitas norte', P);
+  assert.equal(both.intent, 'several_matches');
+  assert.deepEqual(both.providers.map((p) => p.id), ['p1', 'p2']);
+  assert.equal(classify('¿A qué hora abre Clínica Patitas?', P).intent, 'several_matches');
+  assert.equal(classify('¿Dónde queda Huesos?', P).provider.id, 'p3'); // one distinctive word is enough
+  assert.equal(classify('¿Dónde queda Centro?', [{ id: 'c', name: 'Clínica Centro' }]).provider.id, 'c');
+  assert.equal(classify('¿Dónde queda la clínica del doctor Gómez?', P).intent, 'no_match'); // generic words never match
   const twins = [{ id: 'a', name: 'Patitas Vet' }, { id: 'b', name: 'Clínica Patitas' }];
   assert.equal(classify('¿Dónde queda Patitas?', twins).intent, 'several_matches'); // AC-134
   assert.deepEqual(classify('¿Dónde queda la clínica Luna?', P), { intent: 'no_match', subject: 'provider' }); // AC-135

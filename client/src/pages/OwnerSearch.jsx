@@ -138,7 +138,7 @@ export default function OwnerSearch() {
   async function search(value) {
     const normalized = value.trim();
     if (!normalized) {
-      setQueryError('Escribe el nombre de un servicio o producto para buscar.');
+      setQueryError('Escribe el nombre de un servicio, un producto o un proveedor para buscar.');
       return;
     }
     setQueryError('');
@@ -171,7 +171,7 @@ export default function OwnerSearch() {
         <p>Compara servicios veterinarios en Bogotá y reserva en clínica o a domicilio.</p>
       </header>
       <form className="search-form" onSubmit={submit}>
-        <label className="field-label" htmlFor="offering-query">Servicio o producto</label>
+        <label className="field-label" htmlFor="offering-query">Servicio, producto o proveedor</label>
         <div className="search-controls">
           <input
             id="offering-query"
@@ -222,7 +222,7 @@ export default function OwnerSearch() {
       <section className="search-results" aria-label="Resultados de búsqueda">
         {searchState === 'initial' && <div className="search-empty">
           <h2>¿Qué necesita tu mascota?</h2>
-          <p>Escribe el nombre de un servicio o producto para ver las opciones de todos los proveedores.</p>
+          <p>Escribe el nombre de un servicio, un producto o un proveedor para ver las opciones de todos los proveedores.</p>
         </div>}
         {searchState === 'loading' && <p role="status">Buscando servicios y productos…</p>}
         {searchState === 'error' && <div className="form-alert" role="alert">

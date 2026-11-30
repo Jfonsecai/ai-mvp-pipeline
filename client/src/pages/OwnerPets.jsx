@@ -10,7 +10,8 @@ function petPayload(values) {
     name: values.name.trim(),
     species: values.species,
     breed: values.breed.trim(),
-    ageYears: Number(values.ageYears),
+    // An empty age stays empty so the API reports it as REQUIRED (AC-015, AC-020); Number('') would be 0.
+    ageYears: values.ageYears === '' ? '' : Number(values.ageYears),
     ...(values.weightKg === '' ? {} : { weightKg: Number(values.weightKg) }),
     ...(values.heightCm === '' ? {} : { heightCm: Number(values.heightCm) }),
   };
@@ -121,6 +122,7 @@ export default function OwnerPets() {
 
   async function removePet(pet) {
     if (!window.confirm(`¿Quieres retirar a ${pet.name}? Sus citas próximas serán canceladas.`)) return;
+    setError('');
     try {
       await apiFetch(`/api/owner/pets/${pet.id}`, { method: 'DELETE' });
       setPets((current) => current.filter((item) => item.id !== pet.id));
@@ -133,6 +135,7 @@ export default function OwnerPets() {
     <section className="pets-content" aria-labelledby="pets-title">
       <div className="pets-heading"><div><h1 id="pets-title">Mis mascotas</h1><p>Administra las mascotas que puedes elegir al agendar.</p></div><button className="primary-button pets-add-button" type="button" onClick={() => { setAdding(true); setEditing(null); setError(''); }}>Agregar mascota</button></div>
       {state === 'loading' && <p role="status">Cargando tus mascotas…</p>}
+      {state === 'ready' && error && !adding && !editing && <div className="form-alert" role="alert">{error}</div>}
       {state === 'error' && <div className="form-alert" role="alert">{error} <button className="link-button" type="button" onClick={() => void loadPets()}>Reintentar</button></div>}
       {state === 'ready' && !pets.length && <section className="pets-empty"><h2>No tienes mascotas registradas</h2><p>Agrega una mascota para poder elegirla al agendar una cita.</p></section>}
       {state === 'ready' && pets.length > 0 && <ul className="pets-list">{pets.map((pet) => <li className="pet-card" key={pet.id}>

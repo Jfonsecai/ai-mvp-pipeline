@@ -25,7 +25,7 @@ El encabezado de una sesión de dueño ofrece «Buscar», «Asistente», «Mis c
 | Ruta | Vista | Uso e interacción |
 |---|---|---|
 | `/` | Redirección de inicio | Envía a la búsqueda del dueño, a las citas del proveedor o a inicio de sesión según la sesión. No es una pantalla independiente. |
-| `/sign-in` | Iniciar sesión (`SignIn`) | Escribir correo y contraseña, y enviar el formulario. La autenticación identifica el rol asociado a las credenciales y lleva a su inicio correspondiente. Muestra errores por campo y avisos generales; proporciona enlaces a ambos registros. |
+| `/sign-in` | Iniciar sesión (`SignIn`) | Elegir el tipo de cuenta (dueño de mascota o proveedor; obligatorio), escribir correo y contraseña, y enviar el formulario. Se inicia sesión en la cuenta del tipo elegido y se lleva a su inicio correspondiente; un mismo correo puede tener una cuenta de cada tipo. Muestra errores por campo y avisos generales; proporciona enlaces a ambos registros. |
 | `/owner/sign-up` | Registro de dueño (`OwnerSignUp`) | Crear credenciales y registrar la mascota inicial. Tras completar el alta, el flujo autentica al dueño y permite continuar a la aplicación. |
 | `/provider/sign-up` | Registro de proveedor (`ProviderSignUp`) | Crear una cuenta de proveedor indicando el tipo de proveedor y sus datos de registro. Después se inicia el recorrido privado de proveedor. |
 | `/estado-tecnico` | Estado técnico (`TechnicalStatus`) | Comprueba disponibilidad de la API y de PostgreSQL. Es una utilidad de diagnóstico, no una vista de producto. |
@@ -44,7 +44,7 @@ Todas requieren sesión de dueño.
 | `/owner/services/:serviceId/book` | Agendar cita (`BookAppointment`) | Revisar servicio, proveedor, especie, precio y modalidad; seleccionar una mascota compatible, el lugar cuando hay más de una modalidad, fecha y horario. Para atención a domicilio se indica dirección. Al confirmar se crea la cita y se vuelve a «Mis citas». Si el horario dejó de estar disponible, se informa y se recargan opciones. |
 | `/owner/appointments` | Mis citas (`OwnerAppointments`) | Consultar, cancelar o reprogramar citas elegibles. Las acciones de cancelación requieren confirmación; mensajes de retorno notifican los cambios. |
 | `/owner/appointments/:appointmentId/reschedule` | Reprogramar cita (`RescheduleAppointment`) | Ver el contexto de la cita, recorrer semanas, seleccionar un día y una hora disponibles y confirmar. Se conservan mascota, servicio, modalidad y lugar; si la cita ya no admite cambios se presenta el aviso correspondiente. |
-| `/owner/pets` | Mis mascotas (`OwnerPets`) | Consultar, agregar, editar y eliminar las mascotas asociadas a la cuenta. Agregar y editar se realizan en un modal; eliminar requiere confirmación. |
+| `/owner/pets` | Mis mascotas (`OwnerPets`) | Consultar, agregar, editar y retirar las mascotas asociadas a la cuenta. Agregar y editar se realizan en un modal; «Retirar» pide confirmación con el diálogo del navegador y avisa que las citas próximas de la mascota se cancelarán. Tras guardar o retirar, la lista se actualiza sin mensaje adicional. |
 
 ### Recorrido habitual del dueño
 

@@ -13,14 +13,14 @@
 
 ## 1. Document Metadata
 
-- **Version:** 4.2 (4.1 + change request CR-P06-001; 4.0 + corrections of the P02 validation findings = 4.1)
+- **Version:** 4.3 (4.2 + change request CR-P06-002; 4.1 + change request CR-P06-001; 4.0 + corrections of the P02 validation findings = 4.1)
 - **Stage:** P02 — Requirements Engineering
 - **Status:** READY_WITH_ASSUMPTIONS
 - **Generated From:** `REQUIREMENTS_V3.md` (REQUIREMENTS v3.0, kept in full), `product_backlog_requirements_v3.json` (P02 backlog v3.0), `PRODUCT_VISION_V4.md` (P01 v4.0, base vision) and `PRODUCT_VISION_V5_ITERATION2.md` (P01 v5.0 iteration 2 addendum, Change Request CR-027, team decisions TD-21 to TD-30).
 - **Validation Dependency:** `PRODUCT_VISION_VALIDATION.md` v4.0 (PASS_WITH_WARNINGS) for the base vision; `REQUIREMENTS_VALIDATION_V3.md` for v3.0. **The iteration 2 addendum has no P01 validation** (it was authored by the team as a delta to skip P00/P01, CR-027 §2); this is the reason for READY_WITH_ASSUMPTIONS (§12).
 - **Previous Versions:** `REQUIREMENTS_V3.md`, `product_backlog_requirements_v3.json`; earlier versions in `REQUIREMENTS_V1.md`, `REQUIREMENTS_V2.md`.
 - **Generation Date:** 2026-11-09 (v4.0 and v4.1; v3.0: 2026-10-10)
-- **Companion artifact:** `product_backlog_requirements_v4.json` v4.0 (same IDs and content).
+- **Companion artifact:** `product_backlog_requirements_v4.json` v4.3 (same IDs and content).
 - **Mode:** delta. Sections, rows and stories of v3.0 are unchanged unless listed in the v3.0 → v4.0 Change Log (§12). Iteration 2 additions are marked **(v4.0)**.
 
 ### Revision 4.1 — Validation Findings Addressed
@@ -1005,7 +1005,7 @@ Priority is not assigned in P02 (P03 — Planning). The **Traceability** column 
 - AC-038:
   - Given services and products published by several providers
   - When a signed-in pet owner searches by text
-  - Then the results include offerings from all providers whose name matches the text (P02-ASM-013), with no filtering by the owner's location
+  - Then the results include offerings from all providers whose name, or whose provider's public name, matches the text (P02-ASM-013), with no filtering by the owner's location
 - AC-039:
   - Given a list of search results
   - When the pet owner looks at a result
@@ -2351,7 +2351,7 @@ DEP-011 to DEP-017 are planning dependencies defined by P03 v2.0 (`PRIORITIZATIO
 | P02-ASM-010 | Working hours are a weekly pattern: each day of the week has its own hours. | CONFIRMED (ASSUM-008, team 2026-10-09) |
 | P02-ASM-011 | A cancelled order is shown as cancelled to both parties and its status can no longer change, by analogy with cancelled appointments. | CONFIRMED (ASSUM-008, team 2026-10-09) |
 | P02-ASM-012 | Orders placed before a product is removed keep their status and can still be dispatched, closed or cancelled. | CONFIRMED (ASSUM-008, team 2026-10-09) |
-| P02-ASM-013 | Text search matches the names of services and products. | CONFIRMED (ASSUM-008, team 2026-10-09) |
+| P02-ASM-013 | Text search matches the names of services and products, and the public name of the provider that offers them (CR-P06-002). | CONFIRMED (ASSUM-008, team 2026-10-09); provider name added by CR-P06-002 (team 2026-11-29) |
 | P02-ASM-014 | A price is mandatory when publishing a service or product, and prices are in Colombian pesos. | CONFIRMED (ASSUM-008, team 2026-10-09) |
 | P02-ASM-015 | "Dispatched or in delivery" is a single status. | CONFIRMED (ASSUM-008, team 2026-10-09) |
 | P02-ASM-016 | An out-of-stock product stays visible in search and on the profile, but cannot be ordered. | CONFIRMED (ASSUM-008, team 2026-10-09) |
@@ -2438,6 +2438,14 @@ v4.0 keeps every v3.0 requirement and adds the iteration 2 voice capabilities (E
 **Still open, with no effect on the requirements:** P01-QUESTION-033 and P01-ASSUMPTION-002 (as in v3.0).
 
 **Baseline:** subject to the P02 validation, v4.0 is the input of P03 for iteration 2. P03 should plan US-035 to US-041 and the 12 promoted stories, keep US-042 conditional and US-027 to US-033 deferred (§2.4, TD-29, TD-30).
+
+### Change Log (v4.2 → v4.3)
+
+| Change | Source |
+|---|---|
+| P02-ASM-013 and AC-038 (US-016): the text search also matches the public name of the provider. BR-042 is unchanged; voice search and the assistant use the same matching. | CR-P06-002 (`artifacts/03_planning/CHANGE_REQUEST_CR-P06-002.md`), team decision 2026-11-29 |
+
+No ID was created, renamed or deleted.
 
 ### Change Log (v4.1 → v4.2)
 

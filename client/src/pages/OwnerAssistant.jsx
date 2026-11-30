@@ -9,7 +9,8 @@ import VoiceInputButton from '../voice/VoiceInputButton.jsx';
 import { getVoiceReplies, setVoiceReplies, speak, stopSpeaking, synthesisSupported, toSpeech } from '../voice/speech.js';
 
 const MAX_QUESTION = 200;
-const GREETING = 'Hola, ¿en qué puedo ayudarte? Puedes preguntarme por veterinarias, servicios, precios, horarios o tus citas.';
+// AC-148: the greeting includes example questions (UX_SPEC_V3 MSG-AST-GREETING; restored in P07 DEF-102).
+const GREETING = 'Hola, soy el asistente de VetCare. Puedes preguntarme, por ejemplo: «¿Qué veterinarias hay?», «¿Quién ofrece vacunación para gatos?», «¿Cuánto cuesta una consulta?», «¿Cuál es el horario de [veterinaria]?» o «¿Cuándo es mi próxima cita?».';
 const SPOKEN_GREETING = 'Hola, ¿en qué puedo ayudarte?';
 const MSG_NET = 'No pudimos completar la acción. Revisa tu conexión e inténtalo de nuevo.';
 const VOICE_ERRORS = {

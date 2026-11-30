@@ -2,30 +2,35 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api/client.js';
 
-const genericFailure = 'No pudimos iniciar sesión. Revisa el correo y la contraseña.';
+// UX_SPEC_V2 SCR-UX-001: the failure does not say which part failed, and covers a type the user has not registered (AC-012).
+const genericFailure = 'No pudimos iniciar sesión. Revisa el correo, la contraseña y el tipo de cuenta.';
+const accountTypeOptions = [
+  { value: 'owner', label: 'Dueño de mascota' },
+  { value: 'provider', label: 'Proveedor' },
+];
 const demoMode = import.meta.env.VITE_DEMO_MODE === 'true';
 
 export default function SignIn({ expired = false, unavailable = false, onAuthenticated }) {
   const navigate = useNavigate();
-  const [values, setValues] = useState({ email: '', password: '' });
-  const [demoAccountType, setDemoAccountType] = useState(null);
+  // The account type is chosen explicitly, with no default (FR-003, BR-036, AC-077): one email can hold an owner
+  // and a provider account, and the chosen type decides which one signs in.
+  const [values, setValues] = useState({ accountType: '', email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [alert, setAlert] = useState(expired ? 'Tu sesión terminó. Inicia sesión de nuevo.' : unavailable ? 'No pudimos comprobar tu sesión. Revisa tu conexión e inténtalo de nuevo.' : '');
   const [submitting, setSubmitting] = useState(false);
 
   function update(field, value) {
     setValues((current) => ({ ...current, [field]: value }));
-    if (field === 'email' || field === 'password') setDemoAccountType(null);
     setErrors((current) => ({ ...current, [field]: undefined }));
     setAlert('');
   }
 
   function useDemo(accountType) {
     setValues({
+      accountType,
       email: accountType === 'owner' ? 'demo.dueno@vetcare.local' : 'demo.clinica@vetcare.local',
       password: 'VetCareDemo2026!',
     });
-    setDemoAccountType(accountType);
     setErrors({});
     setAlert('');
   }
@@ -33,6 +38,7 @@ export default function SignIn({ expired = false, unavailable = false, onAuthent
   async function submit(event) {
     event.preventDefault();
     const nextErrors = {};
+    if (!values.accountType) nextErrors.accountType = 'Elige cómo quieres entrar.';
     if (!values.email.trim()) nextErrors.email = 'Este campo es obligatorio.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) nextErrors.email = 'Escribe un correo válido.';
     if (!values.password) nextErrors.password = 'Este campo es obligatorio.';
@@ -45,27 +51,11 @@ export default function SignIn({ expired = false, unavailable = false, onAuthent
     setSubmitting(true);
     setAlert('');
     try {
-      const accountTypes = demoAccountType
-        ? [demoAccountType, demoAccountType === 'owner' ? 'provider' : 'owner']
-        : ['owner', 'provider'];
-      let session;
-      let credentialsError;
-      for (const accountType of accountTypes) {
-        try {
-          session = await apiFetch('/api/auth/sign-in', {
-            method: 'POST',
-            body: { ...values, email: values.email.trim(), accountType },
-          });
-          break;
-        } catch (error) {
-          if (error instanceof ApiError && error.code === 'INVALID_CREDENTIALS') {
-            credentialsError = error;
-            continue;
-          }
-          throw error;
-        }
-      }
-      if (!session) throw credentialsError ?? new ApiError('INVALID_CREDENTIALS', 401);
+      // One request with the chosen type; never fall back to the other type.
+      const session = await apiFetch('/api/auth/sign-in', {
+        method: 'POST',
+        body: { ...values, email: values.email.trim() },
+      });
       onAuthenticated({ state: 'active', ...session });
       navigate(session.accountType === 'owner' ? '/owner/home' : '/provider/appointments', { replace: true });
     } catch (error) {
@@ -100,8 +90,19 @@ export default function SignIn({ expired = false, unavailable = false, onAuthent
     <h2 id="signin-title">Iniciar sesión</h2>
     <form onSubmit={submit} noValidate>
       {alert && <div className={expired ? 'success-alert' : 'form-alert'} role={expired ? 'status' : 'alert'}>{alert}</div>}
+      <fieldset className="provider-type-group" aria-describedby={errors.accountType ? 'signin-account-type-error' : undefined}>
+        <legend>¿Cómo quieres entrar?</legend>
+        {accountTypeOptions.map(({ value, label }, index) => (
+          <label key={value} className={`choice-card${values.accountType === value ? ' choice-card-selected' : ''}`}>
+            <input type="radio" name="accountType" value={value} required autoFocus={index === 0} checked={values.accountType === value} onChange={() => update('accountType', value)} aria-invalid={Boolean(errors.accountType)} />
+            <span><strong>{label}</strong></span>
+          </label>
+        ))}
+      </fieldset>
+      {errors.accountType && <span id="signin-account-type-error" className="field-error">{errors.accountType}</span>}
+
       <label className="field-label" htmlFor="signin-email">Correo electrónico</label>
-      <input id="signin-email" name="email" type="email" autoComplete="username" autoFocus maxLength={254} value={values.email} onChange={(event) => update('email', event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'signin-email-error' : undefined} />
+      <input id="signin-email" name="email" type="email" autoComplete="username" maxLength={254} value={values.email} onChange={(event) => update('email', event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'signin-email-error' : undefined} />
       {errors.email && <span id="signin-email-error" className="field-error">{errors.email}</span>}
 
       <label className="field-label" htmlFor="signin-password">Contraseña</label>

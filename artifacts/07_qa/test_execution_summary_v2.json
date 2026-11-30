@@ -1,0 +1,273 @@
+{
+  "verdict": "PASS_WITH_WARNINGS",
+  "round": 3,
+  "iteration": 2,
+  "date": "2026-11-30",
+  "previous_summary": "artifacts/07_qa/test_execution_summary.json (iteration 1, PASS_WITH_WARNINGS)",
+  "tests": {
+    "total": 598,
+    "passed": 598,
+    "failed": 0,
+    "skipped": 0,
+    "not_executed": 0,
+    "todo": 0
+  },
+  "breakdown": {
+    "qa_suite_node": {
+      "total": 241,
+      "passed": 241,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "iteration_1_tests": 143,
+      "iteration_2_tests": 98
+    },
+    "project_suite_node": {
+      "total": 321,
+      "passed": 321,
+      "failed": 0,
+      "skipped": 0
+    },
+    "qa_suite_browser": {
+      "total": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "project_suite_browser": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "total_note": "598 = 241 + 321 + 22 + 14. Node suites re-run in round 3 (after the DEF-103 decision); the browser suites are from round 2 (the round-3 change is server-only and no browser test asks about a provider by name)."
+  },
+  "coverage": {
+    "available": true,
+    "scope": "src/** (server); client not measured",
+    "line_percent": 99.16,
+    "branch_percent": 95.38,
+    "function_percent": 97.87,
+    "qa_suite_alone": {
+      "line_percent": 97.18,
+      "branch_percent": 91.55,
+      "function_percent": 96
+    },
+    "tool": "node --experimental-test-coverage",
+    "threshold": null,
+    "note": "Combined figures from round 3 (evidence/p07_iter2_round3_coverage_combined.txt); qa_suite_alone is from round 2."
+  },
+  "mutation_check": {
+    "mutants": 6,
+    "detected": 6,
+    "evidence": "artifacts/07_qa/evidence/p07_iter2_mutation_check.txt"
+  },
+  "acceptance_criteria": {
+    "in_scope": 75,
+    "with_passing_evidence": 75,
+    "partial": [],
+    "data_level_only": [
+      "AC-085"
+    ],
+    "iteration_1_gaps_closed": [
+      "AC-056",
+      "AC-087 (owner- and provider-cancelled)",
+      "AC-088 (owner- and provider-cancelled)",
+      "AC-040 (UI)"
+    ]
+  },
+  "findings": [
+    {
+      "id": "DEF-101",
+      "severity": "MAJOR",
+      "type": "implementation_defect",
+      "title": "Spoken assistant answers are cut inside prices and times («45.» + «000 pesos»; «8:» + «00 a.» + «m.»)",
+      "status": "RESOLVED",
+      "root_cause": "CONFIRMED: speak() split the text at every punctuation mark with /[^,.;:!?]+[,.;:!?]?/g when onPause is passed (assistant only); introduced by commit ea8882d (2026-11-19), after the P06.4 validation of US-041",
+      "related": [
+        "US-041",
+        "AC-149",
+        "P04-ASM-032",
+        "AC-132"
+      ],
+      "affected_files": [
+        "client/src/voice/speech.js"
+      ],
+      "evidence": [
+        "TEST-E2E-110",
+        "TEST-UT-106",
+        "artifacts/07_qa/evidence/p07_iter2_e2e_qa.txt (before)",
+        "artifacts/07_qa/evidence/p07_iter2_after_fix_e2e_qa.txt (after)"
+      ],
+      "handoff": "P07.3",
+      "resolution": "P07.3: pauses only after , ; : followed by a space, and after . ! ? … followed by a space and a new sentence"
+    },
+    {
+      "id": "DEF-102",
+      "severity": "MINOR",
+      "type": "implementation_defect",
+      "title": "The assistant greeting has no example questions",
+      "status": "RESOLVED",
+      "root_cause": "CONFIRMED: GREETING replaced by commit 1e70077 (2026-11-19); P06.4 had validated the greeting with examples on 2026-11-09",
+      "related": [
+        "US-040",
+        "AC-148",
+        "UX_SPEC_V3 MSG-AST-GREETING"
+      ],
+      "affected_files": [
+        "client/src/pages/OwnerAssistant.jsx"
+      ],
+      "evidence": [
+        "TEST-E2E-111"
+      ],
+      "handoff": "P07.3",
+      "resolution": "P07.3: displayed greeting restored to MSG-AST-GREETING; spoken greeting unchanged"
+    },
+    {
+      "id": "DEF-103",
+      "severity": "MINOR",
+      "type": "requirement_architecture_conflict",
+      "title": "Provider-name matching differs between BR-052 (partial match), ARCHITECTURE_V4 §4 row 4 (all distinctive words) and the code (most specific match wins; also ignores 'centro' and articles)",
+      "status": "RESOLVED",
+      "root_cause": "CONFIRMED conflict between approved artifacts plus an undocumented implementation rule (recorded only in the P06.3 log of US-036 to US-041)",
+      "related": [
+        "US-037",
+        "AC-134",
+        "BR-052"
+      ],
+      "affected_files": [
+        "src/modules/assistant/intents.js"
+      ],
+      "evidence": [
+        "TEST-AS-018",
+        "TEST-AS-019",
+        "TEST-AS-040"
+      ],
+      "handoff": "P07.3 round 3",
+      "resolution": "Team decision 2026-11-30: BR-052 as written (option a). matchProviders returns every provider whose whole name, or at least one distinctive name word, appears in the question; most-specific scoring removed; centro no longer ignored; ARCHITECTURE_V4 §4 row 4 aligned"
+    },
+    {
+      "id": "INFO-101",
+      "severity": "INFO",
+      "type": "test_tooling",
+      "title": "The project's reschedule browser tests overwrite tracked P06 screenshots in artifacts/06_implementation/evidence/US-023 on every run",
+      "status": "OPEN"
+    },
+    {
+      "id": "INFO-102",
+      "severity": "INFO",
+      "type": "environment",
+      "title": "The local .env test database (port 5434) was not running; npm test with it gives 103 ECONNREFUSED",
+      "status": "OPEN"
+    },
+    {
+      "id": "INFO-103",
+      "severity": "INFO",
+      "type": "requirement_ambiguity",
+      "title": "BR-044 does not say whether a repeated leading filler is removed once or repeatedly",
+      "status": "RECORDED"
+    },
+    {
+      "id": "INFO-104",
+      "severity": "INFO",
+      "type": "known_carried",
+      "title": "«Escuchar» wording differs from the UX templates (US-042 validation F-02); required data is spoken",
+      "status": "OPEN"
+    },
+    {
+      "id": "INFO-105",
+      "severity": "INFO",
+      "type": "known_carried",
+      "title": "The assistant removes dots from the question, so «Dr. Huesos» is not found (US-016 V2 W-01)",
+      "status": "OPEN"
+    }
+  ],
+  "limitations": [
+    "Real speech, Firefox, Safari, devices, screen reader and the hosted application are team-reported (PASS) without evidence in the repository; the AI session only used deterministic speech fakes in Chromium",
+    "The deployed build is older than the code verified in this P07; production matches these results only after dev is merged into main and deployed (P08)",
+    "Ordering (US-027 to US-033) is DEFERRED; AC-085 verified at data level only",
+    "Client code coverage was not measured",
+    "P07.1, P07.2 and P07.3 ran in the same AI session; no separate human review"
+  ],
+  "evidence": [
+    "artifacts/07_qa/evidence/p07_iter2_environment.txt",
+    "artifacts/07_qa/evidence/p07_iter2_qa_suite_run.tap",
+    "artifacts/07_qa/evidence/p07_iter2_existing_suite_run.txt",
+    "artifacts/07_qa/evidence/p07_iter2_e2e_qa.txt",
+    "artifacts/07_qa/evidence/p07_iter2_e2e_existing.txt",
+    "artifacts/07_qa/evidence/p07_iter2_coverage_combined.txt",
+    "artifacts/07_qa/evidence/p07_iter2_coverage_qa_suite.txt",
+    "artifacts/07_qa/evidence/p07_iter2_client_build.txt",
+    "artifacts/07_qa/evidence/p07_iter2_mutation_check.txt",
+    "artifacts/07_qa/evidence/p07_iter2_after_fix_qa_suite_run.tap",
+    "artifacts/07_qa/evidence/p07_iter2_after_fix_existing_suite_run.txt",
+    "artifacts/07_qa/evidence/p07_iter2_after_fix_e2e_qa.txt",
+    "artifacts/07_qa/evidence/p07_iter2_after_fix_e2e_existing.txt",
+    "artifacts/07_qa/evidence/p07_iter2_after_fix_coverage_combined.txt",
+    "artifacts/07_qa/evidence/p07_iter2_after_fix_client_build.txt",
+    "artifacts/07_qa/evidence/p07_iter2_round3_qa_suite_run.tap",
+    "artifacts/07_qa/evidence/p07_iter2_round3_existing_suite_run.txt",
+    "artifacts/07_qa/evidence/p07_iter2_round3_coverage_combined.txt",
+    "artifacts/07_qa/evidence/p07_iter2_round3_deployed_check.txt"
+  ],
+  "history": [
+    {
+      "round": 1,
+      "verdict": "FAIL",
+      "tests": {
+        "total": 597,
+        "passed": 592,
+        "failed": 5
+      },
+      "open_defects": [
+        "DEF-101",
+        "DEF-102",
+        "DEF-103"
+      ]
+    },
+    {
+      "round": 2,
+      "verdict": "PASS_WITH_WARNINGS",
+      "tests": {
+        "total": 598,
+        "passed": 595,
+        "failed": 0,
+        "todo": 3
+      },
+      "open_defects": [
+        "DEF-103"
+      ]
+    },
+    {
+      "round": 3,
+      "verdict": "PASS_WITH_WARNINGS",
+      "tests": {
+        "total": 598,
+        "passed": 598,
+        "failed": 0,
+        "todo": 0
+      },
+      "open_defects": []
+    }
+  ],
+  "team_reported_tests": {
+    "date": "2026-11-30",
+    "source": "statement by the team in the P07 session; not executed or observed by the AI session; no logs, screenshots or device/browser versions provided",
+    "result": "PASS (reported)",
+    "areas": [
+      "real speech recognition and synthesis",
+      "Firefox",
+      "Safari",
+      "mobile and real devices",
+      "screen reader",
+      "hosted application (Vercel + Neon)"
+    ],
+    "build_tested": "not stated by the team"
+  },
+  "deployment": {
+    "status": "iteration-2 features deployed (team statement, partly confirmed by a read-only check)",
+    "url": "https://vetcare-mvp.vercel.app",
+    "evidence": "artifacts/07_qa/evidence/p07_iter2_round3_deployed_check.txt",
+    "note": "The deployed build predates the V4 redesign (consistent with main 9251e2c); the dev changes verified in this P07 (V4 redesign, audit fixes, CR-P06-002, DEF-101/102/103 fixes) are not deployed"
+  }
+}

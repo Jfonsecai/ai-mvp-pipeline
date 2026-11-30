@@ -83,6 +83,10 @@ function pickVoice() {
 let speechRun = 0;
 let punctuationTimer;
 
+// Where a reading may pause: after , ; : followed by a space, and after . ! ? … followed by a space and a new
+// sentence. Dots and colons inside "45.000", "8:00" and "a. m." are not pauses (P07 DEF-101, P04-ASM-032).
+const PHRASE_BREAK = /(?<=[,;:])\s+|(?<=[.!?…])\s+(?=[\p{Lu}\d¿¡«"])/u;
+
 function punctuationPause(segment) {
   const ending = segment.trim().slice(-1);
   if (ending === ',') return 170;
@@ -98,7 +102,7 @@ export function speak(text, { onStart, onPause, onEnd, onError } = {}) {
   window.clearTimeout(punctuationTimer);
   window.speechSynthesis.cancel();
   const segments = onPause
-    ? (text.match(/[^,.;:!?]+[,.;:!?]?/g) ?? [text]).map((part) => part.trim()).filter(Boolean)
+    ? text.split(PHRASE_BREAK).map((part) => part.trim()).filter(Boolean)
     : [text];
   let index = 0;
   let finished = false;
