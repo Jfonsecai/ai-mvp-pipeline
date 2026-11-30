@@ -1,0 +1,31 @@
+P10 iteration 2 — evaluator's own live checks, 2026-11-30T08:15:51Z (read-only; no sign-in, no data written)
+
+== Latest Production deployments (GitHub API)
+  7695045969 9251e2c 2026-11-10T21:40:40Z
+  7065353648 349e1aa 2026-10-14T12:31:22Z
+  7059006842 00d58a8 2026-10-14T07:01:09Z
+== Branch heads
+  main 9251e2c protection {"enabled":false,"required_status_checks":{"enforcement_level":"off","contexts":[],"checks":[]}}
+  dev 12b2e56 protection {"enabled":false,"required_status_checks":{"enforcement_level":"off","contexts":[],"checks":[]}}
+== CI and smoke on main head
+   smoke success
+   build-and-test success
+== Served client assets (P08 rebuild of 9251e2c produced index-FliW_7gA.js, index-ut7iXz_W.css)
+  assets/index-FliW_7gA.js
+  assets/index-ut7iXz_W.css
+== Smoke test (scripts/smoke-test.js of the repository; same checks as 9251e2c)
+  PASS SMOKE-01 GET /api/health answers {"status":"ok"} (the function runs and /api is routed)
+  PASS SMOKE-02 GET /api/health/db reaches PostgreSQL through DATABASE_URL
+  PASS SMOKE-03 GET /api/session answers state "none" without a cookie and is not cacheable
+  PASS SMOKE-04 a protected route without a session answers UNAUTHENTICATED (guards are live)
+  PASS SMOKE-05 a state-changing request from a foreign origin is refused (CR-021)
+  PASS SMOKE-06 sign-in with unknown credentials answers INVALID_CREDENTIALS (Argon2 and database path; needs APP_ORIGIN)
+  PASS SMOKE-07 GET / serves the client entry page from public/
+  PASS SMOKE-08 a client deep link returns the entry page (SPA rewrite, P05-ASM-012)
+  PASS SMOKE-09 an unknown /api path stays a JSON NOT_FOUND and is not rewritten to the client
+  9 passed, 0 failed, 0 skipped (not verified) against https://vetcare-mvp.vercel.app
+== Iteration-2 routes without a session
+  GET /api/owner/pets -> {"code":"UNAUTHENTICATED"} 401
+  POST /api/assistant/messages -> {"code":"UNAUTHENTICATED"} 401
+  POST /api/search/voice -> {"code":"UNAUTHENTICATED"} 401
+  GET /api/provider/working-hours -> {"code":"UNAUTHENTICATED"} 401
