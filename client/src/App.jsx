@@ -21,6 +21,7 @@ import PublishService from './pages/PublishService.jsx';
 import PublishProduct from './pages/PublishProduct.jsx';
 import OrderProduct from './pages/OrderProduct.jsx';
 import OwnerOrders from './pages/OwnerOrders.jsx';
+import ProviderOrders from './pages/ProviderOrders.jsx';
 
 const homePath = (type) => type === 'owner' ? '/owner/home' : '/provider/appointments';
 
@@ -88,7 +89,7 @@ function SignedInScreen({ accountType, features = [], children, onSignedOut }) {
     if (label === 'Asistente') return <svg {...common}><path d="M12 3a8 8 0 0 0-4.6 14.5L7 21l4-2a9 9 0 0 0 1 .1 8 8 0 1 0 0-16Z"/><path d="M9 12h.01M12 12h.01M15 12h.01"/></svg>;
     if (label === 'Mis citas' || label === 'Citas') return <svg {...common}><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M4 9h16M8 13h3M8 17h3"/></svg>;
     if (label === 'Mis mascotas') return <svg {...common}><path d="M12 20c-4.5 0-8-2.4-8-5.5S7.6 9 12 9s8 2.4 8 5.5S16.5 20 12 20Z"/><circle cx="5" cy="7" r="1.6"/><circle cx="9" cy="4.5" r="1.6"/><circle cx="15" cy="4.5" r="1.6"/><circle cx="19" cy="7" r="1.6"/></svg>;
-    if (label === 'Mis pedidos') return <svg {...common}><path d="M4 7h16l-1 13H5L4 7Z"/><path d="M9 7a3 3 0 0 1 6 0M8 11v.01M16 11v.01"/></svg>;
+    if (label === 'Mis pedidos' || label === 'Pedidos') return <svg {...common}><path d="M4 7h16l-1 13H5L4 7Z"/><path d="M9 7a3 3 0 0 1 6 0M8 11v.01M16 11v.01"/></svg>;
     if (label === 'Catálogo') return <svg {...common}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 6h16M8 10h7M8 14h8"/></svg>;
     if (label === 'Horario') return <svg {...common}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>;
     return <svg {...common}><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0M19 4l1 1 2-2"/></svg>;
@@ -99,6 +100,7 @@ function SignedInScreen({ accountType, features = [], children, onSignedOut }) {
       <Link className="wordmark" to="/" aria-label="VetCare, inicio"><PawMark /><span>Vet<span className="wordmark-accent">Care</span></span></Link>
       {accountType === 'provider' && <nav className="provider-navigation" aria-label="Menú principal">
         <NavLink to="/provider/appointments">{iconFor('Citas')}<span>Citas</span></NavLink>
+        {features.includes('orders') && <NavLink to="/provider/orders">{iconFor('Pedidos')}<span>Pedidos</span></NavLink>}
         <NavLink to="/provider/catalog">{iconFor('Catálogo')}<span>Catálogo</span></NavLink>
         <NavLink to="/provider/working-hours">{iconFor('Horario')}<span>Horario</span></NavLink>
         <NavLink to="/provider/profile">{iconFor('Perfil')}<span>Perfil</span></NavLink>
@@ -180,6 +182,9 @@ function RoutedApp({ session, setSession, onSignedOut }) {
     <Route path="/owner/providers/:providerId" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><ProviderPublicProfile /></RolePage>} />
     <Route path="/owner/services/:serviceId/book" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><BookAppointment /></RolePage>} />
     <Route path="/provider/profile" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><ProviderProfile /></RolePage>} />
+    <Route path="/provider/orders" element={session.features?.includes('orders')
+      ? <RolePage session={session} role="provider" onSignedOut={onSignedOut}><ProviderOrders features={session.features || []} /></RolePage>
+      : <Navigate to="/provider/appointments" replace />} />
     <Route path="/provider/appointments" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><ProviderAppointments /></RolePage>} />
     <Route path="/provider/appointments/:appointmentId/reschedule" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><RescheduleAppointment role="provider" /></RolePage>} />
     <Route path="/provider/working-hours" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><ProviderWorkingHours /></RolePage>} />

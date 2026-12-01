@@ -51,6 +51,8 @@ body { min-width: 320px; background: var(--vc-surface-page); color: var(--vc-tex
 .owner-order-actions .button-secondary { min-height: 42px; border-color: var(--vc-border); border-radius: 10px; color: var(--vc-primary-strong); font-weight: 700; }
 .owner-order-actions .button-secondary:hover { border-color: var(--vc-primary); background: var(--vc-surface-mint); }
 .owner-orders-empty-group { color: var(--vc-text-muted); }
+.provider-order-actions .primary-button { width: auto; min-height: 42px; margin-top: 0; border-radius: 10px; }
+.provider-order-actions .primary-button[aria-disabled="true"] { opacity: .7; cursor: default; transform: none; }
 .form-section-title { margin: 24px 0 8px; padding: 12px 14px; border-left: 3px solid var(--vc-primary); border-radius: 0 10px 10px 0; background: var(--vc-surface-mint); color: var(--vc-primary-strong); font-weight: 700; }
 .form-card > .back-link, .booking-card > .back-link { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 12px; font-weight: 600; text-decoration: none; }
 .form-card input[aria-invalid="true"], .booking-card input[aria-invalid="true"] { border-color: var(--vc-danger); }

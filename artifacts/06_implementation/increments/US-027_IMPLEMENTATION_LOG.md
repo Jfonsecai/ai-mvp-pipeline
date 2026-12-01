@@ -43,3 +43,12 @@ AC-069's provider-visibility clause remains outside this story increment and is 
 ## 6. Independent review
 
 Reviewed by another team member (independent review agent) on 2026-11-30. The review caught invalid provider-profile column references in the initial draft (`p.account_id`/`p.id`); both queries now use `provider_profile.provider_id`, and the context test asserts the SQL join. The reviewer also confirmed that provider visibility must be reported as pending under US-028, not claimed as complete in US-027.
+
+## Addendum — P06.4 re-validation (2026-11-30)
+
+Re-validation V2 (`US-027_IMPLEMENTATION_VALIDATION_V2.md`, **PASS_WITH_WARNINGS**) after US-028 delivered the provider order view (V1 F-01 closed). Changes made during that validation; the sections above are kept as written:
+
+- `client/src/pages/OrderProduct.jsx`: after a successful order, go to `/owner/orders` instead of `/owner/home` (SCR-UX-015 C.3, P04-ASM-025) (F-02); the total shows «—» unless the quantity is a whole number from 1 to 99 (SCR-UX-015 B) (F-03).
+- `client/src/pages/OwnerOrders.jsx` (US-029 screen): shows the toast *"Pedido realizado. El proveedor lo entregará en la dirección indicada."* once when arriving with `orderPlaced`, then clears the navigation state.
+- `tests/ordering-place.database.test.js` (new, 6 PostgreSQL tests): AC-069 including the provider's view, AC-070, AC-071, AC-089, AC-110, and the row lock against a concurrent "not available" change.
+- Results: `npm test` 375/375; 6/6 mutants killed; browser flow verified on an isolated stack.
