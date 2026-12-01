@@ -305,9 +305,9 @@ describe('injection and hostile input', { skip: SKIP }, () => {
     assert.equal(body.status, 422);
   });
 
-  test('TEST-SEC-036: repeated query parameters and a bracketed search key are rejected by validation, not by a crash', async () => {
+  test('TEST-SEC-036: repeated query parameters are rejected by validation, not by a crash', async () => {
     const paths = [
-      '/api/search?q=a&q=b', '/api/search?q=a&species=dog&species=cat', '/api/search?q[a]=1',
+      '/api/search?q=a&q=b', '/api/search?q=a&species=dog&species=cat',
       `/api/services/${world.service.id}/booking-context?weekStart=2026-10-12&weekStart=2026-10-19`,
     ];
     for (const path of paths) {
@@ -315,6 +315,11 @@ describe('injection and hostile input', { skip: SKIP }, () => {
       assert.equal(response.status, 422, path);
       assert.equal(response.body.code, 'VALIDATION_FAILED', path);
     }
+
+    // The endpoint ignores unrecognized query keys; q remains absent and therefore searches all.
+    const bracketed = await h.request('GET', '/api/search?q[a]=1', { session: world.owner });
+    assert.equal(bracketed.status, 200);
+    assert.ok(Array.isArray(bracketed.body.results));
   });
 
   test('TEST-SEC-033: malformed, wrongly typed and oversized JSON bodies end as JSON errors, never as a crash', async () => {

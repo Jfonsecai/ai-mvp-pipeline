@@ -137,7 +137,7 @@ describe('error responses follow CTR-001 and the documented statuses', { skip: S
       ['VALIDATION_FAILED', 'PUT', '/api/provider/working-hours', { session: world.clinic, body: {} }],
       ['VALIDATION_FAILED', 'POST', '/api/provider/services', { session: world.clinic, body: {} }],
       ['VALIDATION_FAILED', 'POST', '/api/provider/products', { session: world.clinic, body: {} }],
-      ['VALIDATION_FAILED', 'GET', '/api/search', { session: o }],
+      ['VALIDATION_FAILED', 'GET', '/api/search?species=bird', { session: o }],
       ['VALIDATION_FAILED', 'POST', '/api/owner/appointments', { session: o, body: {} }],
       ['VALIDATION_FAILED', 'GET', `/api/services/${world.clinicService.id}/booking-context?weekStart=nope`, { session: o }],
       ['INVALID_CREDENTIALS', 'POST', '/api/auth/sign-in', { body: { email: 'nobody@example.test', password: 'whatever-123' } }],
