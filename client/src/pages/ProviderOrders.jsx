@@ -1,17 +1,26 @@
-// SCR-UX-017 Pedidos (provider) — US-028 (IF-030; AC-072, AC-073), with the US-030 status action
-// (IF-031) on each card. UX_SPEC_V2 §SCR-UX-017, COMP-UX-020 provider variant; V4 visual layer (UX_SPEC_V5 §8.6).
-// "Cancelar pedido" on this screen is US-032 and is not rendered here.
+// SCR-UX-017 Pedidos (provider) — US-028 (IF-030), US-030 (IF-031) and US-032 (IF-032).
+// UX_SPEC_V2 §SCR-UX-017, COMP-UX-020 provider variant; V4 visual layer (UX_SPEC_V5 §8.6).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiFetch } from '../api/client.js';
+import ConfirmCancelOrderDialog from '../orders/ConfirmCancelOrderDialog.jsx';
 import ProviderOrderStatusAction from '../orders/ProviderOrderStatusAction.jsx';
-import { ORDER_STATUS_LABELS, providerOrderAction } from '../orders/orderStatus.js';
+import {
+  cancelOrderFailure,
+  cancelProviderOrder,
+  ORDER_CANCELLED_MESSAGE,
+  ORDER_STATUS_LABELS,
+  providerOrderAction,
+  providerOrderCanCancel,
+} from '../orders/orderStatus.js';
 
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 const date = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Bogota' });
 const IN_PROGRESS = ['confirmed', 'in_delivery'];
 
-function ProviderOrderCard({ order, features, onAdvanced, onStatusChanged, onError }) {
+function ProviderOrderCard({ order, features, onAdvanced, onStatusChanged, onError, onCancel }) {
+  const canCancel = providerOrderCanCancel(order, features);
+  const canAdvance = providerOrderAction(order, features);
   return <li className="order-list-item">
     <article className="owner-order-card" aria-labelledby={`order-${order.id}`}>
       <header className="owner-order-card-header">
@@ -24,8 +33,9 @@ function ProviderOrderCard({ order, features, onAdvanced, onStatusChanged, onErr
         <div><dt>Dueño</dt><dd>{order.ownerName}</dd></div>
         <div><dt>Dirección de entrega</dt><dd>{order.deliveryAddress}</dd></div>
       </dl>
-      {providerOrderAction(order, features) && <div className="owner-order-actions provider-order-actions">
-        <ProviderOrderStatusAction order={order} features={features} onAdvanced={onAdvanced} onStatusChanged={onStatusChanged} onError={onError} />
+      {(canCancel || canAdvance) && <div className="owner-order-actions provider-order-actions">
+        {canCancel && <button className="button-secondary" type="button" onClick={() => onCancel(order)} aria-label={`Cancelar pedido: ${order.product.name}`}>Cancelar pedido</button>}
+        {canAdvance && <ProviderOrderStatusAction order={order} features={features} onAdvanced={onAdvanced} onStatusChanged={onStatusChanged} onError={onError} />}
       </div>}
     </article>
   </li>;
@@ -37,6 +47,10 @@ export default function ProviderOrders({ features = [] }) {
   const [attempt, setAttempt] = useState(0);
   const [alert, setAlert] = useState('');
   const [toast, setToast] = useState('');
+  const [confirmOrder, setConfirmOrder] = useState(null);
+  const [cancelBusy, setCancelBusy] = useState(false);
+  const [cancelDialogError, setCancelDialogError] = useState('');
+  const cancelPending = useRef(false);
   const toastTimer = useRef(0);
 
   useEffect(() => {
@@ -61,9 +75,42 @@ export default function ProviderOrders({ features = [] }) {
   const onStatusChanged = (message) => { setToast(''); setAlert(message); setAttempt((value) => value + 1); };
   const onError = (message) => { setToast(''); setAlert(message); };
 
+  async function cancelOrder() {
+    if (!confirmOrder || cancelPending.current) return;
+    cancelPending.current = true;
+    setCancelBusy(true);
+    setCancelDialogError('');
+    setAlert('');
+    try {
+      const updated = await cancelProviderOrder(confirmOrder.id);
+      setOrders((current) => current.map((item) => item.id === updated.id ? updated : item));
+      setConfirmOrder(null);
+      setToast(ORDER_CANCELLED_MESSAGE);
+      window.clearTimeout(toastTimer.current);
+      toastTimer.current = window.setTimeout(() => setToast(''), 3500);
+    } catch (error) {
+      const failure = cancelOrderFailure(error);
+      if (failure.kind === 'status_changed') {
+        setConfirmOrder(null);
+        setToast('');
+        setAlert(failure.message);
+        setAttempt((value) => value + 1);
+      } else {
+        setCancelDialogError(failure.message);
+      }
+    } finally {
+      cancelPending.current = false;
+      setCancelBusy(false);
+    }
+  }
+
+  const requestCancel = (order) => {
+    setCancelDialogError('');
+    setConfirmOrder(order);
+  };
   const inProgress = useMemo(() => orders.filter((item) => IN_PROGRESS.includes(item.status)), [orders]);
   const finished = useMemo(() => orders.filter((item) => !IN_PROGRESS.includes(item.status)), [orders]);
-  const cardProps = { features, onAdvanced, onStatusChanged, onError };
+  const cardProps = { features, onAdvanced, onStatusChanged, onError, onCancel: requestCancel };
 
   return <main className="page-shell owner-orders-page provider-orders-page">
     <section className="owner-orders-content" aria-labelledby="provider-orders-title">
@@ -95,6 +142,13 @@ export default function ProviderOrders({ features = [] }) {
             : <p className="owner-orders-empty-group">No tienes pedidos finalizados.</p>}
         </section>
       </>}
+      {confirmOrder && <ConfirmCancelOrderDialog
+        order={confirmOrder}
+        busy={cancelBusy}
+        error={cancelDialogError}
+        onConfirm={() => void cancelOrder()}
+        onCancel={() => { if (!cancelBusy) setConfirmOrder(null); }}
+      />}
     </section>
   </main>;
 }

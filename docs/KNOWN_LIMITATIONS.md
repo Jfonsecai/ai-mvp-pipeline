@@ -20,7 +20,7 @@ Evidencia:
 
 ## Capacidades no disponibles
 
-- **Pedidos de productos (parcial en este repositorio):** US-027 permite pedir, US-029 consultar pedidos propios, US-031 cancelar como dueño y US-033 cambiar disponibilidad con `stock`; Compose habilita `orders,stock,order_cancel_owner`. Producción (`9251e2c`) no tiene estos cambios. La vista del proveedor (US-028), avance de estado (US-030) y cancelación como proveedor (US-032) siguen pendientes. US-027 aún requiere completar la visibilidad del proveedor mediante US-028 y revalidarse.
+- **Pedidos de productos:** US-027 a US-033 están implementadas en este repositorio. Compose habilita `orders`, `stock`, `order_cancel_owner` y `order_cancel_provider`; `order_status` (US-030) permanece desactivada hasta la decisión P08. Producción (`9251e2c`) no incluye estos cambios.
 - **Fuera del alcance de la iteración 1:** pagos, notificaciones, reseñas y calificaciones, seguimiento en tiempo real, verificación de proveedores, otras ciudades, cuentas administrativas y gestión de personal o capacidad de las clínicas.
 - **Fuera del alcance de la iteración 2:**
   - el asistente es solo de consulta: no agenda, no cancela, no reprograma y no hace pedidos (P01-OOS-011);

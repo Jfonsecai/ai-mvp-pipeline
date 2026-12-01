@@ -160,6 +160,37 @@ export function createOrderingRouter({ db, guard, clock }) {
     res.json(cancelled);
   });
 
+  // IF-032 cancelProviderOrder (US-032; AC-098, AC-099; BR-029, EDGE-022).
+  router.post('/provider/orders/:orderId/cancel', guard({ role: 'provider', feature: 'order_cancel_provider' }), async (req, res) => {
+    if (!isUuid(req.params.orderId)) throw new Outcome('NOT_FOUND');
+    const cancelled = await withTransaction(db, async (client) => {
+      const found = await client.query(
+        `SELECT po.id, po.product_id, o.name AS product_name, a.name AS owner_name,
+                po.quantity, po.unit_price_cop, po.total_cop, po.delivery_address, po.status, po.placed_at
+           FROM product_order po
+           JOIN offering o ON o.id = po.product_id AND o.provider_id = po.provider_id AND o.kind = 'product'
+           JOIN account a ON a.id = po.owner_id AND a.account_type = 'owner'
+          WHERE po.id = $1 AND po.provider_id = $2
+          FOR UPDATE OF po`,
+        [req.params.orderId.toLowerCase(), req.session.accountId],
+      );
+      const current = found.rows[0];
+      if (!current) throw new Outcome('NOT_FOUND');
+      if (current.status !== 'confirmed') throw new Outcome('ORDER_STATUS_CHANGED');
+
+      const updated = await client.query(
+        `UPDATE product_order
+            SET status = $3, status_changed_at = $5
+          WHERE id = $1 AND provider_id = $2 AND status = $4
+          RETURNING status`,
+        [current.id, req.session.accountId, 'cancelled', 'confirmed', clock.now()],
+      );
+      if (!updated.rows.length) throw new Outcome('ORDER_STATUS_CHANGED');
+      return providerOrder({ ...current, status: updated.rows[0].status });
+    });
+    res.json(cancelled);
+  });
+
   // IF-030 listProviderOrders (US-028; AC-072, AC-073; NFR-002). Own orders only, most recent first,
   // including cancelled ones and orders of products removed later (no removed_at filter; AC-085, CR-P06-001).
   router.get('/provider/orders', guard({ role: 'provider', feature: 'orders' }), async (req, res) => {

@@ -91,7 +91,7 @@ Las horas mostradas para reservas se expresan en hora de Bogotá. Las etiquetas,
 
 - Se pueden reservar citas de servicios veterinarios en clínica o a domicilio, de acuerdo con la modalidad ofrecida.
 - Dueños y proveedores pueden cancelar o reprogramar sus citas futuras elegibles desde sus respectivas cuentas.
-- Los proveedores pueden publicar, editar y eliminar ofertas. En este repositorio, los dueños pueden pedir productos y consultar sus pedidos cuando `orders` está activo; el proveedor consulta sus pedidos en «Pedidos» y, con `order_status`, avanza su estado; la cancelación como proveedor (US-032) aún no está implementada.
+- Los proveedores pueden publicar, editar y eliminar ofertas. En este repositorio, los dueños pueden pedir productos y consultar sus pedidos cuando `orders` está activo; el proveedor consulta sus pedidos en «Pedidos», puede cancelar los confirmados con `order_cancel_provider` y, con `order_status`, avanzar sus estados.
 - Las mascotas se registran durante el alta del dueño y luego se pueden agregar, editar y eliminar.
 - El diagnóstico `/estado-tecnico` comprueba infraestructura y no forma parte de la navegación de producto.
 - Pagos, notificaciones, reseñas/calificaciones, seguimiento en tiempo real y panel administrativo no están disponibles como flujos del frontend. El pedido de productos y la vista del dueño no están desplegados en producción.

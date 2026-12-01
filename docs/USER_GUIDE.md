@@ -44,12 +44,13 @@ Esta guía describe el código de este repositorio. Producción (`https://vetcar
      - Un servicio eliminado desaparece del catálogo, del perfil público y de las búsquedas, y ya no se puede reservar. Sus citas próximas se cancelan y siguen visibles como «Cancelada».
      - Un producto eliminado desaparece de esas mismas listas; los pedidos que ya existían no cambian.
 5. **Citas.** En `/provider/appointments` consulte sus citas y cancele o reprograme las futuras que sean elegibles. La reprogramación usa `/provider/appointments/:appointmentId/reschedule`.
+6. **Pedidos.** En `/provider/orders`, cancele un pedido «Confirmado» con «Cancelar pedido» y confirme en el diálogo. El dueño también lo verá como «Cancelado». No se puede cancelar después del despacho; el flujo requiere `order_cancel_provider`.
 
 Los proveedores no tienen búsqueda por voz ni asistente (P01-OOS-013).
 
 ## Notas
 
 - `/estado-tecnico` muestra comprobaciones técnicas y no es parte del recorrido de producto.
-- El pedido de productos y la vista de pedidos del dueño están disponibles en este repositorio cuando `orders` está activo; la gestión de pedidos del proveedor y pagos no está disponible. Producción aún no tiene estas funciones.
+- Los pedidos y su gestión por el proveedor están disponibles en este repositorio mediante sus interruptores de función. Producción aún no tiene estas funciones.
 - Los controles de voz dependen de las capacidades y permisos del navegador (véase [limitaciones](KNOWN_LIMITATIONS.md#voz-y-asistente)).
 - **Pruebas:** las pruebas de navegador recorren todas estas pantallas y sus acciones principales en Chromium, con la voz simulada ([pruebas](TESTING.md)). El uso en otros navegadores, en dispositivos y con voz real lo reporta el equipo, sin evidencia en el repositorio.

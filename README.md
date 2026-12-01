@@ -22,7 +22,7 @@ Estado del código de este repositorio (rama `dev`). La cobertura completa, con 
 - **Gestión de mascotas, IMPLEMENTED.** Agregar, ver, editar y retirar mascotas.
 - **Catálogo del proveedor, IMPLEMENTED.** Publicar, editar y eliminar servicios y productos.
 - **Perfil y horario del proveedor, IMPLEMENTED.**
-- **Pedidos y disponibilidad de productos, PARCIAL en este repositorio.** US-027 permite pedir, US-029 consultar los pedidos propios, US-031 cancelar como dueño y US-033 cambiar la disponibilidad del producto. La vista del proveedor (US-028), avanzar el estado (US-030) y cancelar como proveedor (US-032) siguen pendientes. La demo local habilita `orders`, `stock` y `order_cancel_owner`. Producción aún no incluye estas historias.
+- **Pedidos y disponibilidad de productos, IMPLEMENTADOS en este repositorio.** US-027 permite pedir; US-028/US-029 consultar los pedidos; US-031/US-032 cancelarlos antes del despacho; y US-033 cambiar la disponibilidad. US-030 también está implementada, pero `order_status` sigue desactivada hasta la decisión P08. La demo local habilita `orders`, `stock`, `order_cancel_owner` y `order_cancel_provider`. Producción aún no incluye estas historias.
 
 **Producción usa una versión anterior.** `https://vetcare-mvp.vercel.app` corre el commit `9251e2c` (10 de noviembre de 2026). Tiene todas las funcionalidades de esta lista, pero no los cambios posteriores de `dev`:
 - el diseño visual V4, con la página «Acerca de», las fotos y los enlaces a WhatsApp, Gmail y Maps;
@@ -31,7 +31,7 @@ Estado del código de este repositorio (rama `dev`). La cobertura completa, con 
 - dos arreglos de la pantalla de mascotas;
 - las dependencias actualizadas.
 
-Además, producción no tiene el flujo de pedidos ni el control de disponibilidad de US-027 a US-033; US-027, US-029, US-031 y US-033 están disponibles en este repositorio y la demo local.
+Además, producción no tiene el flujo de pedidos ni el control de disponibilidad de US-027 a US-033; las siete historias están implementadas en este repositorio. La demo local activa pedidos, disponibilidad y cancelaciones, pero mantiene `order_status` desactivada.
 
 Detalle en [limitaciones](docs/KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio).
 
@@ -137,7 +137,7 @@ GitHub Actions ejecuta las tres en cada pull request. Detalle en [Pruebas](docs/
 
 ## Limitaciones y alcance
 
-- **Pendiente del flujo de pedidos:** US-028, US-030 y US-032. En la demo local, `orders`, `order_cancel_owner` y `stock` habilitan respectivamente pedidos/listado, cancelación por el dueño y disponibilidad de productos. Producción todavía no tiene estas historias.
+- **Flujo de pedidos:** US-027 a US-033 están implementadas en este repositorio. En la demo local, `orders`, `order_cancel_owner`, `order_cancel_provider` y `stock` habilitan pedidos/listas, cancelaciones y disponibilidad. `order_status` (US-030) se mantiene desactivada hasta la decisión P08. Producción todavía no tiene estas funciones.
 - **Fuera del alcance:**
   - pagos, notificaciones, reseñas, seguimiento en tiempo real, verificación de proveedores, administración y otras ciudades;
   - en la iteración 2: acciones por voz o desde el asistente, IA generativa o servicios de voz pagos, voz para proveedores, guardar audio o conversaciones, y otros idiomas.

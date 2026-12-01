@@ -188,5 +188,9 @@ test('ordering switches cannot be enabled in production before P08', () => {
     () => loadConfig({ NODE_ENV: 'production', APP_ORIGIN: 'https://vetcare.example', FEATURES: 'orders' }),
     /until the P08 decision/,
   );
+  assert.throws(
+    () => loadConfig({ NODE_ENV: 'production', APP_ORIGIN: 'https://vetcare.example', FEATURES: 'order_cancel_provider' }),
+    /until the P08 decision/,
+  );
   assert.doesNotThrow(() => loadConfig({ NODE_ENV: 'production', APP_ORIGIN: 'https://vetcare.example', FEATURES: '' }));
 });
