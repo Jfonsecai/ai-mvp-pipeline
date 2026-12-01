@@ -85,7 +85,7 @@ await check('SMOKE-06', 'api', 'sign-in with unknown credentials answers INVALID
   const r = await call('/api/auth/sign-in', {
     method: 'POST',
     headers: { origin: process.env.APP_ORIGIN, 'content-type': 'application/json' },
-    body: JSON.stringify({ email: 'smoke-test@example.invalid', password: 'not-a-real-password', accountType: 'owner' }),
+    body: JSON.stringify({ email: 'smoke-test@example.invalid', password: 'not-a-real-password' }),
   });
   expect(r.status === 401 && r.json?.code === 'INVALID_CREDENTIALS', `status ${r.status}, code ${r.json?.code}`);
 });
