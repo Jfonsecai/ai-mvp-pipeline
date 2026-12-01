@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifySearchPredictions, SEARCH_MIN_SCORE } from '../client/src/photo/labels.js';
+import { classifySearchPredictions, resolvePhotoSearchTarget, SEARCH_MIN_SCORE } from '../client/src/photo/labels.js';
 import { PhotoRecognitionError, validatePhotoFile } from '../client/src/photo/recognizer.js';
 
 test('BR-055: search prompts map to the fixed Spanish categories and only food or treats set a species', () => {
@@ -46,6 +46,26 @@ test('SEARCH_MIN_SCORE accepts the boundary and rejects low-confidence or distra
     { label: 'cat litter', score: 0.1 },
   ]), { status: 'not_recognized' });
   assert.deepEqual(classifySearchPredictions(null), { status: 'not_recognized' });
+});
+
+test('AC-173: dog food selects alimento and the dog filter used by typed search', () => {
+  const recognition = classifySearchPredictions([{ label: 'a bag of dry dog food', score: 0.8 }]);
+  assert.deepEqual(resolvePhotoSearchTarget(recognition, 'all'), { query: 'alimento', species: 'dog' });
+});
+
+test('AC-174: cat food selects alimento and the cat filter used by typed search', () => {
+  const recognition = classifySearchPredictions([{ label: 'a bag of dry cat food', score: 0.8 }]);
+  assert.deepEqual(resolvePhotoSearchTarget(recognition, 'all'), { query: 'alimento', species: 'cat' });
+});
+
+test('AC-175: dog treats select snack and the dog filter', () => {
+  const recognition = classifySearchPredictions([{ label: 'dog treats', score: 0.8 }]);
+  assert.deepEqual(resolvePhotoSearchTarget(recognition, 'all'), { query: 'snack', species: 'dog' });
+});
+
+test('AC-176: generic pet food selects alimento and preserves the current species filter', () => {
+  const recognition = classifySearchPredictions([{ label: 'a bag of pet food', score: 0.8 }]);
+  assert.deepEqual(resolvePhotoSearchTarget(recognition, 'cat'), { query: 'alimento', species: 'cat' });
 });
 
 test('EDGE-055: file validation accepts supported image types through 10 MB', () => {

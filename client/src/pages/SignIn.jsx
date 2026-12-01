@@ -2,19 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api/client.js';
 
-// UX_SPEC_V2 SCR-UX-001: the failure does not say which part failed, and covers a type the user has not registered (AC-012).
-const genericFailure = 'No pudimos iniciar sesión. Revisa el correo, la contraseña y el tipo de cuenta.';
-const accountTypeOptions = [
-  { value: 'owner', label: 'Dueño de mascota' },
-  { value: 'provider', label: 'Proveedor' },
-];
+// Keep credential failures generic so the response does not reveal which credential was incorrect.
+const genericFailure = 'No pudimos iniciar sesión. Revisa el correo y la contraseña.';
 const demoMode = import.meta.env.VITE_DEMO_MODE === 'true';
 
 export default function SignIn({ expired = false, unavailable = false, onAuthenticated }) {
   const navigate = useNavigate();
-  // The account type is chosen explicitly, with no default (FR-003, BR-036, AC-077): one email can hold an owner
-  // and a provider account, and the chosen type decides which one signs in.
-  const [values, setValues] = useState({ accountType: '', email: '', password: '' });
+  const [values, setValues] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [alert, setAlert] = useState(expired ? 'Tu sesión terminó. Inicia sesión de nuevo.' : unavailable ? 'No pudimos comprobar tu sesión. Revisa tu conexión e inténtalo de nuevo.' : '');
   const [submitting, setSubmitting] = useState(false);
@@ -27,7 +21,6 @@ export default function SignIn({ expired = false, unavailable = false, onAuthent
 
   function useDemo(accountType) {
     setValues({
-      accountType,
       email: accountType === 'owner' ? 'demo.dueno@vetcare.local' : 'demo.clinica@vetcare.local',
       password: 'VetCareDemo2026!',
     });
@@ -38,7 +31,6 @@ export default function SignIn({ expired = false, unavailable = false, onAuthent
   async function submit(event) {
     event.preventDefault();
     const nextErrors = {};
-    if (!values.accountType) nextErrors.accountType = 'Elige cómo quieres entrar.';
     if (!values.email.trim()) nextErrors.email = 'Este campo es obligatorio.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) nextErrors.email = 'Escribe un correo válido.';
     if (!values.password) nextErrors.password = 'Este campo es obligatorio.';
@@ -51,7 +43,7 @@ export default function SignIn({ expired = false, unavailable = false, onAuthent
     setSubmitting(true);
     setAlert('');
     try {
-      // One request with the chosen type; never fall back to the other type.
+      // The unique email identifies the account type in the session response.
       const session = await apiFetch('/api/auth/sign-in', {
         method: 'POST',
         body: { ...values, email: values.email.trim() },
@@ -90,19 +82,8 @@ export default function SignIn({ expired = false, unavailable = false, onAuthent
     <h2 id="signin-title">Iniciar sesión</h2>
     <form onSubmit={submit} noValidate>
       {alert && <div className={expired ? 'success-alert' : 'form-alert'} role={expired ? 'status' : 'alert'}>{alert}</div>}
-      <fieldset className="provider-type-group" aria-describedby={errors.accountType ? 'signin-account-type-error' : undefined}>
-        <legend>¿Cómo quieres entrar?</legend>
-        {accountTypeOptions.map(({ value, label }, index) => (
-          <label key={value} className={`choice-card${values.accountType === value ? ' choice-card-selected' : ''}`}>
-            <input type="radio" name="accountType" value={value} required autoFocus={index === 0} checked={values.accountType === value} onChange={() => update('accountType', value)} aria-invalid={Boolean(errors.accountType)} />
-            <span><strong>{label}</strong></span>
-          </label>
-        ))}
-      </fieldset>
-      {errors.accountType && <span id="signin-account-type-error" className="field-error">{errors.accountType}</span>}
-
       <label className="field-label" htmlFor="signin-email">Correo electrónico</label>
-      <input id="signin-email" name="email" type="email" autoComplete="username" maxLength={254} value={values.email} onChange={(event) => update('email', event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'signin-email-error' : undefined} />
+      <input id="signin-email" name="email" type="email" autoComplete="username" maxLength={254} autoFocus value={values.email} onChange={(event) => update('email', event.target.value)} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'signin-email-error' : undefined} />
       {errors.email && <span id="signin-email-error" className="field-error">{errors.email}</span>}
 
       <label className="field-label" htmlFor="signin-password">Contraseña</label>
@@ -111,19 +92,7 @@ export default function SignIn({ expired = false, unavailable = false, onAuthent
 
       <button className="primary-button" type="submit" disabled={submitting}>{submitting ? 'Iniciando sesión…' : 'Iniciar sesión'}</button>
     </form>
-    <p className="signin-prompt">¿Primera vez en VetCare? Elige el tipo de cuenta que quieres crear:</p>
-    <nav className="signup-options" aria-label="Crear una cuenta">
-      <Link className="signup-option" to="/owner/sign-up">
-        <span className="signup-option-icon" aria-hidden="true">🐾</span>
-        <span className="signup-option-copy"><strong>Soy dueño de mascota</strong><small>Encuentra servicios y organiza el cuidado de tu mascota.</small></span>
-        <span className="signup-option-arrow" aria-hidden="true">→</span>
-      </Link>
-      <Link className="signup-option" to="/provider/sign-up">
-        <span className="signup-option-icon signup-provider-icon" aria-hidden="true">✚</span>
-        <span className="signup-option-copy"><strong>Soy proveedor veterinario</strong><small>Publica tus servicios y gestiona las citas de tus clientes.</small></span>
-        <span className="signup-option-arrow" aria-hidden="true">→</span>
-      </Link>
-    </nav>
+    <p className="signin-prompt">¿Primera vez en VetCare? <Link to="/sign-up">Crear cuenta</Link></p>
     {demoMode && <aside className="demo-access" aria-label="Acceso de demostración">
       <p>¿Solo quieres explorar la app?</p>
       <small>Usa una cuenta de prueba; no necesitas registrarte.</small>

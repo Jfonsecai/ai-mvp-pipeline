@@ -50,15 +50,37 @@ function ConfirmCancelDialog({ appointment, busy, error, onConfirm, onCancel }) 
 }
 
 function AppointmentCard({ appointment, headingRefs, onCancel }) {
-  const when = `${dateLabel.format(new Date(appointment.startsAt))} · ${timeLabel.format(new Date(appointment.startsAt))} – ${timeLabel.format(new Date(appointment.endsAt))}`;
+  const startsAt = new Date(appointment.startsAt);
+  const endsAt = new Date(appointment.endsAt);
   const cancelled = appointment.status === 'cancelled';
 
   return <li className="appointment-list-item">
-    <article className={`appointment-card ${cancelled ? 'appointment-card-cancelled' : ''}`} aria-labelledby={`provider-appointment-${appointment.id}`}>
+    <article
+      className={`appointment-card ${cancelled ? 'appointment-card-cancelled' : ''}`}
+      aria-labelledby={`provider-appointment-${appointment.id}`}
+      aria-describedby={`provider-appointment-time-${appointment.id}`}
+    >
       <div className="appointment-card-head">
         <img className="appointment-pet-photo" src={appointmentPhoto(appointment.id)} alt={appointment.pet.name} loading="lazy" />
         <div className="appointment-card-summary">
-          <h3 id={`provider-appointment-${appointment.id}`} tabIndex={-1}>{when}</h3>
+          <div className="appointment-when">
+            <span className="appointment-calendar-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3.5" y="5" width="17" height="16" rx="2.5" />
+                <path d="M8 3v4M16 3v4M4 9h16M8 13h3M8 17h3" />
+              </svg>
+            </span>
+            <div className="appointment-when-copy">
+              <h3 id={`provider-appointment-${appointment.id}`} tabIndex={-1}>
+                <time dateTime={appointment.startsAt}>{dateLabel.format(startsAt)}</time>
+              </h3>
+              <p className="appointment-time-range" id={`provider-appointment-time-${appointment.id}`}>
+                <time dateTime={appointment.startsAt}>{timeLabel.format(startsAt)}</time>
+                <span aria-hidden="true"> – </span>
+                <time dateTime={appointment.endsAt}>{timeLabel.format(endsAt)}</time>
+              </p>
+            </div>
+          </div>
           <div className="appointment-badges">
             <span className={`appointment-badge ${cancelled ? 'appointment-badge-cancelled' : 'appointment-badge-success'}`}>
               {cancelled ? 'Cancelada' : 'Programada'}

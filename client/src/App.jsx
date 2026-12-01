@@ -13,6 +13,7 @@ import RescheduleAppointment from './pages/RescheduleAppointment.jsx';
 import ProviderPublicProfile from './pages/ProviderPublicProfile.jsx';
 import BookAppointment from './pages/BookAppointment.jsx';
 import SignIn from './pages/SignIn.jsx';
+import SignUpChoice from './pages/SignUpChoice.jsx';
 import ProviderWorkingHours from './pages/ProviderWorkingHours.jsx';
 import ProviderCatalog from './pages/ProviderCatalog.jsx';
 import ProviderAppointments from './pages/ProviderAppointments.jsx';
@@ -113,11 +114,66 @@ function SignedInScreen({ accountType, features = [], children, onSignedOut }) {
         {features.includes('orders') && <NavLink to="/owner/orders">{iconFor('Mis pedidos')}<span>Mis pedidos</span></NavLink>}
       </nav>}
       <div className="account-menu" data-account-menu>
-        <button ref={buttonRef} className="button-secondary" type="button" aria-label="Cuenta" aria-expanded={menuOpen} aria-controls="account-menu-panel" onClick={() => setMenuOpen((open) => !open)}><span className="account-menu-label">Cuenta</span><PawMark className="account-brand-mark" /></button>
+        <button
+          ref={buttonRef}
+          className="button-secondary account-menu-trigger"
+          type="button"
+          aria-label="Cuenta"
+          aria-expanded={menuOpen}
+          aria-controls="account-menu-panel"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span className="account-menu-trigger-icon">{iconFor('Perfil')}</span>
+          <span className="account-menu-label">Cuenta</span>
+          <span className="account-menu-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </button>
         {menuOpen && <div id="account-menu-panel" ref={menuRef} className="account-menu-panel" tabIndex={-1}>
-          <p>{accountType === 'owner' ? 'Dueño de mascota' : 'Proveedor'}</p>
-          <Link className="account-menu-action account-menu-link" to="/about" onClick={() => setMenuOpen(false)}>Acerca de nosotros</Link>
-          <button className="account-menu-action" type="button" onClick={signOut}>Cerrar sesión</button>
+          <div className="account-menu-heading">
+            <span className="account-menu-avatar">{iconFor('Perfil')}</span>
+            <div>
+              <span className="account-menu-eyebrow">Tu cuenta</span>
+              <strong>{accountType === 'owner' ? 'Dueño de mascota' : 'Proveedor veterinario'}</strong>
+              <span className="account-menu-role">Sesión activa</span>
+            </div>
+          </div>
+          <div className="account-menu-actions">
+            <Link
+              className="account-menu-action account-menu-link"
+              to={accountType === 'owner' ? '/owner/pets' : '/provider/profile'}
+              onClick={() => setMenuOpen(false)}
+            >
+              <span className="account-menu-action-icon">{iconFor(accountType === 'owner' ? 'Mis mascotas' : 'Perfil')}</span>
+              <span>{accountType === 'owner' ? 'Mis mascotas' : 'Editar mi perfil'}</span>
+              <svg className="account-menu-action-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </Link>
+            <Link className="account-menu-action account-menu-link" to="/about" onClick={() => setMenuOpen(false)}>
+              <span className="account-menu-action-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 11v5M12 8h.01" />
+                </svg>
+              </span>
+              <span>Acerca de VetCare</span>
+              <svg className="account-menu-action-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </Link>
+            <button className="account-menu-action account-menu-signout" type="button" onClick={signOut}>
+              <span className="account-menu-action-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10 17l5-5-5-5M15 12H3" />
+                  <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                </svg>
+              </span>
+              <span>Cerrar sesión</span>
+            </button>
+          </div>
         </div>}
       </div>
     </header>
@@ -168,6 +224,7 @@ function RoutedApp({ session, setSession, onSignedOut }) {
     <Route path="/sign-in" element={session.state === 'active'
       ? <Navigate to={homePath(session.accountType)} replace />
       : <SignIn expired={expired} unavailable={session.state === 'unavailable'} onAuthenticated={setSession} />} />
+    <Route path="/sign-up" element={<GuestOnly session={session}><SignUpChoice /></GuestOnly>} />
     <Route path="/owner/sign-up" element={<GuestOnly session={session}><OwnerSignUp onAuthenticated={setSession} /></GuestOnly>} />
     <Route path="/provider/sign-up" element={<GuestOnly session={session}><ProviderSignUp onAuthenticated={setSession} /></GuestOnly>} />
     <Route path="/owner/home" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerSearch features={session.features || []} /></RolePage>} />

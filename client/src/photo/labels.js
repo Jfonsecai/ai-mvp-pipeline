@@ -50,3 +50,12 @@ export function classifySearchPredictions(predictions) {
 
   return { status: 'recognized', query: category.query, species: category.species };
 }
+
+// A generic food/treat recognition has no species; keep the owner's current filter.
+export function resolvePhotoSearchTarget(recognition, currentSpecies) {
+  if (recognition?.status !== 'recognized') return null;
+  return {
+    query: recognition.query,
+    species: recognition.species ?? currentSpecies,
+  };
+}

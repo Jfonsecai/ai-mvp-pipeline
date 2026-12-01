@@ -72,8 +72,8 @@ export default function OwnerSignUp({ onAuthenticated }) {
         setErrors(mapped);
         setAlert((error.fields ?? []).some(({ field }) => field === 'pet') ? 'Debes registrar al menos una mascota para crear tu cuenta.' : 'Revisa los campos marcados para continuar.');
         requestAnimationFrame(() => formRef.current?.querySelector('[aria-invalid="true"]')?.focus());
-      } else if (error instanceof ApiError && error.code === 'DUPLICATE_ACCOUNT_FOR_TYPE') {
-        setErrors({ email: 'Ya existe una cuenta de dueño de mascota con este correo.' });
+      } else if (error instanceof ApiError && error.code === 'DUPLICATE_EMAIL') {
+        setErrors({ email: 'Ya existe una cuenta con este correo.' });
         requestAnimationFrame(() => formRef.current?.querySelector('[aria-invalid="true"]')?.focus());
       } else {
         setAlert('No pudimos completar la acción. Revisa tu conexión e inténtalo de nuevo.');

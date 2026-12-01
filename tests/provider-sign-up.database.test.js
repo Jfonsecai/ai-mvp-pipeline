@@ -34,26 +34,27 @@ after(async () => {
   await admin.end();
 });
 
-test('provider sign-up integration: other account type is allowed, same provider type is rejected', { skip }, async () => {
-  const email = `same-${randomUUID()}@example.test`;
+test('provider sign-up creates a profile and rejects emails already used by either account type', { skip }, async () => {
+  const email = `provider-${randomUUID()}@example.test`;
+  const ownerEmail = `owner-${randomUUID()}@example.test`;
   await admin.query(
     `INSERT INTO account (account_type, name, email, password_hash)
      VALUES ('owner', 'Pet owner', $1, 'owner-test-hash')`,
-    [email],
+    [ownerEmail],
   );
   const app = createApp({ config: testConfig(), db: pool, modules: [{ createRouter: createIdentityRouter }] });
   const server = await startApp(app);
-  const send = () => server.request('/api/auth/sign-up/provider', {
+  const send = (address) => server.request('/api/auth/sign-up/provider', {
     method: 'POST',
     headers: { Origin: 'https://vetcare.test', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: 'Independent Vet', email, password: 'password1', providerType: 'independent' }),
+    body: JSON.stringify({ name: 'Independent Vet', email: address, password: 'password1', providerType: 'independent' }),
   });
   try {
-    const created = await send();
+    const created = await send(email);
     assert.equal(created.status, 201);
     assert.match(created.headers.get('set-cookie'), /HttpOnly; Secure; SameSite=Lax/);
     const accounts = await admin.query('SELECT account_type, password_hash FROM account WHERE email = $1 ORDER BY account_type', [email]);
-    assert.deepEqual(accounts.rows.map((row) => row.account_type), ['owner', 'provider']);
+    assert.deepEqual(accounts.rows.map((row) => row.account_type), ['provider']);
     assert.match(accounts.rows.find((row) => row.account_type === 'provider').password_hash, /^\$argon2id\$/);
     const profile = await admin.query(
       `SELECT provider_type, address FROM provider_profile pp JOIN account a ON a.id = pp.provider_id WHERE a.email = $1`,
@@ -61,9 +62,14 @@ test('provider sign-up integration: other account type is allowed, same provider
     );
     assert.deepEqual(profile.rows, [{ provider_type: 'independent', address: null }]);
 
-    const duplicate = await send();
+    const duplicate = await send(email.toUpperCase());
     assert.equal(duplicate.status, 409);
-    assert.deepEqual(await duplicate.json(), { code: 'DUPLICATE_ACCOUNT_FOR_TYPE' });
+    assert.deepEqual(await duplicate.json(), { code: 'DUPLICATE_EMAIL' });
+    const crossTypeDuplicate = await send(ownerEmail);
+    assert.equal(crossTypeDuplicate.status, 409);
+    assert.deepEqual(await crossTypeDuplicate.json(), { code: 'DUPLICATE_EMAIL' });
+    assert.equal((await admin.query('SELECT 1 FROM account WHERE email = $1 AND account_type = $2', [ownerEmail, 'provider'])).rowCount, 0);
+    assert.equal((await admin.query('SELECT 1 FROM provider_profile pp JOIN account a ON a.id = pp.provider_id WHERE a.email = $1', [ownerEmail])).rowCount, 0);
   } finally {
     await server.close();
   }

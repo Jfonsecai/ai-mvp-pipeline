@@ -63,8 +63,8 @@ export default function ProviderSignUp({ onAuthenticated }) {
         const serverErrors = Object.fromEntries((error.fields ?? []).map(({ field, reason }) => [field, reasonMessages[reason] ?? 'Revisa este campo.']));
         setErrors(serverErrors);
         setAlert('Revisa los campos marcados para continuar.');
-      } else if (error instanceof ApiError && error.code === 'DUPLICATE_ACCOUNT_FOR_TYPE') {
-        setErrors({ email: 'Ya existe una cuenta de proveedor con este correo.' });
+      } else if (error instanceof ApiError && error.code === 'DUPLICATE_EMAIL') {
+        setErrors({ email: 'Ya existe una cuenta con este correo.' });
         setAlert('');
       } else {
         setAlert('No pudimos completar la acción. Revisa tu conexión e inténtalo de nuevo.');

@@ -22,13 +22,21 @@ test('owner confirms a new slot and sees the persisted appointment and return fo
   await expect(page.getByRole('status')).toContainText('Cita reprogramada.');
   const card = page.locator('.appointment-card').filter({ hasText: 'Consulta E2E' });
   const heading = card.getByRole('heading');
+  const formattedDate = new Intl.DateTimeFormat('es-CO', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'America/Bogota',
+  }).format(new Date(state.targetStartsAt));
   const formattedTime = new Intl.DateTimeFormat('es-CO', {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
     timeZone: 'America/Bogota',
   }).format(new Date(state.targetStartsAt));
-  await expect(heading).toContainText(formattedTime);
+  await expect(heading).toContainText(formattedDate);
+  await expect(card.locator('.appointment-time-range')).toContainText(formattedTime);
   await expect(heading).toBeFocused();
   await page.screenshot({ path: 'artifacts/06_implementation/evidence/US-023/reschedule-success.png', fullPage: true });
   await expectPersistedStart(page, state, state.targetStartsAt);

@@ -1,5 +1,5 @@
 // P07.1 — Identity and sessions (US-001, US-002, US-003, US-034), black-box over HTTP with the real
-// application, real PostgreSQL and real Argon2id. Expected behavior comes from REQUIREMENTS_V3.md.
+// application, real PostgreSQL and real Argon2id. Sign-in resolves the account from its globally unique email.
 //
 // Test ids: TEST-ID-nnn. Each test names the acceptance criteria it verifies.
 import { after, before, describe, test } from 'node:test';
@@ -65,11 +65,11 @@ describe('US-001 owner sign-up', { skip: SKIP }, () => {
         body: ownerBody({ email: variant, password: 'another-password-1' }),
       });
       assert.equal(response.status, 409, `variant ${JSON.stringify(variant)}`);
-      assert.equal(response.body.code, 'DUPLICATE_ACCOUNT_FOR_TYPE');
+      assert.equal(response.body.code, 'DUPLICATE_EMAIL');
     }
     const count = await h.admin.query(`SELECT count(*)::int AS n FROM account WHERE email = $1 AND account_type = 'owner'`, [first.email.toLowerCase()]);
     assert.equal(count.rows[0].n, 1);
-    const signIn = await h.signIn(first.email, first.password, 'owner');
+    const signIn = await h.signIn(first.email, first.password);
     assert.equal(signIn.response.status, 200, 'the original password still works');
   });
 
@@ -82,10 +82,12 @@ describe('US-001 owner sign-up', { skip: SKIP }, () => {
     assert.ok(!whole.includes('plain-text-probe-123'), 'no column holds the password');
   });
 
-  test('TEST-ID-006 AC-074: an email that belongs to a provider can still sign up as an owner', async () => {
+  test('TEST-ID-006: an email already used by a provider cannot sign up as an owner', async () => {
     const provider = await h.signUpProvider('independent');
     const owner = await h.request('POST', '/api/auth/sign-up/owner', { body: ownerBody({ email: provider.email }) });
-    assert.equal(owner.status, 201);
+    assert.equal(owner.status, 409);
+    assert.equal(owner.body.code, 'DUPLICATE_EMAIL');
+    assert.equal((await h.admin.query('SELECT 1 FROM account WHERE email = $1 AND account_type = $2', [provider.email, 'owner'])).rowCount, 0);
   });
 
   test('TEST-ID-007 AC-075: only dog or cat can be chosen as the pet species', async () => {
@@ -150,7 +152,7 @@ describe('US-002 provider sign-up', { skip: SKIP }, () => {
       body: providerBody('independent', { email: first.email.toUpperCase() }),
     });
     assert.equal(response.status, 409);
-    assert.equal(response.body.code, 'DUPLICATE_ACCOUNT_FOR_TYPE');
+    assert.equal(response.body.code, 'DUPLICATE_EMAIL');
   });
 
   test('TEST-ID-013 AC-009: the stored provider credential is an Argon2id hash', async () => {
@@ -160,10 +162,12 @@ describe('US-002 provider sign-up', { skip: SKIP }, () => {
     assert.ok(!row.password_hash.includes('provider-probe-998'));
   });
 
-  test('TEST-ID-014 AC-076: an email that belongs to an owner can sign up as a provider', async () => {
+  test('TEST-ID-014: an email already used by an owner cannot sign up as a provider', async () => {
     const owner = await h.signUpOwner();
     const response = await h.request('POST', '/api/auth/sign-up/provider', { body: providerBody('clinic', { email: owner.email }) });
-    assert.equal(response.status, 201);
+    assert.equal(response.status, 409);
+    assert.equal(response.body.code, 'DUPLICATE_EMAIL');
+    assert.equal((await h.admin.query('SELECT 1 FROM account WHERE email = $1 AND account_type = $2', [owner.email, 'provider'])).rowCount, 0);
   });
 
   test('TEST-ID-015 AC-103: provider password shorter than 8 characters is rejected', async () => {
@@ -189,23 +193,22 @@ describe('US-003 sign-in and account types', { skip: SKIP }, () => {
     const owner = await h.signUpOwner();
     const provider = await h.signUpProvider('clinic');
 
-    const ownerIn = await h.signIn(owner.email, owner.password, 'owner');
+    const ownerIn = await h.signIn(owner.email, owner.password);
     assert.equal(ownerIn.response.status, 200);
     assert.equal(ownerIn.response.body.accountType, 'owner');
     assert.equal((await h.request('GET', '/api/owner/pets', { session: ownerIn })).status, 200);
 
-    const providerIn = await h.signIn(provider.email, provider.password, 'provider');
+    const providerIn = await h.signIn(provider.email, provider.password);
     assert.equal(providerIn.response.status, 200);
     assert.equal(providerIn.response.body.accountType, 'provider');
     assert.equal((await h.request('GET', '/api/provider/profile', { session: providerIn })).status, 200);
   });
 
-  test('TEST-ID-021 AC-012: wrong password, unknown email and unregistered account type give the same refusal', async () => {
+  test('TEST-ID-021 AC-012: wrong password and unknown email give the same refusal', async () => {
     const owner = await h.signUpOwner();
     const attempts = await Promise.all([
-      h.signIn(owner.email, 'wrong-password-123', 'owner'),
-      h.signIn(uniqueEmail('ghost'), PASSWORD, 'owner'),
-      h.signIn(owner.email, owner.password, 'provider'),
+      h.signIn(owner.email, 'wrong-password-123'),
+      h.signIn(uniqueEmail('ghost'), PASSWORD),
     ]);
     for (const { response, cookie } of attempts) {
       assert.equal(response.status, 401);
@@ -241,25 +244,19 @@ describe('US-003 sign-in and account types', { skip: SKIP }, () => {
     assert.equal(book.status, 404);
   });
 
-  test('TEST-ID-023 AC-077: the same email as owner and provider reaches the interface of the chosen type', async () => {
-    const email = uniqueEmail('both');
-    const owner = await h.signUpOwner({ email, password: 'owner-password-1' });
-    const provider = await h.signUpProvider('independent', { email, password: 'provider-password-1' });
-    assert.notEqual(owner.id, provider.id);
-
-    const asOwner = await h.signIn(email, 'owner-password-1', 'owner');
-    const asProvider = await h.signIn(email, 'provider-password-1', 'provider');
-    assert.equal((await h.request('GET', '/api/session', { session: asOwner })).body.accountType, 'owner');
-    assert.equal((await h.request('GET', '/api/session', { session: asProvider })).body.accountType, 'provider');
-    // each password only opens its own account
-    assert.equal((await h.signIn(email, 'provider-password-1', 'owner')).response.status, 401);
-    assert.equal((await h.signIn(email, 'owner-password-1', 'provider')).response.status, 401);
+  test('TEST-ID-023: sign-in determines the interface from the unique email', async () => {
+    const owner = await h.signUpOwner();
+    const provider = await h.signUpProvider('independent');
+    const asOwner = await h.signIn(owner.email, owner.password);
+    const asProvider = await h.signIn(provider.email, provider.password);
+    assert.equal(asOwner.response.body.accountType, 'owner');
+    assert.equal(asProvider.response.body.accountType, 'provider');
   });
 
   test('TEST-ID-025 AC-010: e-mail addresses are matched case-insensitively and ignoring surrounding spaces at sign-in', async () => {
     const owner = await h.signUpOwner({ email: uniqueEmail('MixedCase').toUpperCase() });
     for (const variant of [owner.email, owner.email.toLowerCase(), `  ${owner.email.toLowerCase()} `]) {
-      const attempt = await h.signIn(variant, owner.password, 'owner');
+      const attempt = await h.signIn(variant, owner.password);
       assert.equal(attempt.response.status, 200, JSON.stringify(variant));
     }
   });
@@ -267,7 +264,7 @@ describe('US-003 sign-in and account types', { skip: SKIP }, () => {
   test('TEST-ID-024 AC-012: sign-in validates its input (missing and malformed fields are VALIDATION_FAILED)', async () => {
     const empty = await h.request('POST', '/api/auth/sign-in', { body: {} });
     assert.equal(empty.status, 422);
-    for (const field of ['email', 'password', 'accountType']) assert.ok(hasField(empty, field, 'REQUIRED'), field);
+    for (const field of ['email', 'password']) assert.ok(hasField(empty, field, 'REQUIRED'), field);
     const bad = await h.request('POST', '/api/auth/sign-in', { body: { email: 'x@y.co', password: PASSWORD, accountType: 'admin' } });
     assert.equal(bad.status, 422);
     assert.ok(hasField(bad, 'accountType', 'NOT_ALLOWED'));
@@ -314,7 +311,7 @@ describe('AC-114 session lifetime', { skip: SKIP }, () => {
     const owner = await h.signUpOwner();
     h.clock.set('2026-10-12T17:00:00Z');
     assert.equal((await h.request('GET', '/api/owner/pets', { session: owner })).status, 401);
-    const again = await h.signIn(owner.email, owner.password, 'owner');
+    const again = await h.signIn(owner.email, owner.password);
     assert.equal(again.response.status, 200);
     assert.equal((await h.request('GET', '/api/owner/pets', { session: again })).status, 200);
     h.clock.set('2026-10-12T15:00:00Z');
@@ -338,18 +335,18 @@ describe('US-034 sign-out', { skip: SKIP }, () => {
     assert.equal((await h.request('GET', '/api/session', { session: owner })).body.state, 'none');
   });
 
-  test('TEST-ID-041 AC-112: sign-out only ends the session of that cookie, and signing in again with another type works', async () => {
-    const email = uniqueEmail('both');
-    const owner = await h.signUpOwner({ email });
-    const provider = await h.signUpProvider('independent', { email });
-    const ownerSessionA = await h.signIn(email, owner.password, 'owner');
-    const ownerSessionB = await h.signIn(email, owner.password, 'owner');
+  test('TEST-ID-041 AC-112: sign-out only ends that cookie; a provider with a distinct email can sign in', async () => {
+    const owner = await h.signUpOwner();
+    const provider = await h.signUpProvider('independent');
+    const ownerSessionA = await h.signIn(owner.email, owner.password);
+    const ownerSessionB = await h.signIn(owner.email, owner.password);
 
     assert.equal((await h.request('POST', '/api/auth/sign-out', { session: ownerSessionA })).status, 204);
     assert.equal((await h.request('GET', '/api/owner/pets', { session: ownerSessionA })).status, 401);
     assert.equal((await h.request('GET', '/api/owner/pets', { session: ownerSessionB })).status, 200, 'other device unaffected');
 
-    const asProvider = await h.signIn(email, provider.password, 'provider');
+    const asProvider = await h.signIn(provider.email, provider.password);
+    assert.equal(asProvider.response.body.accountType, 'provider');
     assert.equal((await h.request('GET', '/api/provider/profile', { session: asProvider })).status, 200);
   });
 

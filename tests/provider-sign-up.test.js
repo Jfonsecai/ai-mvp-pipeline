@@ -52,7 +52,7 @@ function fakeDb({ duplicate = false } = {}) {
             if (duplicate) {
               const error = new Error('duplicate');
               error.code = '23505';
-              error.constraint = 'account_email_type_uq';
+              error.constraint = 'account_email_uq';
               throw error;
             }
             state.accountValues = params;
@@ -141,7 +141,7 @@ test('provider sign-up maps duplicate provider email and rolls back', async () =
       body: JSON.stringify({ name: 'Vet', email: 'vet@example.com', password: 'password1', providerType: 'independent' }),
     });
     assert.equal(response.status, 409);
-    assert.deepEqual(await response.json(), { code: 'DUPLICATE_ACCOUNT_FOR_TYPE' });
+    assert.deepEqual(await response.json(), { code: 'DUPLICATE_EMAIL' });
     assert.equal(db.state.rollbacks, 1);
     assert.equal(response.headers.get('set-cookie'), null);
   });

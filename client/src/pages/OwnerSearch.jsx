@@ -5,6 +5,7 @@ import PhotoInputButton from '../photo/PhotoInputButton.jsx';
 import PhotoPreview from '../photo/PhotoPreview.jsx';
 import { PhotoRecognitionError, validatePhotoFile } from '../photo/recognizer.js';
 import { usePhotoRecognition } from '../photo/usePhotoRecognition.js';
+import { resolvePhotoSearchTarget } from '../photo/labels.js';
 import VoiceInputButton from '../voice/VoiceInputButton.jsx';
 import { offeringPhoto } from '../design-system/demo-images.js';
 
@@ -24,6 +25,11 @@ const SPECIES_OPTIONS = [
   { value: 'all', label: 'Todas' },
   { value: 'dog', label: 'Perro' },
   { value: 'cat', label: 'Gato' },
+];
+const KIND_OPTIONS = [
+  { value: 'all', label: 'Todos' },
+  { value: 'service', label: 'Servicios' },
+  { value: 'product', label: 'Productos' },
 ];
 const kindLabel = (kind) => (kind === 'service' ? 'Servicio' : 'Producto');
 const providerTypeLabel = (type) => (type === 'clinic' ? 'Clínica veterinaria' : 'Veterinario independiente');
@@ -65,6 +71,7 @@ export default function OwnerSearch({ features = [] }) {
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [species, setSpecies] = useState('all');
   const [submittedSpecies, setSubmittedSpecies] = useState('all');
+  const [kindFilter, setKindFilter] = useState('all');
   const [results, setResults] = useState([]);
   const [searchState, setSearchState] = useState('initial');
   const [queryError, setQueryError] = useState('');
@@ -80,6 +87,7 @@ export default function OwnerSearch({ features = [] }) {
   const photoAbortController = useRef(null);
   const { supported: photoSupported, recognize: recognizeSearchPhoto } = usePhotoRecognition();
   const registered = Boolean(locationState?.name || locationState?.pet?.name);
+  const visibleResults = results.filter((result) => kindFilter === 'all' || result.kind === kindFilter);
 
   useEffect(() => () => {
     requestId.current += 1;
@@ -126,12 +134,17 @@ export default function OwnerSearch({ features = [] }) {
         return;
       }
 
-      const nextSpecies = recognition.species ?? species;
-      setQuery(recognition.query);
-      if (recognition.species) setSpecies(recognition.species);
-      setPhotoQuery(recognition.query);
+      const target = resolvePhotoSearchTarget(recognition, species);
+      if (!target) {
+        setPhotoFile(null);
+        setPhotoAlert(MSG_PHOTO_NOTFOUND);
+        return;
+      }
+      setQuery(target.query);
+      if (recognition.species) setSpecies(target.species);
+      setPhotoQuery(target.query);
       setPhotoAlert('');
-      await runSearch(recognition.query, nextSpecies);
+      await runSearch(target.query, target.species);
     } catch (error) {
       if (photoRequestId.current !== currentRequest || error?.name === 'AbortError') return;
       setPhotoAnalyzing(false);
@@ -314,6 +327,19 @@ export default function OwnerSearch({ features = [] }) {
             <span>{label}</span>
           </label>)}
         </fieldset>
+        <fieldset className="species-filter kind-filter">
+          <legend>Tipo</legend>
+          {KIND_OPTIONS.map(({ value, label }) => <label className="species-option" key={value}>
+            <input
+              type="radio"
+              name="kind-filter"
+              value={value}
+              checked={kindFilter === value}
+              onChange={() => setKindFilter(value)}
+            />
+            <span>{label}</span>
+          </label>)}
+        </fieldset>
       </form>
 
       <section className="search-results" aria-label="Resultados de búsqueda">
@@ -335,12 +361,19 @@ export default function OwnerSearch({ features = [] }) {
           {submittedSpecies !== 'all' && <button className="button-secondary" type="button" onClick={() => changeSpecies('all')}>Quitar filtro</button>}
         </div>}
         {searchState === 'complete' && results.length > 0 && <>
+          {visibleResults.length === 0
+            ? <div className="search-empty" role="status">
+              <h2>No hay {kindFilter === 'product' ? 'productos' : 'servicios'} para esta búsqueda</h2>
+              <p>Prueba con otro término o selecciona «Todos» para ver todos los resultados.</p>
+            </div>
+            : <>
           <p className="search-summary" aria-live="polite">
-            {results.length} {results.length === 1 ? 'resultado' : 'resultados'} para «{submittedQuery}»
+            {visibleResults.length} {visibleResults.length === 1 ? 'resultado' : 'resultados'} para «{submittedQuery}»
           </p>
           <ul className="search-results-list">
-            {results.map((result) => <SearchResult key={result.id} result={result} canOrder={features.includes('orders')} />)}
+            {visibleResults.map((result) => <SearchResult key={result.id} result={result} canOrder={features.includes('orders')} />)}
           </ul>
+            </>}
         </>}
       </section>
     </section>
