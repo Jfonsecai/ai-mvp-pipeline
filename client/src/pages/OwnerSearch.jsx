@@ -74,7 +74,6 @@ export default function OwnerSearch({ features = [] }) {
   const [kindFilter, setKindFilter] = useState('all');
   const [results, setResults] = useState([]);
   const [searchState, setSearchState] = useState('initial');
-  const [queryError, setQueryError] = useState('');
   const [heard, setHeard] = useState('');
   const [voiceAlert, setVoiceAlert] = useState(null); // { variant: 'info' | 'warning', text }
   const [photoAlert, setPhotoAlert] = useState('');
@@ -107,7 +106,6 @@ export default function OwnerSearch({ features = [] }) {
 
   async function searchByPhoto(file) {
     clearPhoto({ clearAlert: true });
-    setQueryError('');
     setVoiceAlert(null);
     try {
       validatePhotoFile(file);
@@ -161,14 +159,9 @@ export default function OwnerSearch({ features = [] }) {
     clearPhoto();
   }
 
-  // "Ver todos en Buscar" from the assistant (AC-139, ARCHITECTURE_V4 §10): ?q=&species= are read once.
-  // When arriving at the home route directly, preload real API offers for the landing section.
+  // A blank query lists all active offerings; URL searches retain their requested filters.
   useEffect(() => {
-    const q = searchParams.get('q')?.trim();
-    if (!q) {
-      void runSearch('consulta', 'all');
-      return;
-    }
+    const q = searchParams.get('q')?.trim() ?? '';
     const requested = searchParams.get('species');
     const speciesValue = ['dog', 'cat'].includes(requested) ? requested : 'all';
     setQuery(q);
@@ -182,7 +175,6 @@ export default function OwnerSearch({ features = [] }) {
     clearPhoto({ clearAlert: true });
     const currentRequest = ++requestId.current;
     setVoiceAlert(null);
-    setQueryError('');
     setHeard(transcript);
     setSearchState('loading');
     try {
@@ -191,7 +183,7 @@ export default function OwnerSearch({ features = [] }) {
       if (response.outcome === 'empty_query') {
         // AC-120: no search was run, so the filter and the results on screen stay as they were (F-01).
         setVoiceAlert({ variant: 'info', text: MSG_VOICE_EMPTY });
-        setSearchState(submittedQuery ? 'complete' : 'initial');
+        setSearchState('complete');
         return;
       }
       setSpecies(response.species);
@@ -231,24 +223,19 @@ export default function OwnerSearch({ features = [] }) {
 
   async function search(value) {
     const normalized = value.trim();
-    if (!normalized) {
-      setQueryError('Escribe el nombre de un servicio, un producto o un proveedor para buscar.');
-      return;
-    }
     clearPhoto({ clearAlert: true });
-    setQueryError('');
     setVoiceAlert(null);
     setHeard(''); // the heard line describes only a voice search (F-02)
     setQuery(normalized);
     await runSearch(normalized, species);
   }
 
-  // Changing the filter re-applies the last submitted search at once. Before any search it is only
-  // remembered and applied to the first one (SCR-UX-004). Unsubmitted text in the field is left alone.
+  // Changing species re-applies the last search, including the empty query that lists all offerings.
+  // Unsubmitted text in the field is left alone.
   function changeSpecies(next) {
-    clearPhoto({ clearAlert: Boolean(submittedQuery) });
+    clearPhoto({ clearAlert: true });
     setSpecies(next);
-    if (submittedQuery) void runSearch(submittedQuery, next);
+    void runSearch(submittedQuery, next);
   }
 
   function submit(event) {
@@ -273,16 +260,12 @@ export default function OwnerSearch({ features = [] }) {
             id="offering-query"
             type="search"
             value={query}
-            placeholder="Escribe por ejemplo: consulta..."
+            placeholder="Ej.: vacuna, baño o alimento"
             maxLength={120}
-            required
             autoComplete="off"
-            aria-invalid={Boolean(queryError)}
-            aria-describedby={queryError ? 'offering-query-error' : undefined}
             onChange={(event) => {
               clearPhoto();
               setQuery(event.target.value);
-              setQueryError('');
             }}
           />
           <VoiceInputButton
@@ -300,7 +283,6 @@ export default function OwnerSearch({ features = [] }) {
             {searchState === 'loading' ? 'Buscando…' : 'Buscar'}
           </button>
         </div>
-        {queryError && <span className="field-error" id="offering-query-error">{queryError}</span>}
         {heard && <p className="voice-heard">
           Escuché: «{heard}»{' '}
           <button className="link-button" type="button" onClick={() => setHeard('')}>Ocultar</button>
@@ -357,18 +339,22 @@ export default function OwnerSearch({ features = [] }) {
         </div>}
         {searchState === 'complete' && results.length === 0 && <div className="search-empty" role="status">
           <h2>No encontramos resultados</h2>
-          <p>{submittedSpecies === 'all' ? 'Prueba con otra palabra.' : 'Prueba con otra palabra o quita el filtro de especie.'}</p>
+          <p>{submittedQuery
+            ? submittedSpecies === 'all' ? 'Prueba con otra palabra.' : 'Prueba con otra palabra o quita el filtro de especie.'
+            : submittedSpecies === 'all' ? 'Por ahora no hay servicios ni productos publicados.' : 'Prueba con otra especie.'}</p>
           {submittedSpecies !== 'all' && <button className="button-secondary" type="button" onClick={() => changeSpecies('all')}>Quitar filtro</button>}
         </div>}
         {searchState === 'complete' && results.length > 0 && <>
           {visibleResults.length === 0
             ? <div className="search-empty" role="status">
-              <h2>No hay {kindFilter === 'product' ? 'productos' : 'servicios'} para esta búsqueda</h2>
-              <p>Prueba con otro término o selecciona «Todos» para ver todos los resultados.</p>
+              <h2>No hay {kindFilter === 'product' ? 'productos' : 'servicios'} para esta selección</h2>
+              <p>{submittedQuery ? 'Prueba con otro término o selecciona «Todos» para ver todos los resultados.' : 'Prueba con otra especie o selecciona «Todos» para ver todas las opciones.'}</p>
             </div>
             : <>
           <p className="search-summary" aria-live="polite">
-            {visibleResults.length} {visibleResults.length === 1 ? 'resultado' : 'resultados'} para «{submittedQuery}»
+            {visibleResults.length} {visibleResults.length === 1 ? 'resultado' : 'resultados'} {submittedQuery
+              ? `para «${submittedQuery}»`
+              : visibleResults.length === 1 ? 'disponible' : 'disponibles'}
           </p>
           <ul className="search-results-list">
             {visibleResults.map((result) => <SearchResult key={result.id} result={result} canOrder={features.includes('orders')} />)}

@@ -171,13 +171,13 @@ Provider
 
 | ID | Screen | Status | Stories | Priority |
 |---|---|---|---|---|
-| SCR-UX-004 | *Buscar* | Modified: search by photo | US-044, US-045 | P0, P2 |
+| SCR-UX-004 | *Buscar* | Opens with all active offerings; species and type filters apply immediately; also supports search by text or photo | US-016, US-017, US-044, US-045 | P0, P2 |
 | SCR-UX-002 | *Crear cuenta de dueño*, first-pet step | Modified: breed photo | US-043 | P1 |
 | SCR-UX-020 | *Agregar mascota* | Modified: breed photo (add only) | US-043 | P1 |
 | SCR-UX-019 | *Mis mascotas* | Modified: entry *"Revisar una foto"* | US-046 | P3 |
 | SCR-UX-022 | *Revisar una foto* | **New** | US-046 | P3 |
 | SCR-UX-015 | *Pedir producto* | V2 design, now rendered | US-027 | P0 |
-| SCR-UX-016 | *Mis pedidos* | V2 design, now rendered | US-029, US-031 | P2 |
+| SCR-UX-016 | *Mis pedidos* | V2 design, now rendered; each order links to the provider profile and WhatsApp when a phone is available | US-029, US-031 | P2 |
 | SCR-UX-017 | *Pedidos* (provider) | V2 design, now rendered | US-028, US-030, US-032 | P0, P2 |
 | SCR-UX-011 | *Catálogo* | V2 stock switch, now rendered | US-033 | P1 |
 
@@ -377,9 +377,9 @@ Adaptations for iteration 3:
 
 **Screens:** SCR-UX-019, SCR-UX-022, SCR-UX-004. **Requirements:** FR-051, FR-053, FR-055.
 
-### Ordering flows (P0 to P2) — V2 FLOW-UX-015 to FLOW-UX-018, unchanged
+### Ordering flows (P0 to P2) — V2 FLOW-UX-015 to FLOW-UX-018
 
-The V2 ordering flows apply unchanged: FLOW-UX-015 (order a product), FLOW-UX-016 (view and cancel orders), FLOW-UX-017 (provider manages orders) and FLOW-UX-018 (mark a product available or not). In summary: order a product (SCR-UX-015) → *"Mis pedidos"*; provider *"Pedidos"* → advance the status or cancel; owner cancels before dispatch; provider marks a product available or not available. In iteration 3 it is drawn in the V4 visual layer (§8.6).
+The V2 ordering flows apply, with a contact addition on the owner's order cards: FLOW-UX-015 (order a product), FLOW-UX-016 (view and cancel orders), FLOW-UX-017 (provider manages orders) and FLOW-UX-018 (mark a product available or not). In summary: order a product (SCR-UX-015) → *"Mis pedidos"*, where each order links to the provider profile and opens WhatsApp when the provider has a contact phone; provider *"Pedidos"* → advance the status or cancel; owner cancels before dispatch; provider marks a product available or not available. In iteration 3 it is drawn in the V4 visual layer (§8.6).
 
 ---
 

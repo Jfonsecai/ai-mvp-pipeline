@@ -85,6 +85,17 @@ test('AC-043: "all" and an absent filter apply no species condition and show bot
   }
 });
 
+test('an empty query lists every offering and still applies the species filter', async () => {
+  const { get, db } = await openApp();
+  const all = await (await get('/api/search?q=&species=all')).json();
+  assert.deepEqual(all.results.map((result) => result.species).sort(), ['cat', 'dog']);
+  assert.deepEqual(db.queries[0].params, ['']);
+
+  const dog = await (await get('/api/search?q=&species=dog')).json();
+  assert.deepEqual(dog.results.map((result) => result.species), ['dog']);
+  assert.deepEqual(db.queries[1].params, ['', 'dog']);
+});
+
 test('AC-086: the text condition is kept together with the species condition', async () => {
   const { get, db } = await openApp();
   await get('/api/search?q=vac%C3%BAna%20canina&species=dog');
@@ -111,7 +122,7 @@ test('an invalid species is refused with 422 before any query; q and species err
   const empty = await get('/api/search?q=vacuna&species=');
   assert.deepEqual((await empty.json()).fields, [{ field: 'species', reason: 'NOT_ALLOWED' }]);
   const both = await get('/api/search?q=%20&species=bird');
-  assert.deepEqual((await both.json()).fields, [{ field: 'q', reason: 'REQUIRED' }, { field: 'species', reason: 'NOT_ALLOWED' }]);
+  assert.deepEqual((await both.json()).fields, [{ field: 'species', reason: 'NOT_ALLOWED' }]);
   assert.equal(db.queries.length, 0);
 });
 

@@ -9,7 +9,7 @@ import { fakeSessionDb, fixedClock, startApp, testConfig } from './helpers.js';
 const OWNER = '33333333-3333-4333-8333-333333333333';
 const PRODUCT = '22222222-2222-4222-8222-222222222222';
 const PROVIDER = '11111111-1111-4111-8111-111111111111';
-const row = { id: PRODUCT, name: 'Alimento', species: 'cat', price_cop: 45000, available: true, removed_at: null, provider_id: PROVIDER, provider_type: 'clinic', provider_name: 'Clínica Vet' };
+const row = { id: PRODUCT, name: 'Alimento', species: 'cat', price_cop: 45000, available: true, removed_at: null, provider_id: PROVIDER, provider_type: 'clinic', provider_name: 'Clínica Vet', provider_contact_phone: '3001234567' };
 
 function makeDb(product = row, orders = []) {
   const sessions = fakeSessionDb({
@@ -60,7 +60,7 @@ function makeDb(product = row, orders = []) {
           if (/SELECT o\.id, o\.name/.test(text)) return { rows: product ? [{ ...product }] : [] };
           if (/INSERT INTO product_order/.test(text)) {
             state.inserted = params;
-            const created = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', product_id: PRODUCT, provider_id: PROVIDER, owner_id: params[0], product_name: 'Alimento', provider_type: 'clinic', provider_name: 'Clínica Vet', quantity: params[3], unit_price_cop: params[4], total_cop: params[3] * params[4], delivery_address: params[5], status: 'confirmed', placed_at: new Date('2026-11-30T12:00:00Z') };
+            const created = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', product_id: PRODUCT, provider_id: PROVIDER, owner_id: params[0], product_name: 'Alimento', provider_type: 'clinic', provider_name: 'Clínica Vet', provider_contact_phone: product.provider_contact_phone, quantity: params[3], unit_price_cop: params[4], total_cop: params[3] * params[4], delivery_address: params[5], status: 'confirmed', placed_at: new Date('2026-11-30T12:00:00Z') };
             state.orders.push(created);
             return { rows: [created] };
           }
@@ -98,7 +98,7 @@ test('AC-069/071: owner places one confirmed order; no pet is required and price
   assert.equal((await context.json()).product.priceCop, 45000);
   const response = await request('/api/owner/orders', { method: 'POST', headers, body: JSON.stringify({ productId: PRODUCT, quantity: 2, deliveryAddress: 'Calle 1 # 2' }) });
   assert.equal(response.status, 201);
-  assert.deepEqual(await response.json(), { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', product: { id: PRODUCT, name: 'Alimento' }, provider: { id: PROVIDER, name: 'Clínica Vet', type: 'clinic' }, quantity: 2, unitPriceCop: 45000, totalCop: 90000, deliveryAddress: 'Calle 1 # 2', status: 'confirmed', placedAt: '2026-11-30T12:00:00.000Z' });
+  assert.deepEqual(await response.json(), { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', product: { id: PRODUCT, name: 'Alimento' }, provider: { id: PROVIDER, name: 'Clínica Vet', type: 'clinic', contactPhone: '3001234567' }, quantity: 2, unitPriceCop: 45000, totalCop: 90000, deliveryAddress: 'Calle 1 # 2', status: 'confirmed', placedAt: '2026-11-30T12:00:00.000Z' });
   assert.equal(db.state.inserted[0], OWNER);
   assert.equal(db.state.inserted[4], 45000);
 });
@@ -114,11 +114,11 @@ test('AC-089: unavailable or removed products cannot be ordered', async () => {
 
 test('US-029 IF-029: owner order list returns details including soft-removed products and scopes by session owner', async () => {
   const placedAt = new Date('2026-11-29T18:30:00Z');
-  const fixture = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', product_id: PRODUCT, product_name: 'Alimento retirado', provider_id: PROVIDER, provider_type: 'clinic', provider_name: 'Clínica Vet', quantity: 2, unit_price_cop: 45000, total_cop: 90000, delivery_address: 'Calle 1 # 2', status: 'in_delivery', placed_at: placedAt };
+  const fixture = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', product_id: PRODUCT, product_name: 'Alimento retirado', provider_id: PROVIDER, provider_type: 'clinic', provider_name: 'Clínica Vet', provider_contact_phone: '3001234567', quantity: 2, unit_price_cop: 45000, total_cop: 90000, delivery_address: 'Calle 1 # 2', status: 'in_delivery', placed_at: placedAt };
   const request = await open(makeDb(row, [fixture]));
   const response = await request('/api/owner/orders', { headers });
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { orders: [{ id: fixture.id, product: { id: PRODUCT, name: 'Alimento retirado' }, provider: { id: PROVIDER, name: 'Clínica Vet', type: 'clinic' }, quantity: 2, unitPriceCop: 45000, totalCop: 90000, deliveryAddress: 'Calle 1 # 2', status: 'in_delivery', placedAt: placedAt.toISOString() }] });
+  assert.deepEqual(await response.json(), { orders: [{ id: fixture.id, product: { id: PRODUCT, name: 'Alimento retirado' }, provider: { id: PROVIDER, name: 'Clínica Vet', type: 'clinic', contactPhone: '3001234567' }, quantity: 2, unitPriceCop: 45000, totalCop: 90000, deliveryAddress: 'Calle 1 # 2', status: 'in_delivery', placedAt: placedAt.toISOString() }] });
 
   const otherOwner = await request('/api/owner/orders', { headers: { ...headers, cookie: 'vetcare_session=other' } });
   assert.deepEqual(await otherOwner.json(), { orders: [] });

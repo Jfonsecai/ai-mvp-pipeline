@@ -60,7 +60,7 @@ function order(row) {
   return {
     id: row.id,
     product: { id: row.product_id, name: row.product_name },
-    provider: { id: row.provider_id, name: row.provider_name, type: row.provider_type },
+    provider: { id: row.provider_id, name: row.provider_name, type: row.provider_type, contactPhone: row.provider_contact_phone ?? null },
     quantity: Number(row.quantity),
     unitPriceCop: Number(row.unit_price_cop),
     totalCop: Number(row.total_cop),
@@ -76,6 +76,7 @@ export function createOrderingRouter({ db, guard, clock }) {
     const result = await db.query(
       `SELECT po.id, po.product_id, o.name AS product_name,
               po.provider_id, p.provider_type, p.public_name AS provider_name,
+              p.contact_phone AS provider_contact_phone,
               po.quantity, po.unit_price_cop, po.total_cop, po.delivery_address,
               po.status, po.placed_at
          FROM product_order po
@@ -108,7 +109,8 @@ export function createOrderingRouter({ db, guard, clock }) {
     const created = await withTransaction(db, async (client) => {
       const found = await client.query(
         `SELECT o.id, o.name, p.provider_id, o.price_cop, o.available, o.removed_at,
-                p.provider_type, p.public_name AS provider_name
+                p.provider_type, p.public_name AS provider_name,
+                p.contact_phone AS provider_contact_phone
            FROM offering o JOIN provider_profile p ON p.provider_id = o.provider_id
           WHERE o.id = $1 AND o.kind = 'product' FOR SHARE OF o`,
         [validation.value.productId],
@@ -131,7 +133,8 @@ export function createOrderingRouter({ db, guard, clock }) {
     const cancelled = await withTransaction(db, async (client) => {
       const found = await client.query(
         `SELECT po.id, po.product_id, o.name AS product_name, po.provider_id,
-                pp.provider_type, pp.public_name AS provider_name, po.quantity,
+                  pp.provider_type, pp.public_name AS provider_name,
+                  pp.contact_phone AS provider_contact_phone, po.quantity,
                 po.unit_price_cop, po.total_cop, po.delivery_address, po.status, po.placed_at
            FROM product_order po
            JOIN offering o ON o.id = po.product_id AND o.provider_id = po.provider_id AND o.kind = 'product'
