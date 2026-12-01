@@ -18,7 +18,7 @@ Este documento describe las pantallas y rutas implementadas en el cliente de est
 
 Al cargar, la aplicación consulta la sesión. Las páginas privadas requieren una cuenta activa y del rol correspondiente; si el usuario no ha iniciado sesión se le envía a `/sign-in`, y una cuenta de otro tipo no puede abrir la ruta privada. El enlace de marca «VetCare» vuelve a `/`, que redirige al inicio apropiado según el tipo de cuenta.
 
-El encabezado de una sesión de dueño ofrece «Buscar», «Asistente», «Mis citas» y «Mis mascotas»; cuando `orders` está activo, también ofrece «Mis pedidos». El de proveedor ofrece «Citas», «Catálogo», «Horario» y «Perfil». En pantallas pequeñas, el encabezado muestra la marca VetCare y la navegación pasa a una barra inferior. El menú «Cuenta» permite abrir «Acerca de nosotros» y cerrar sesión; el cierre limpia el estado local y solicita cerrar la sesión en la API. Si la sesión vence, el cliente vuelve a inicio de sesión con un aviso.
+El encabezado de una sesión de dueño ofrece «Buscar», «Asistente», «Mis citas» y «Mis mascotas»; cuando `orders` está activo, también ofrece «Mis pedidos». El de proveedor ofrece «Citas», «Catálogo», «Horario» y «Perfil»; cuando `orders` está activo, también «Pedidos» (después de «Citas»). En pantallas pequeñas, el encabezado muestra la marca VetCare y la navegación pasa a una barra inferior. El menú «Cuenta» permite abrir «Acerca de nosotros» y cerrar sesión; el cierre limpia el estado local y solicita cerrar la sesión en la API. Si la sesión vence, el cliente vuelve a inicio de sesión con un aviso.
 
 ## Vistas públicas y acceso
 
@@ -43,6 +43,7 @@ Todas requieren sesión de dueño.
 | `/owner/providers/:providerId` | Perfil público (`ProviderPublicProfile`) | Revisar información, servicios y productos publicados. El perfil ofrece enlaces de contacto a WhatsApp, Gmail y Google Maps cuando hay datos disponibles. Desde un servicio se continúa a agendar. |
 | `/owner/services/:serviceId/book` | Agendar cita (`BookAppointment`) | Revisar servicio, proveedor, especie, precio y modalidad; seleccionar una mascota compatible, el lugar cuando hay más de una modalidad, fecha y horario. Para atención a domicilio se indica dirección. Al confirmar se crea la cita y se vuelve a «Mis citas». Si el horario dejó de estar disponible, se informa y se recargan opciones. |
 | `/owner/appointments` | Mis citas (`OwnerAppointments`) | Consultar, cancelar o reprogramar citas elegibles. Las acciones de cancelación requieren confirmación; mensajes de retorno notifican los cambios. |
+| `/provider/orders` | Pedidos (`ProviderOrders`) | Con `orders` activo, el proveedor consulta los pedidos de sus productos agrupados en «En curso» y «Finalizados» (US-028); con `order_status`, cada pedido en curso ofrece «Marcar como despachado» o «Marcar como entregado» (US-030). |
 | `/owner/orders` | Mis pedidos (`OwnerOrders`) | Con `orders` activo, consultar pedidos propios, agrupados por estado; incluye estados de pedidos asociados a productos retirados. |
 | `/owner/appointments/:appointmentId/reschedule` | Reprogramar cita (`RescheduleAppointment`) | Ver el contexto de la cita, recorrer semanas, seleccionar un día y una hora disponibles y confirmar. Se conservan mascota, servicio, modalidad y lugar; si la cita ya no admite cambios se presenta el aviso correspondiente. |
 | `/owner/pets` | Mis mascotas (`OwnerPets`) | Consultar, agregar, editar y retirar las mascotas asociadas a la cuenta. Agregar y editar se realizan en un modal; «Retirar» pide confirmación con el diálogo del navegador y avisa que las citas próximas de la mascota se cancelarán. Tras guardar o retirar, la lista se actualiza sin mensaje adicional. |
@@ -90,7 +91,7 @@ Las horas mostradas para reservas se expresan en hora de Bogotá. Las etiquetas,
 
 - Se pueden reservar citas de servicios veterinarios en clínica o a domicilio, de acuerdo con la modalidad ofrecida.
 - Dueños y proveedores pueden cancelar o reprogramar sus citas futuras elegibles desde sus respectivas cuentas.
-- Los proveedores pueden publicar, editar y eliminar ofertas. En este repositorio, los dueños pueden pedir productos y consultar sus pedidos cuando `orders` está activo; las pantallas del proveedor para pedidos y los cambios de estado aún no están implementados.
+- Los proveedores pueden publicar, editar y eliminar ofertas. En este repositorio, los dueños pueden pedir productos y consultar sus pedidos cuando `orders` está activo; el proveedor consulta sus pedidos en «Pedidos» y, con `order_status`, avanza su estado; la cancelación como proveedor (US-032) aún no está implementada.
 - Las mascotas se registran durante el alta del dueño y luego se pueden agregar, editar y eliminar.
 - El diagnóstico `/estado-tecnico` comprueba infraestructura y no forma parte de la navegación de producto.
 - Pagos, notificaciones, reseñas/calificaciones, seguimiento en tiempo real y panel administrativo no están disponibles como flujos del frontend. El pedido de productos y la vista del dueño no están desplegados en producción.

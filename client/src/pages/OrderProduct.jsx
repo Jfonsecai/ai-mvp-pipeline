@@ -33,7 +33,8 @@ export default function OrderProduct() {
     setSaving(true);
     try {
       await apiFetch('/api/owner/orders', { method: 'POST', body: { productId, quantity: count, deliveryAddress: address } });
-      navigate('/owner/home', { replace: true, state: { orderPlaced: true } });
+      // SCR-UX-015 C.3 / P04-ASM-025: go to «Mis pedidos» (SCR-UX-016), which shows the success toast.
+      navigate('/owner/orders', { replace: true, state: { orderPlaced: true } });
     } catch (cause) {
       if (cause instanceof ApiError && cause.code === 'PRODUCT_UNAVAILABLE') setError('Este producto ya no está disponible.');
       else if (cause instanceof ApiError && cause.code === 'VALIDATION_FAILED') setError('Revisa la cantidad y la dirección de entrega.');
@@ -43,7 +44,9 @@ export default function OrderProduct() {
 
   if (loading) return <main className="page-shell"><p role="status">Cargando producto…</p></main>;
   if (!context) return <main className="page-shell"><section className="form-card"><h1>No disponible</h1><p role="alert">{error}</p><Link className="button-link" to="/owner/home">Volver a buscar</Link></section></main>;
-  const total = Number(quantity) * context.product.priceCop;
+  // SCR-UX-015 B: an invalid quantity (empty, not whole, outside 1–99) shows «—», never a number.
+  const count = quantity.trim() === '' ? NaN : Number(quantity);
+  const total = Number.isInteger(count) && count >= 1 && count <= 99 ? count * context.product.priceCop : NaN;
   return <main className="page-shell">
     <section className="form-card" aria-labelledby="order-title">
       <Link to="/owner/home">← Volver a buscar</Link>
