@@ -8,6 +8,7 @@ Last updated: 2026-11-30
 |---|---|---|---|---|---|---|---|---|
 | US-027 | Order a product to my address | P0 / SPRINT-003 | IMPLEMENTED_WITH_LIMITATIONS | FAIL | `artifacts/06_implementation/increments/US-027_IMPLEMENTATION_LOG.md` | `artifacts/06_implementation/increments/US-027_IMPLEMENTATION_VALIDATION.md` | F-01 HIGH: provider visibility from AC-069 awaits planned US-028; revalidate after it. Production order switches are guarded off until P08. Build passed; 326/326 tests passed. | 2026-11-30 |
 | US-029 | See my orders | P2 / SPRINT-003 | READY_WITH_LIMITATIONS | PASS_WITH_WARNINGS | `artifacts/06_implementation/increments/US-029_IMPLEMENTATION_LOG.md` | `artifacts/06_implementation/increments/US-029_IMPLEMENTATION_VALIDATION.md` | W-01: DB-backed tests could not connect (`ECONNREFUSED`); W-02: browser/accessibility review remains for P07; W-04: US-027 provider visibility still awaits US-028. | 2026-11-30 |
+| US-033 | Indicate whether a product is in stock | P1 / SPRINT-003 | IMPLEMENTED_WITH_LIMITATIONS | PASS_WITH_WARNINGS | `artifacts/06_implementation/increments/US-033_IMPLEMENTATION_LOG.md` | `artifacts/06_implementation/increments/US-033_IMPLEMENTATION_VALIDATION.md` | Live PostgreSQL, browser/accessibility, and independent teammate review remain follow-ups; production feature switches were not changed. | 2026-11-30 |
 
 | HU ID | HU title | Priority / sprint | Implementation status | Validation status | Implementation log | Validation report | Blockers / warnings | Last updated |
 |---|---|---|---|---|---|---|---|---|

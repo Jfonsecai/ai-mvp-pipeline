@@ -61,7 +61,7 @@ Todas requieren sesión de proveedor.
 | Ruta | Vista | Uso e interacción |
 |---|---|---|
 | `/provider/appointments` | Citas (`ProviderAppointments`) | Consultar citas recibidas y cancelar o reprogramar las citas futuras elegibles. |
-| `/provider/catalog` | Catálogo (`ProviderCatalog`) | Consultar servicios y productos publicados, iniciar publicaciones, editar ofertas o eliminarlas con confirmación. Eliminar un servicio puede cancelar citas futuras afectadas; estas siguen visibles con estado cancelado. |
+| `/provider/catalog` | Catálogo (`ProviderCatalog`) | Consultar servicios y productos publicados, iniciar publicaciones, editar ofertas o eliminarlas con confirmación. Con `stock` activo, cambiar al instante la disponibilidad de productos. Eliminar un servicio puede cancelar citas futuras afectadas; estas siguen visibles con estado cancelado. |
 | `/provider/services/new` | Publicar servicio (`PublishService`) | Completar nombre, precio COP, especie y modalidad según el tipo de proveedor, y publicar. |
 | `/provider/services/:offeringId/edit` | Editar servicio (`PublishService`) | Cargar la oferta existente, ajustar sus datos y guardar cambios. La oferta actualizada se refleja en catálogo, perfil público y búsqueda. |
 | `/provider/products/new` | Publicar producto (`PublishProduct`) | Completar los datos requeridos del producto y publicarlo en el catálogo. La interfaz de publicación no implica un flujo de compra. |
