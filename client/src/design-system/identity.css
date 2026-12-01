@@ -55,8 +55,10 @@ body { min-width: 320px; background: var(--vc-surface-page); color: var(--vc-tex
 .owner-order-details dt { color: var(--vc-text-muted); font-size: .78rem; font-weight: 500; }
 .owner-order-details dd { margin: 5px 0 0; color: var(--vc-text); font-size: .92rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
 .owner-order-details > div:nth-child(2) dd { color: var(--vc-primary-strong); font-size: 1.08rem; font-weight: 750; }
-.owner-order-actions { display: flex; justify-content: flex-end; margin-top: 16px; padding-top: 14px; border-top: 1px solid #edf3f0; }
-.owner-order-actions .button-secondary { min-height: 42px; border-color: var(--vc-border); border-radius: 10px; color: var(--vc-primary-strong); font-weight: 700; }
+.owner-order-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #edf3f0; }
+.owner-order-contact-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 9px; }
+.owner-order-actions .button-link { width: 100%; min-height: 42px; margin: 0; padding: 9px 13px; border-radius: 10px; font-size: .9rem; font-weight: 700; }
+.owner-order-actions .button-secondary { width: min(100%, 220px); min-height: 42px; align-self: center; border-color: var(--vc-border); border-radius: 10px; color: var(--vc-primary-strong); font-weight: 700; }
 .owner-order-actions .button-secondary:hover { border-color: var(--vc-primary); background: var(--vc-surface-mint); }
 .owner-orders-empty-group { color: var(--vc-text-muted); }
 @media (prefers-reduced-motion: reduce) { .owner-order-card { transition: none; } .owner-order-card:hover { transform: none; } }

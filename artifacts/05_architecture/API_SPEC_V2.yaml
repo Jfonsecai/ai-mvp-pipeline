@@ -370,16 +370,16 @@ paths:
     get:
       tags: [Catalog and discovery]
       operationId: searchOfferings
-      summary: Text search over services and products of all providers.
-      description: US-016, US-017; FR-017 to FR-019; AC-038 to AC-043, AC-086; P02-ASM-013. Case- and accent-insensitive substring match on offering names and on the public name of the offering's provider (P05-ASM-009; provider name added by CR-P06-002, 2026-11-29). An offering is listed once even if both names match. Voice search (IF-041) and the assistant (IF-042) use the same matching (BR-042). Zero results is a normal empty list (AC-040). Result order is not specified (P04-ASM-006).
+      summary: List or search services and products from all providers.
+      description: US-016, US-017; FR-017 to FR-019; AC-038 to AC-043, AC-086; P02-ASM-013. An omitted or blank q lists all active offerings; otherwise, q performs a case- and accent-insensitive substring match on offering names and on the public name of the offering's provider (P05-ASM-009; provider name added by CR-P06-002, 2026-11-29). An offering is listed once even if both names match. The species filter applies in either mode. Voice search (IF-041) and the assistant (IF-042) use the same text matching (BR-042). Zero results is a normal empty list (AC-040). Result order is not specified (P04-ASM-006).
       x-vetcare-interface: IF-007
       x-vetcare-contract: CTR-005
       parameters:
         - name: q
           in: query
-          required: true
-          description: Search text; must be non-empty after trimming.
-          schema: { type: string, minLength: 1, maxLength: 120 }
+          required: false
+          description: Optional search text. Omit or leave blank to list all active offerings.
+          schema: { type: string, minLength: 0, maxLength: 120, default: '' }
         - name: species
           in: query
           required: false
@@ -1319,6 +1319,18 @@ components:
         id: { $ref: '#/components/schemas/Id' }
         name: { type: string }
         type: { $ref: '#/components/schemas/ProviderType' }
+    OwnerOrderProviderRef:
+      type: object
+      additionalProperties: false
+      required: [id, name, type, contactPhone]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        type: { $ref: '#/components/schemas/ProviderType' }
+        contactPhone:
+          oneOf:
+            - { $ref: '#/components/schemas/Phone' }
+            - { type: 'null' }
 
     # ---------- CTR-002: auth and session ----------
     PetInput:
@@ -1794,7 +1806,7 @@ components:
         - { $ref: '#/components/schemas/OrderBase' }
       required: [provider]
       properties:
-        provider: { $ref: '#/components/schemas/ProviderRef' }
+        provider: { $ref: '#/components/schemas/OwnerOrderProviderRef' }
       unevaluatedProperties: false
     ProviderOrder:
       allOf:

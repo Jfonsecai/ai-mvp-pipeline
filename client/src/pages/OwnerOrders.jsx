@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api/client.js';
+import { whatsappHref } from '../contactLinks.js';
 
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 const date = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Bogota' });
@@ -43,9 +44,15 @@ function OrderCard({ order, canCancel, onCancel }) {
         <div><dt>Proveedor</dt><dd>{order.provider.name}</dd></div>
         <div><dt>Dirección de entrega</dt><dd>{order.deliveryAddress}</dd></div>
       </dl>
-      {canCancel && order.status === 'confirmed' && <div className="owner-order-actions">
+      <div className="owner-order-actions">
+        <div className="owner-order-contact-actions">
+          <Link className="button-link button-link-secondary" to={`/owner/providers/${encodeURIComponent(order.provider.id)}`} aria-label={`Ver perfil de ${order.provider.name}`}>Ver perfil</Link>
+          {order.provider.contactPhone && <a className="button-link button-link-secondary" href={whatsappHref(order.provider.contactPhone)} target="_blank" rel="noopener noreferrer" aria-label={`Contactar a ${order.provider.name} por WhatsApp`}>WhatsApp <span aria-hidden="true">↗</span></a>}
+        </div>
+        {canCancel && order.status === 'confirmed' && <>
         <button className="button-secondary" type="button" onClick={() => onCancel(order)} aria-label={`Cancelar pedido: ${order.product.name}`}>Cancelar pedido</button>
-      </div>}
+        </>}
+      </div>
     </article>
   </li>;
 }

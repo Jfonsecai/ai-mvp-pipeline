@@ -9,14 +9,11 @@ const ACCENT_FROM = 'áéíóúü';
 const ACCENT_TO = 'aeiouu';
 
 export function validateSearchQuery(input) {
-  if (input === undefined || input === null || input === '') {
-    return { fields: [{ field: 'q', reason: 'REQUIRED' }] };
-  }
+  if (input === undefined || input === null) return { value: '' };
   if (typeof input !== 'string') {
     return { fields: [{ field: 'q', reason: 'INVALID_FORMAT' }] };
   }
   const value = input.trim();
-  if (!value) return { fields: [{ field: 'q', reason: 'REQUIRED' }] };
   if ([...value].length > MAX_QUERY_LENGTH) {
     return { fields: [{ field: 'q', reason: 'TOO_LONG' }] };
   }
