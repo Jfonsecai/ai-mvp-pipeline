@@ -22,7 +22,7 @@ Estado del código de este repositorio (rama `dev`). La cobertura completa, con 
 - **Gestión de mascotas, IMPLEMENTED.** Agregar, ver, editar y retirar mascotas.
 - **Catálogo del proveedor, IMPLEMENTED.** Publicar, editar y eliminar servicios y productos.
 - **Perfil y horario del proveedor, IMPLEMENTED.**
-- **Pedidos y disponibilidad de productos, PARCIAL en este repositorio.** US-027 permite pedir, US-029 consultar los pedidos propios, US-031 cancelar como dueño y US-033 cambiar la disponibilidad del producto. La vista del proveedor (US-028), avanzar el estado (US-030) y cancelar como proveedor (US-032) siguen pendientes. La demo local habilita `orders` y `stock`; US-031 requiere además `order_cancel_owner`. Producción aún no incluye estas historias.
+- **Pedidos y disponibilidad de productos, PARCIAL en este repositorio.** US-027 permite pedir, US-029 consultar los pedidos propios, US-031 cancelar como dueño y US-033 cambiar la disponibilidad del producto. US-028 añade la pestaña «Pedidos» del proveedor (con `orders`) y US-030 sus botones «Marcar como despachado» y «Marcar como entregado» (con `order_status`, apagado en la demo). Cancelar como proveedor (US-032) sigue pendiente. La demo local habilita `orders` y `stock`; US-031 requiere además `order_cancel_owner`. Producción aún no incluye estas historias.
 
 **Producción usa una versión anterior.** `https://vetcare-mvp.vercel.app` corre el commit `9251e2c` (10 de noviembre de 2026). Tiene todas las funcionalidades de esta lista, pero no los cambios posteriores de `dev`:
 - el diseño visual V4, con la página «Acerca de», las fotos y los enlaces a WhatsApp, Gmail y Maps;
@@ -137,7 +137,7 @@ GitHub Actions ejecuta las tres en cada pull request. Detalle en [Pruebas](docs/
 
 ## Limitaciones y alcance
 
-- **Pendiente del flujo de pedidos:** US-028, US-030 y US-032. US-027, US-029 y US-031 requieren `orders` o sus interruptores de cancelación; US-033 requiere `stock`. Producción todavía no tiene estas historias.
+- **Pendiente del flujo de pedidos:** US-032 (cancelar como proveedor). US-030 requiere además `order_status`. US-027, US-029 y US-031 requieren `orders` o sus interruptores de cancelación; US-033 requiere `stock`. Producción todavía no tiene estas historias.
 - **Fuera del alcance:**
   - pagos, notificaciones, reseñas, seguimiento en tiempo real, verificación de proveedores, administración y otras ciudades;
   - en la iteración 2: acciones por voz o desde el asistente, IA generativa o servicios de voz pagos, voz para proveedores, guardar audio o conversaciones, y otros idiomas.

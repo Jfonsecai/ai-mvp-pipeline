@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api/client.js';
 
 const money = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
@@ -60,6 +60,17 @@ export default function OwnerOrders({ features = [] }) {
   const [cancelError, setCancelError] = useState('');
   const [cancelToastVisible, setCancelToastVisible] = useState(false);
   const canCancel = features.includes('order_cancel_owner');
+  const location = useLocation();
+  const navigate = useNavigate();
+  // US-027 (SCR-UX-015 C.3, P04-ASM-025): arriving right after placing an order shows the success toast once.
+  const [placedToast, setPlacedToast] = useState(location.state?.orderPlaced === true);
+
+  useEffect(() => {
+    if (!placedToast) return undefined;
+    navigate(location.pathname, { replace: true, state: null });
+    const timer = window.setTimeout(() => setPlacedToast(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [placedToast]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     let active = true;
@@ -101,6 +112,7 @@ export default function OwnerOrders({ features = [] }) {
     <section className="owner-orders-content" aria-labelledby="owner-orders-title">
       <h1 id="owner-orders-title">Mis pedidos</h1>
       <p className="owner-orders-subtitle">El pago se acuerda directamente con el proveedor; VetCare no procesa pagos.</p>
+      {placedToast && <div className="appointment-toast success-alert" role="status">Pedido realizado. El proveedor lo entregará en la dirección indicada.</div>}
       {cancelError && <div className="form-alert" role="alert">{cancelError}</div>}
       {state === 'loading' && <p role="status">Cargando tus pedidos…</p>}
       {state === 'error' && <div className="form-alert" role="alert">

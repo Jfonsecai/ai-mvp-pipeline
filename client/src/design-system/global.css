@@ -221,8 +221,8 @@ button:not(:disabled), [role="button"], summary { cursor: pointer; }
 .assistant-composer .voice-status { position: absolute; bottom: calc(100% + var(--spacing-1)); left: 0; }
 .voice-heard { margin: var(--spacing-2) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 .listen-button { margin-top: var(--spacing-4); }
-.search-controls input { width: 100%; min-height: var(--size-control-height); padding: var(--spacing-3); border: var(--border-width-default) solid var(--color-border-input); border-radius: var(--radius-sm); font: inherit; }
-.search-controls input[aria-invalid="true"] { border-color: var(--color-error); }
+.search-controls input[type="search"] { width: 100%; min-height: var(--size-control-height); padding: var(--spacing-3); border: var(--border-width-default) solid var(--color-border-input); border-radius: var(--radius-sm); font: inherit; }
+.search-controls input[type="search"][aria-invalid="true"] { border-color: var(--color-error); }
 .search-submit { margin-top: 0; }
 .species-filter { display: grid; grid-template-columns: repeat(3, 1fr); margin: var(--spacing-4) 0 0; padding: 0; border: 0; }
 .species-filter legend { margin-bottom: var(--spacing-2); padding: 0; font-weight: var(--font-weight-medium); }
