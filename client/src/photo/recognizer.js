@@ -2,6 +2,8 @@ import {
   breedSpeciesMatches,
   classifyBreedPredictions,
   classifySearchPredictions,
+  classifyVisibleCheckPredictions,
+  CHECK_PROMPTS,
   getBreedPrompts,
   BREED_SPECIES_PROMPTS,
   SEARCH_PROMPTS,
@@ -147,7 +149,7 @@ async function getPipeline() {
 }
 
 export async function recognizePhoto(image, use, { species, signal } = {}) {
-  if (use !== 'search' && use !== 'breed') {
+  if (use !== 'search' && use !== 'breed' && use !== 'visible_check') {
     throw new PhotoRecognitionError('unsupported_use', `Photo recognition use "${use}" is not implemented.`);
   }
   if (use === 'breed' && species !== 'dog' && species !== 'cat') {
@@ -168,6 +170,13 @@ export async function recognizePhoto(image, use, { species, signal } = {}) {
       throwIfAborted(signal);
       if (!Array.isArray(predictions)) throw new Error('The image classifier returned an invalid result.');
       return classifySearchPredictions(predictions);
+    }
+
+    if (use === 'visible_check') {
+      const predictions = await classifier(canvas, CHECK_PROMPTS, { hypothesis_template: '{}' });
+      throwIfAborted(signal);
+      if (!Array.isArray(predictions)) throw new Error('The image classifier returned an invalid result.');
+      return classifyVisibleCheckPredictions(predictions);
     }
 
     const speciesPredictions = await classifier(canvas, BREED_SPECIES_PROMPTS, { hypothesis_template: 'a photo of {}' });

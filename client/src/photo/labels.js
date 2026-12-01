@@ -1,9 +1,32 @@
 export const SEARCH_MIN_SCORE = 0.35;
 export const BREED_MIN_SCORE = 0.25;
+export const CHECK_MIN_SCORE = 0.40;
 export const BREED_SPECIES_PROMPTS = Object.freeze([
   'a dog',
   'a cat',
   'something that is not an animal',
+]);
+
+const CHECK_ISSUE_PROMPTS = [
+  "a close-up photo of an animal's skin with a wound",
+  "a close-up photo of an animal's skin with redness or a rash",
+  "a close-up photo of an animal's skin with swelling or a lump",
+  "a close-up photo of an animal's skin with hair loss",
+];
+const CHECK_HEALTHY_PROMPTS = [
+  "a close-up photo of an animal's healthy skin and fur",
+  'a photo of a healthy dog',
+  'a photo of a healthy cat',
+];
+const CHECK_UNCLEAR_PROMPTS = [
+  'a photo that does not show an animal',
+  'a blurry photo',
+];
+
+export const CHECK_PROMPTS = Object.freeze([
+  ...CHECK_ISSUE_PROMPTS,
+  ...CHECK_HEALTHY_PROMPTS,
+  ...CHECK_UNCLEAR_PROMPTS,
 ]);
 
 const SEARCH_CATEGORIES = [
@@ -74,6 +97,11 @@ const BREEDS_BY_SPECIES = {
   dog: new Map(DOG_BREEDS.map((breed) => [breed.prompt, breed.breed])),
   cat: new Map(CAT_BREEDS.map((breed) => [breed.prompt, breed.breed])),
 };
+const CHECK_GROUP_BY_PROMPT = new Map([
+  ...CHECK_ISSUE_PROMPTS.map((prompt) => [prompt, 'issue']),
+  ...CHECK_HEALTHY_PROMPTS.map((prompt) => [prompt, 'healthy']),
+  ...CHECK_UNCLEAR_PROMPTS.map((prompt) => [prompt, 'unclear']),
+]);
 
 export const SEARCH_PROMPTS = Object.freeze([
   ...SEARCH_CATEGORIES.map(({ prompt }) => prompt),
@@ -118,6 +146,24 @@ export function classifyBreedPredictions(predictions, species) {
 
   const breed = BREEDS_BY_SPECIES[species]?.get(best.label);
   return breed ? { status: 'recognized', breed } : { status: 'not_recognized' };
+}
+
+export function classifyVisibleCheckPredictions(predictions) {
+  const scores = { issue: 0, healthy: 0, unclear: 0 };
+  if (Array.isArray(predictions)) {
+    for (const prediction of predictions) {
+      if (!prediction || typeof prediction.label !== 'string'
+        || !Number.isFinite(prediction.score) || prediction.score < 0) continue;
+      const group = CHECK_GROUP_BY_PROMPT.get(prediction.label);
+      if (group) scores[group] += prediction.score;
+    }
+  }
+
+  const bestKnownScore = Math.max(scores.issue, scores.healthy);
+  if (scores.unclear >= bestKnownScore || bestKnownScore < CHECK_MIN_SCORE) {
+    return { status: 'unclear' };
+  }
+  return { status: scores.issue > scores.healthy ? 'visible' : 'nothing_visible' };
 }
 
 // A generic food/treat recognition has no species; keep the owner's current filter.

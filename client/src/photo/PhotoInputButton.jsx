@@ -8,6 +8,7 @@ export default function PhotoInputButton({
   ariaLabel = 'Buscar por foto',
   showLabelOnMobile = false,
   onBeforeOpen,
+  buttonRef,
 }) {
   const inputRef = useRef(null);
   if (!supported) return null;
@@ -20,6 +21,7 @@ export default function PhotoInputButton({
 
   return <span className="photo-input">
     <button
+      ref={buttonRef}
       className={`voice-button photo-button${showLabelOnMobile ? ' photo-button-label-mobile' : ''}`}
       type="button"
       aria-label={ariaLabel}

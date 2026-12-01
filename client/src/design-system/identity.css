@@ -131,6 +131,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--vc-primary); out
 .photo-preview-privacy { color: var(--vc-text-muted); }
 .photo-preview-details .link-button { border-color: var(--vc-border); color: var(--vc-primary-strong); }
 .photo-preview-details .link-button:hover { background: var(--vc-surface-page); }
+.photo-check-result { border-color: var(--vc-border); border-radius: 16px; background: var(--vc-surface-card); box-shadow: var(--vc-card-shadow); }
+.photo-check-notice { background: var(--vc-surface-mint); color: var(--vc-text); }
+.photo-check-card .photo-button { border-color: var(--vc-border); border-radius: 10px; background: var(--vc-surface-card); color: var(--vc-primary-strong); }
+.photo-check-card .photo-button:hover { background: var(--vc-surface-page); }
+.pets-review-photo { border-color: var(--vc-border); border-radius: 10px; color: var(--vc-primary-strong); font-weight: 700; }
+.pets-review-photo:hover { border-color: var(--vc-primary); background: var(--vc-surface-mint); }
 .photo-spinner { border-color: var(--vc-border); border-top-color: var(--vc-primary-strong); }
 .photo-breed-suggestion { color: var(--vc-text-muted); }
 .species-filter { margin-top: 22px; }

@@ -184,6 +184,19 @@ button:not(:disabled), [role="button"], summary { cursor: pointer; }
 .photo-preview-privacy { color: var(--color-text-secondary); }
 .photo-preview-details .link-button { min-height: calc(var(--size-control-height) - var(--spacing-2)); margin-top: var(--spacing-1); padding: 0 var(--spacing-3); border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-md); background: var(--color-bg-surface); text-decoration: none; }
 .photo-preview-details .link-button:hover { background: var(--color-bg-muted); }
+.photo-check-page { align-items: start; padding-top: var(--spacing-6); }
+.photo-check-card { width: min(100%, var(--size-form-max)); }
+.photo-check-card > .photo-input { display: block; }
+.photo-check-card .photo-button { width: 100%; justify-content: center; }
+.photo-check-card .photo-preview { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.photo-check-card .photo-preview > img { width: 100%; height: auto; aspect-ratio: 1; }
+.photo-check-result { display: grid; gap: var(--spacing-3); margin-top: var(--spacing-4); padding: var(--spacing-4); border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-bg-surface); box-shadow: var(--shadow-sm); }
+.photo-check-indication, .photo-check-notice { margin: 0; color: var(--color-text-primary); }
+.photo-check-indication { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); }
+.photo-check-notice { padding: var(--spacing-3); border-radius: var(--radius-md); background: var(--color-bg-muted); }
+.photo-check-actions { display: grid; justify-items: start; gap: var(--spacing-3); }
+.photo-check-actions .button-link { width: 100%; text-align: center; }
+.photo-check-back { display: inline-block; margin-top: var(--spacing-4); }
 .photo-spinner { display: inline-block; width: var(--size-icon); height: var(--size-icon); flex: 0 0 var(--size-icon); border: var(--border-width-strong) solid var(--color-border-subtle); border-top-color: var(--color-primary); border-radius: var(--radius-full); animation: photo-spin .9s linear infinite; }
 @keyframes photo-spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .photo-spinner { animation: none; } }
@@ -283,6 +296,8 @@ button:not(:disabled), [role="button"], summary { cursor: pointer; }
 .pets-heading { display: flex; justify-content: space-between; align-items: start; gap: var(--spacing-4); }
 .pets-heading h1 { margin: 0; font-size: var(--font-size-2xl); line-height: var(--line-height-tight); }
 .pets-heading p { color: var(--color-text-secondary); }
+.pets-heading-actions { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-3); }
+.pets-review-photo { display: inline-flex; align-items: center; justify-content: center; width: auto; text-decoration: none; }
 .pets-add-button { width: auto; margin-top: 0; }
 .pets-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-4); margin: var(--spacing-6) 0 0; padding: 0; list-style: none; }
 .pet-card, .pets-empty, .pet-form { padding: var(--spacing-4); border: var(--border-width-default) solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-bg-surface); box-shadow: var(--shadow-sm); }
@@ -295,7 +310,7 @@ button:not(:disabled), [role="button"], summary { cursor: pointer; }
 .pet-form { max-width: var(--size-form-max); margin-top: var(--spacing-6); }
 .pet-form .primary-button { width: auto; margin-top: 0; }
 .pets-empty { margin-top: var(--spacing-6); }
-@media (max-width: 767px) { .pets-heading { display: grid; } .pets-add-button { width: 100%; } .pets-list { grid-template-columns: 1fr; } }
+@media (max-width: 767px) { .pets-heading { display: grid; } .pets-heading-actions { display: grid; } .pets-review-photo, .pets-add-button { width: 100%; } .pets-list { grid-template-columns: 1fr; } }
 
 /* COMP-UX-011: below breakpoint-md the account navigation is a fixed bottom tab bar and the page gets the same
    bottom padding; the header keeps only the wordmark and the account menu, so it cannot overflow a phone.

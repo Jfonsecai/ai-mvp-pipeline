@@ -5,6 +5,9 @@ import {
   breedSpeciesMatches,
   classifyBreedPredictions,
   classifySearchPredictions,
+  classifyVisibleCheckPredictions,
+  CHECK_MIN_SCORE,
+  CHECK_PROMPTS,
   getBreedPrompts,
   resolvePhotoSearchTarget,
   SEARCH_MIN_SCORE,
@@ -142,4 +145,57 @@ test('BR-057: species gate accepts only the owner-selected species', () => {
   assert.equal(breedSpeciesMatches([{ label: 'something that is not an animal', score: 0.8 }], 'dog'), false);
   assert.equal(breedSpeciesMatches([{ label: 'a dog', score: 0.8 }], 'cat'), false);
   assert.equal(breedSpeciesMatches([{ label: 'a dog', score: 0.8 }], ''), false);
+});
+
+function visibleCheckPredictions({ issue = 0, healthy = 0, unclear = 0 }) {
+  const groups = [
+    { prompts: CHECK_PROMPTS.slice(0, 4), score: issue },
+    { prompts: CHECK_PROMPTS.slice(4, 7), score: healthy },
+    { prompts: CHECK_PROMPTS.slice(7), score: unclear },
+  ];
+  return groups.flatMap(({ prompts, score }) => prompts.map((label) => ({ label, score: score / prompts.length })));
+}
+
+test('US-046: visible-check issue prompts return only the neutral visible outcome', () => {
+  assert.deepEqual(classifyVisibleCheckPredictions(visibleCheckPredictions({
+    issue: CHECK_MIN_SCORE + 0.1,
+    healthy: 0.2,
+    unclear: 0.1,
+  })), { status: 'visible' });
+  assert.deepEqual(classifyVisibleCheckPredictions(visibleCheckPredictions({
+    issue: CHECK_MIN_SCORE,
+    healthy: 0.2,
+    unclear: 0.1,
+  })), { status: 'visible' });
+});
+
+test('US-046: healthy prompts return nothing-visible, without a confident health claim', () => {
+  assert.deepEqual(classifyVisibleCheckPredictions(visibleCheckPredictions({
+    issue: 0.2,
+    healthy: CHECK_MIN_SCORE + 0.1,
+    unclear: 0.1,
+  })), { status: 'nothing_visible' });
+});
+
+test('AC-181: unclear wins or low confidence produce no indication', () => {
+  assert.deepEqual(classifyVisibleCheckPredictions(visibleCheckPredictions({
+    issue: 0.25,
+    healthy: 0.2,
+    unclear: 0.45,
+  })), { status: 'unclear' });
+  assert.deepEqual(classifyVisibleCheckPredictions(visibleCheckPredictions({
+    issue: CHECK_MIN_SCORE - 0.01,
+    healthy: 0.2,
+    unclear: 0.1,
+  })), { status: 'unclear' });
+  assert.deepEqual(classifyVisibleCheckPredictions(null), { status: 'unclear' });
+});
+
+test('US-046: prompts contain only the fixed comparison groups and output never contains a label', () => {
+  assert.equal(CHECK_PROMPTS.length, 9);
+  assert.deepEqual(classifyVisibleCheckPredictions([
+    { label: 'unknown label', score: 0.95 },
+    { label: CHECK_PROMPTS[0], score: 0.45 },
+    { label: CHECK_PROMPTS[7], score: 0.1 },
+  ]), { status: 'visible' });
 });

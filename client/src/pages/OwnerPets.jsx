@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api/client.js';
 import { petPhoto } from '../design-system/demo-images.js';
 import PhotoBreedField from '../photo/PhotoBreedField.jsx';
+import { photoSupported } from '../photo/recognizer.js';
 
 const emptyPet = { name: '', species: '', breed: '', ageYears: '', weightKg: '', heightCm: '' };
 const speciesLabel = (species) => (species === 'dog' ? 'Perro' : 'Gato');
@@ -148,7 +150,13 @@ export default function OwnerPets() {
 
   return <main className="page-shell pets-page">
     <section className="pets-content" aria-labelledby="pets-title">
-      <div className="pets-heading"><div><h1 id="pets-title">Mis mascotas</h1><p>Administra las mascotas que puedes elegir al agendar.</p></div><button className="primary-button pets-add-button" type="button" onClick={() => { setAdding(true); setEditing(null); setError(''); }}>Agregar mascota</button></div>
+      <div className="pets-heading">
+        <div><h1 id="pets-title">Mis mascotas</h1><p>Administra las mascotas que puedes elegir al agendar.</p></div>
+        <div className="pets-heading-actions">
+          {photoSupported() && <Link className="button-secondary pets-review-photo" to="/owner/pets/photo-check">Revisar una foto</Link>}
+          <button className="primary-button pets-add-button" type="button" onClick={() => { setAdding(true); setEditing(null); setError(''); }}>Agregar mascota</button>
+        </div>
+      </div>
       {state === 'loading' && <p role="status">Cargando tus mascotas…</p>}
       {state === 'ready' && error && !adding && !editing && <div className="form-alert" role="alert">{error}</div>}
       {state === 'error' && <div className="form-alert" role="alert">{error} <button className="link-button" type="button" onClick={() => void loadPets()}>Reintentar</button></div>}

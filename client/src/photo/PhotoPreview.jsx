@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export default function PhotoPreview({ file, analyzing, message, onCancel, onHide }) {
+export default function PhotoPreview({ file, analyzing, message, onCancel, onHide, hideable = true }) {
   const [previewUrl, setPreviewUrl] = useState('');
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export default function PhotoPreview({ file, analyzing, message, onCancel, onHid
       <p className="photo-preview-privacy">La foto no se guarda ni se envía.</p>
       {analyzing
         ? <button className="link-button" type="button" onClick={onCancel}>Cancelar</button>
-        : <button className="link-button" type="button" onClick={onHide}>Ocultar</button>}
+        : hideable && <button className="link-button" type="button" onClick={onHide}>Ocultar</button>}
     </div>
   </div>;
 }
