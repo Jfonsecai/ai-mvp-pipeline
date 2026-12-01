@@ -123,7 +123,7 @@ export default function OwnerSearch({ features = [] }) {
     setPhotoAnalyzing(true);
 
     try {
-      const recognition = await recognizeSearchPhoto(file, { signal: controller.signal });
+      const recognition = await recognizeSearchPhoto(file, 'search', { signal: controller.signal });
       if (photoRequestId.current !== currentRequest) return;
       setPhotoAnalyzing(false);
       if (recognition.status !== 'recognized') {
@@ -290,7 +290,7 @@ export default function OwnerSearch({ features = [] }) {
         <PhotoPreview
           file={photoFile}
           analyzing={photoAnalyzing}
-          query={photoQuery}
+          message={`Buscamos «${photoQuery}» a partir de tu foto`}
           onCancel={cancelPhotoAnalysis}
           onHide={cancelPhotoAnalysis}
         />

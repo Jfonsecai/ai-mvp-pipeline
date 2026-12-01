@@ -1,6 +1,6 @@
 # Implementation Index
 
-Last updated: 2026-11-30
+Last updated: 2026-12-01
 
 ## SPRINT-003 (iteration 3)
 
@@ -11,6 +11,7 @@ Last updated: 2026-11-30
 | US-029 | See my orders | P2 / SPRINT-003 | READY_WITH_LIMITATIONS | PASS_WITH_WARNINGS | `artifacts/06_implementation/increments/US-029_IMPLEMENTATION_LOG.md` | `artifacts/06_implementation/increments/US-029_IMPLEMENTATION_VALIDATION.md` | W-01: DB-backed tests could not connect (`ECONNREFUSED`); W-02: browser/accessibility review remains for P07; W-04: US-027 provider visibility still awaits US-028. | 2026-11-30 |
 | US-030 | Update the status of an order | P2 / SPRINT-003 | READY_WITH_LIMITATIONS | PASS_WITH_WARNINGS | `artifacts/06_implementation/increments/US-030_IMPLEMENTATION_LOG.md` | `artifacts/06_implementation/increments/US-030_IMPLEMENTATION_VALIDATION_V2.md` (V1 FAIL kept: `US-030_IMPLEMENTATION_VALIDATION.md`) | V1 FAIL (no provider screen) closed by US-028; all four criteria pass in the browser from «Pedidos». F-08 (focus lost after an action) fixed. Open: W-01 `npm run build` needs `npm install`; W-02 screen-reader pass (P07); `order_status` off until P08. 369/369 tests. | 2026-11-30 |
 | US-033 | Indicate whether a product is in stock | P1 / SPRINT-003 | IMPLEMENTED_WITH_LIMITATIONS | PASS_WITH_WARNINGS | `artifacts/06_implementation/increments/US-033_IMPLEMENTATION_LOG.md` | `artifacts/06_implementation/increments/US-033_IMPLEMENTATION_VALIDATION.md` | Live PostgreSQL, browser/accessibility, and independent teammate review remain follow-ups; production feature switches were not changed. | 2026-11-30 |
+| US-043 | Get a breed suggestion from a photo when registering a pet | P1 / SPRINT-003 | IMPLEMENTED_WITH_LIMITATIONS | PASS_WITH_WARNINGS | `artifacts/06_implementation/increments/US-043_IMPLEMENTATION_LOG.md` | `artifacts/06_implementation/increments/US-043_IMPLEMENTATION_VALIDATION.md` | Real-photo classification, mobile first-load measurement, and browser/accessibility review remain pending. | 2026-12-01 |
 | US-044 | Search for a product with a photo | P0 / SPRINT-003 | IMPLEMENTED_WITH_LIMITATIONS | PASS_WITH_WARNINGS | `artifacts/06_implementation/increments/US-044_IMPLEMENTATION_LOG.md` | `artifacts/06_implementation/increments/US-044_IMPLEMENTATION_VALIDATION.md` | Real-device model load/classification and browser accessibility remain pending; dynamic Transformers.js chunk and WASM asset are large. | 2026-11-30 |
 | US-045 | Search for pet food with a photo | P2 / SPRINT-003 | READY_WITH_LIMITATIONS | PASS_WITH_WARNINGS | `artifacts/06_implementation/increments/US-045_IMPLEMENTATION_LOG.md` | `artifacts/06_implementation/increments/US-045_IMPLEMENTATION_VALIDATION.md` | W-01: build unavailable because declared `@huggingface/transformers` is absent from local `node_modules`; W-02: real photo/device model check pending; W-03: separate human/browser review remains for P07. | 2026-11-30 |
 

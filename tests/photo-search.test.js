@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifySearchPredictions, resolvePhotoSearchTarget, SEARCH_MIN_SCORE } from '../client/src/photo/labels.js';
+import {
+  BREED_MIN_SCORE,
+  breedSpeciesMatches,
+  classifyBreedPredictions,
+  classifySearchPredictions,
+  getBreedPrompts,
+  resolvePhotoSearchTarget,
+  SEARCH_MIN_SCORE,
+} from '../client/src/photo/labels.js';
 import { PhotoRecognitionError, validatePhotoFile } from '../client/src/photo/recognizer.js';
 
 test('BR-055: search prompts map to the fixed Spanish categories and only food or treats set a species', () => {
@@ -87,4 +95,51 @@ test('EDGE-055: file validation rejects unsupported types, empty files, and file
       return true;
     });
   }
+});
+
+test('AC-161, BR-057, P02-ASM-023: breed prompts map only to the exact Spanish dog and cat lists', () => {
+  const expectedBreeds = {
+    dog: [
+      'Criollo / mestizo', 'Labrador Retriever', 'Golden Retriever', 'Pastor Alemán',
+      'Bulldog Francés', 'Bulldog Inglés', 'Poodle', 'Chihuahua', 'Yorkshire Terrier',
+      'Shih Tzu', 'Beagle', 'Pug', 'Schnauzer', 'Pitbull', 'Rottweiler',
+      'Husky Siberiano', 'Dachshund', 'Border Collie', 'Cocker Spaniel', 'Maltés',
+    ],
+    cat: [
+      'Criollo / mestizo', 'Siamés', 'Persa', 'Maine Coon', 'Bengalí', 'Esfinge',
+      'Ragdoll', 'Británico de pelo corto', 'Angora',
+    ],
+  };
+
+  for (const species of ['dog', 'cat']) {
+    const prompts = getBreedPrompts(species);
+    assert.equal(prompts.length, expectedBreeds[species].length);
+    assert.deepEqual(prompts.map((label) => classifyBreedPredictions([
+      { label, score: BREED_MIN_SCORE },
+    ], species).breed), expectedBreeds[species]);
+  }
+  assert.deepEqual(getBreedPrompts('rabbit'), []);
+});
+
+test('AC-163, EDGE-050: breed recognition rejects low confidence and labels outside the chosen species', () => {
+  assert.deepEqual(classifyBreedPredictions([
+    { label: 'a Labrador Retriever dog', score: BREED_MIN_SCORE - 0.01 },
+  ], 'dog'), { status: 'not_recognized' });
+  assert.deepEqual(classifyBreedPredictions([
+    { label: 'a Siamese cat', score: 0.99 },
+  ], 'dog'), { status: 'not_recognized' });
+  assert.deepEqual(classifyBreedPredictions([
+    { label: 'a Labrador Retriever dog', score: BREED_MIN_SCORE },
+  ], 'dog'), { status: 'recognized', breed: 'Labrador Retriever' });
+  assert.deepEqual(classifyBreedPredictions([
+    { label: 'a Siamese cat', score: BREED_MIN_SCORE },
+  ], 'cat'), { status: 'recognized', breed: 'Siamés' });
+});
+
+test('BR-057: species gate accepts only the owner-selected species', () => {
+  assert.equal(breedSpeciesMatches([{ label: 'a dog', score: 0.8 }], 'dog'), true);
+  assert.equal(breedSpeciesMatches([{ label: 'a cat', score: 0.8 }], 'dog'), false);
+  assert.equal(breedSpeciesMatches([{ label: 'something that is not an animal', score: 0.8 }], 'dog'), false);
+  assert.equal(breedSpeciesMatches([{ label: 'a dog', score: 0.8 }], 'cat'), false);
+  assert.equal(breedSpeciesMatches([{ label: 'a dog', score: 0.8 }], ''), false);
 });

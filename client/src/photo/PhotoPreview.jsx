@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export default function PhotoPreview({ file, analyzing, query, onCancel, onHide }) {
+export default function PhotoPreview({ file, analyzing, message, onCancel, onHide }) {
   const [previewUrl, setPreviewUrl] = useState('');
 
   useEffect(() => {
@@ -21,7 +21,7 @@ export default function PhotoPreview({ file, analyzing, query, onCancel, onHide 
     <div className="photo-preview-details">
       {analyzing
         ? <p className="photo-preview-message" role="status"><span className="photo-spinner" aria-hidden="true" />Analizando la foto…</p>
-        : <p className="photo-preview-message">Buscamos «{query}» a partir de tu foto</p>}
+        : message && <p className="photo-preview-message">{message}</p>}
       <p className="photo-preview-privacy">La foto no se guarda ni se envía.</p>
       {analyzing
         ? <button className="link-button" type="button" onClick={onCancel}>Cancelar</button>

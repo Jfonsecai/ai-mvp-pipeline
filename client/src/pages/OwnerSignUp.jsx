@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api/client.js';
+import PhotoBreedField from '../photo/PhotoBreedField.jsx';
 
 const messages = {
   REQUIRED: 'Este campo es obligatorio.',
@@ -35,10 +36,12 @@ export default function OwnerSignUp({ onAuthenticated }) {
   const [errors, setErrors] = useState({});
   const [alert, setAlert] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [photoSpeciesError, setPhotoSpeciesError] = useState('');
 
   function update(field, value) {
     setValues((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
+    if (field === 'species') setPhotoSpeciesError('');
     setAlert('');
   }
 
@@ -88,6 +91,10 @@ export default function OwnerSignUp({ onAuthenticated }) {
     <input id={id} name={valueKey} value={values[valueKey]} onChange={(event) => update(valueKey, event.target.value)} aria-invalid={Boolean(errors[valueKey])} aria-describedby={errors[valueKey] ? `${id}-error` : undefined} {...options} />
     {errors[valueKey] && <span id={`${id}-error`} className="field-error">{errors[valueKey]}{valueKey === 'email' && errors.email.startsWith('Ya existe') && <> <Link to="/sign-in">Iniciar sesión</Link></>}</span>}
   </>;
+  const speciesDescription = [
+    errors.species && 'pet-species-error',
+    photoSpeciesError && 'pet-photo-species-error',
+  ].filter(Boolean).join(' ') || undefined;
 
   return <main className="page-shell"><section className="form-card" aria-labelledby="owner-signup-title">
     <Link className="back-link" to="/">Volver</Link>
@@ -102,14 +109,23 @@ export default function OwnerSignUp({ onAuthenticated }) {
       <div className="form-section-title">Tu primera mascota</div>
       <p>Necesitas registrar al menos una mascota para crear tu cuenta.</p>
       {field('pet-name', 'Nombre de la mascota', 'petName', { maxLength: 80, required: true })}
-      <fieldset className="provider-type-group" aria-describedby={errors.species ? 'pet-species-error' : undefined}>
+      <fieldset className="provider-type-group" aria-describedby={speciesDescription}>
         <legend>Especie</legend>
         <label className="choice-card"><input type="radio" name="species" value="dog" checked={values.species === 'dog'} onChange={() => update('species', 'dog')} /><span>Perro</span></label>
         <label className="choice-card"><input type="radio" name="species" value="cat" checked={values.species === 'cat'} onChange={() => update('species', 'cat')} /><span>Gato</span></label>
         <small className="field-help">Algunos servicios son solo para perros o para gatos.</small>
       </fieldset>
       {errors.species && <span id="pet-species-error" className="field-error">{errors.species}</span>}
-      {field('pet-breed', 'Raza', 'breed', { maxLength: 80, required: true })}
+      {photoSpeciesError && <span id="pet-photo-species-error" className="field-error">{photoSpeciesError}</span>}
+      <PhotoBreedField
+        id="pet-breed"
+        value={values.breed}
+        onChange={(value) => update('breed', value)}
+        species={values.species}
+        error={errors.breed}
+        disabled={submitting}
+        onSpeciesRequired={() => setPhotoSpeciesError('Primero elige si es perro o gato.')}
+      />
       {field('pet-age', 'Edad (años)', 'ageYears', { type: 'number', min: 0, step: 1, required: true })}
       <small className="field-help">Si tiene menos de un año, escribe 0.</small>
       {field('pet-weight', 'Peso en kg (opcional)', 'weightKg', { type: 'number', min: 0.1, max: 999.9, step: 0.1 })}
