@@ -53,7 +53,8 @@ La referencia es la guía de identidad visual VetCare entregada por el usuario, 
 
 | Rol/acceso | Ruta | Interfaz y uso principal |
 |---|---|---|
-| Invitado | `/sign-in` | Inicio de sesión con correo y contraseña; el correo único identifica el tipo de cuenta. Conserva la imagen y los accesos de registro para dueño y proveedor, sin selector de tipo. |
+| Invitado | `/sign-in` | Inicio de sesión con correo y contraseña; el correo único identifica el tipo de cuenta. Conserva la imagen y el texto del panel izquierdo; debajo del formulario hay un enlace «Crear cuenta» a `/sign-up`. |
+| Invitado | `/sign-up` | Elegir «Soy dueño de mascota» o «Soy proveedor veterinario» y continuar al formulario correspondiente; opción para volver a iniciar sesión. |
 | Invitado | `/owner/sign-up` | Crear cuenta y primera mascota como dueño. |
 | Invitado | `/provider/sign-up` | Crear cuenta y tipo de proveedor. |
 | Compartida | `/about` | Acerca de VetCare, accesible desde Cuenta para preservar espacio de navegación. |
@@ -78,7 +79,7 @@ La referencia es la guía de identidad visual VetCare entregada por el usuario, 
 
 ## Reglas de interacción y acceso
 
-1. El inicio de sesión identifica el tipo de cuenta por el correo, único globalmente, y deriva a su área. La respuesta de sesión incluye el tipo detectado. Un dueño no puede abrir rutas de proveedor y un proveedor no puede abrir rutas de dueño.
+1. El inicio de sesión identifica el tipo de cuenta por el correo, único globalmente, y deriva a su área. La respuesta de sesión incluye el tipo detectado. El enlace «Crear cuenta» abre `/sign-up`, donde cada opción lleva al formulario de su tipo. Un dueño no puede abrir rutas de proveedor y un proveedor no puede abrir rutas de dueño.
 2. Buscar y el asistente ofrecen alternativa escrita si voz no está soportada o se deniega el permiso. El saludo automático del asistente no requiere un botón adicional.
 3. Al enviar una pregunta, el espacio de respuesta se reserva antes de mostrar texto; hay una breve pausa y el contenido se revela de forma fluida. Durante pausas de locución, el orbe representa reposo.
 4. Los botones de voz activada/desactivada y detener lectura no desplazan textos ni se reubican al cambiar de estado.

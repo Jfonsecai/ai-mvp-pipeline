@@ -13,6 +13,7 @@ import RescheduleAppointment from './pages/RescheduleAppointment.jsx';
 import ProviderPublicProfile from './pages/ProviderPublicProfile.jsx';
 import BookAppointment from './pages/BookAppointment.jsx';
 import SignIn from './pages/SignIn.jsx';
+import SignUpChoice from './pages/SignUpChoice.jsx';
 import ProviderWorkingHours from './pages/ProviderWorkingHours.jsx';
 import ProviderCatalog from './pages/ProviderCatalog.jsx';
 import ProviderAppointments from './pages/ProviderAppointments.jsx';
@@ -221,6 +222,7 @@ function RoutedApp({ session, setSession, onSignedOut }) {
     <Route path="/sign-in" element={session.state === 'active'
       ? <Navigate to={homePath(session.accountType)} replace />
       : <SignIn expired={expired} unavailable={session.state === 'unavailable'} onAuthenticated={setSession} />} />
+    <Route path="/sign-up" element={<GuestOnly session={session}><SignUpChoice /></GuestOnly>} />
     <Route path="/owner/sign-up" element={<GuestOnly session={session}><OwnerSignUp onAuthenticated={setSession} /></GuestOnly>} />
     <Route path="/provider/sign-up" element={<GuestOnly session={session}><ProviderSignUp onAuthenticated={setSession} /></GuestOnly>} />
     <Route path="/owner/home" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerSearch features={session.features || []} /></RolePage>} />

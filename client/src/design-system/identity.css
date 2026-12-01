@@ -175,6 +175,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--vc-primary); out
 .demo-access-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .demo-access-actions button { min-height: 40px; padding: 8px; border: 1px solid var(--vc-border); border-radius: 9px; background: #fff; color: var(--vc-primary-strong); font: inherit; font-size: .875rem; font-weight: 700; }
 .demo-access-actions button:hover { border-color: var(--vc-primary); background: var(--vc-surface-mint); }
+.signup-choice-page { min-height: calc(100vh - 72px); display: grid; place-items: center; padding: 48px 20px; }
+.signup-choice-card { width: min(100%, 560px); }
+.signup-choice-card .signup-choice-back { margin-bottom: 20px; }
+.signup-choice-card .signup-choice-title { margin: 0; font-size: 1.8rem; letter-spacing: -.04em; }
+.signup-choice-card .signup-choice-description { margin: 10px 0 0; }
+.signup-choice-card .signup-options { margin-top: 20px; }
 
 /* Shared surface and status language used throughout all 17 current page components. */
 .form-card, .booking-summary, .contact-card, .catalog-item, .search-result,
@@ -545,6 +551,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--vc-primary); out
   .auth-description { margin-top: 12px; font-size: 1rem; }
   .auth-story img { height: 180px; margin-top: 18px; }
   .auth-card { order: 2; padding: 24px 20px; }
+ .signup-choice-page { min-height: 0; padding: 32px 18px; }
 }
 @media (min-width: 601px) and (max-width: 900px) {
   .auth-page { grid-template-columns: 1fr 380px; gap: 28px; padding: 20px 24px 32px; }
