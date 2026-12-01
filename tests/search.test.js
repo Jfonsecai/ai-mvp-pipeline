@@ -78,10 +78,10 @@ async function openApp(db = makeDb()) {
 
 after(async () => Promise.all(running.map((server) => server.close())));
 
-test('search query requires trimmed text and enforces the 120-character contract', () => {
+test('search query trims text, allows an empty all-offerings query and enforces the length limit', () => {
   assert.deepEqual(validateSearchQuery('  vacuna  '), { value: 'vacuna' });
-  assert.deepEqual(validateSearchQuery('  '), { fields: [{ field: 'q', reason: 'REQUIRED' }] });
-  assert.deepEqual(validateSearchQuery(undefined), { fields: [{ field: 'q', reason: 'REQUIRED' }] });
+  assert.deepEqual(validateSearchQuery('  '), { value: '' });
+  assert.deepEqual(validateSearchQuery(undefined), { value: '' });
   assert.deepEqual(validateSearchQuery(['vacuna']), { fields: [{ field: 'q', reason: 'INVALID_FORMAT' }] });
   assert.deepEqual(validateSearchQuery('á'.repeat(121)), { fields: [{ field: 'q', reason: 'TOO_LONG' }] });
   assert.deepEqual(validateSearchQuery('á'.repeat(120)).value, 'á'.repeat(120));
@@ -141,8 +141,8 @@ test('AC-040: no matches return a normal empty result list', async () => {
   assert.deepEqual(await response.json(), { results: [] });
 });
 
-test('search is restricted to owner sessions and rejects invalid query text', async () => {
-  const { request } = await openApp();
+test('search is restricted to owner sessions and an empty query lists all offerings', async () => {
+  const { request, db } = await openApp();
   assert.equal((await request('/api/search?q=vacuna')).status, 401);
   assert.equal((await request('/api/search?q=vacuna', {
     headers: { cookie: 'vetcare_session=provider' },
@@ -151,8 +151,13 @@ test('search is restricted to owner sessions and rejects invalid query text', as
   const blank = await request('/api/search?q=%20%20', {
     headers: { cookie: 'vetcare_session=owner' },
   });
-  assert.equal(blank.status, 422);
-  assert.deepEqual((await blank.json()).fields, [{ field: 'q', reason: 'REQUIRED' }]);
+  assert.equal(blank.status, 200);
+  assert.equal((await blank.json()).results.length, rows.length);
+  assert.deepEqual(db.queries[0].params, ['']);
+
+  const omitted = await request('/api/search', { headers: { cookie: 'vetcare_session=owner' } });
+  assert.equal(omitted.status, 200);
+  assert.equal((await omitted.json()).results.length, rows.length);
 
   const tooLong = await request(`/api/search?q=${'a'.repeat(121)}`, {
     headers: { cookie: 'vetcare_session=owner' },
@@ -165,7 +170,8 @@ test('search parameters and response fields conform to API_SPEC', () => {
   const spec = parse(read(API_SPEC_PATH));
   const operation = spec.paths['/api/search'].get;
   assert.deepEqual(operation.parameters.map(({ name }) => name), ['q', 'species']);
-  assert.equal(operation.parameters[0].required, true);
+  assert.equal(operation.parameters[0].required, false);
+  assert.equal(operation.parameters[0].schema.minLength, 0);
   const result = {
     id: rows[0].id,
     kind: 'service',

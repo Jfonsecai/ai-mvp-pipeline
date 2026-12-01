@@ -266,7 +266,8 @@ describe('sign-up, publishing and search validation boundaries', () => {
 
   test('TEST-UT-045 FR-017 AC-041: search text and species filter validation', () => {
     assert.deepEqual(validateSearchQuery('  vacuna  '), { value: 'vacuna' });
-    assert.deepEqual(reasons(validateSearchQuery('   ')), ['q:REQUIRED']);
+    assert.deepEqual(validateSearchQuery('   '), { value: '' });
+    assert.deepEqual(validateSearchQuery(undefined), { value: '' });
     assert.deepEqual(reasons(validateSearchQuery('a'.repeat(121))), ['q:TOO_LONG']);
     assert.equal(validateSearchQuery('😀'.repeat(120)).fields, undefined, 'length counts characters, not UTF-16 units');
     assert.deepEqual(validateSpeciesFilter(undefined), { value: 'all' });

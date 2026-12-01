@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../api/client.js';
+import PhotoInputButton from '../photo/PhotoInputButton.jsx';
+import PhotoPreview from '../photo/PhotoPreview.jsx';
+import { PhotoRecognitionError, validatePhotoFile } from '../photo/recognizer.js';
+import { usePhotoRecognition } from '../photo/usePhotoRecognition.js';
+import { resolvePhotoSearchTarget } from '../photo/labels.js';
 import VoiceInputButton from '../voice/VoiceInputButton.jsx';
 import { offeringPhoto } from '../design-system/demo-images.js';
 
@@ -11,12 +16,20 @@ const MSG_VOICE_EMPTY = 'Dinos qué servicio o producto necesitas, por ejemplo: 
 // Added in the US-035 fix (DEV-I2-002): specific causes instead of MSG-VOICE-NOHEAR for every failure.
 const MSG_VOICE_NOMIC = 'No encontramos un micrófono. Conecta uno o escribe tu búsqueda.';
 const MSG_VOICE_UNAVAILABLE = 'El reconocimiento de voz no está disponible en este navegador. Prueba en Google Chrome o escribe tu búsqueda.';
+const MSG_PHOTO_NOTFOUND = 'No reconocimos el producto. Intenta con otra foto o escribe tu búsqueda.';
+const MSG_PHOTO_FILE = 'No pudimos usar ese archivo. Elige una foto JPG, PNG o WebP.';
+const MSG_PHOTO_UNAVAILABLE = 'La foto no está disponible en este navegador. Puedes escribir.';
 
 const speciesLabel = (species) => (species === 'dog' ? 'Perro' : 'Gato');
 const SPECIES_OPTIONS = [
   { value: 'all', label: 'Todas' },
   { value: 'dog', label: 'Perro' },
   { value: 'cat', label: 'Gato' },
+];
+const KIND_OPTIONS = [
+  { value: 'all', label: 'Todos' },
+  { value: 'service', label: 'Servicios' },
+  { value: 'product', label: 'Productos' },
 ];
 const kindLabel = (kind) => (kind === 'service' ? 'Servicio' : 'Producto');
 const providerTypeLabel = (type) => (type === 'clinic' ? 'Clínica veterinaria' : 'Veterinario independiente');
@@ -31,7 +44,7 @@ const priceLabel = new Intl.NumberFormat('es-CO', {
   maximumFractionDigits: 0,
 });
 
-function SearchResult({ result }) {
+function SearchResult({ result, canOrder }) {
   const image = offeringPhoto(result.id);
   return <li className="search-result">
     <div className="search-result-photo">
@@ -46,36 +59,109 @@ function SearchResult({ result }) {
       <div className="search-card-actions">
         <strong>{priceLabel.format(result.priceCop)}</strong>
         {result.kind === 'service' && <Link className="button-link result-action" to={`/owner/services/${result.id}/book`} aria-label={`Agendar cita: ${result.name}`}>Agendar cita</Link>}
+        {result.kind === 'product' && canOrder && <Link className="button-link result-action" to={`/owner/products/${result.id}/order`} aria-label={`Pedir producto: ${result.name}`}>Pedir producto</Link>}
       </div>
     </div>
   </li>;
 }
 
-export default function OwnerSearch() {
+export default function OwnerSearch({ features = [] }) {
   const { state: locationState } = useLocation();
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [species, setSpecies] = useState('all');
   const [submittedSpecies, setSubmittedSpecies] = useState('all');
+  const [kindFilter, setKindFilter] = useState('all');
   const [results, setResults] = useState([]);
   const [searchState, setSearchState] = useState('initial');
-  const [queryError, setQueryError] = useState('');
   const [heard, setHeard] = useState('');
   const [voiceAlert, setVoiceAlert] = useState(null); // { variant: 'info' | 'warning', text }
+  const [photoAlert, setPhotoAlert] = useState('');
+  const [photoFile, setPhotoFile] = useState(null);
+  const [photoAnalyzing, setPhotoAnalyzing] = useState(false);
+  const [photoQuery, setPhotoQuery] = useState('');
   const [searchParams] = useSearchParams();
   const requestId = useRef(0);
+  const photoRequestId = useRef(0);
+  const photoAbortController = useRef(null);
+  const { supported: photoSupported, recognize: recognizeSearchPhoto } = usePhotoRecognition();
   const registered = Boolean(locationState?.name || locationState?.pet?.name);
+  const visibleResults = results.filter((result) => kindFilter === 'all' || result.kind === kindFilter);
 
-  useEffect(() => () => { requestId.current += 1; }, []);
+  useEffect(() => () => {
+    requestId.current += 1;
+    photoRequestId.current += 1;
+    photoAbortController.current?.abort();
+  }, []);
 
-  // "Ver todos en Buscar" from the assistant (AC-139, ARCHITECTURE_V4 §10): ?q=&species= are read once.
-  // When arriving at the home route directly, preload real API offers for the landing section.
-  useEffect(() => {
-    const q = searchParams.get('q')?.trim();
-    if (!q) {
-      void runSearch('consulta', 'all');
+  function clearPhoto({ clearAlert = false } = {}) {
+    photoRequestId.current += 1;
+    photoAbortController.current?.abort();
+    photoAbortController.current = null;
+    setPhotoFile(null);
+    setPhotoAnalyzing(false);
+    setPhotoQuery('');
+    if (clearAlert) setPhotoAlert('');
+  }
+
+  async function searchByPhoto(file) {
+    clearPhoto({ clearAlert: true });
+    setVoiceAlert(null);
+    try {
+      validatePhotoFile(file);
+    } catch (error) {
+      setPhotoAlert(error instanceof PhotoRecognitionError && error.code === 'file_invalid'
+        ? MSG_PHOTO_FILE
+        : MSG_PHOTO_UNAVAILABLE);
       return;
     }
+
+    const currentRequest = ++photoRequestId.current;
+    const controller = new AbortController();
+    photoAbortController.current = controller;
+    setPhotoFile(file);
+    setPhotoAnalyzing(true);
+
+    try {
+      const recognition = await recognizeSearchPhoto(file, 'search', { signal: controller.signal });
+      if (photoRequestId.current !== currentRequest) return;
+      setPhotoAnalyzing(false);
+      if (recognition.status !== 'recognized') {
+        setPhotoFile(null);
+        setPhotoAlert(MSG_PHOTO_NOTFOUND);
+        return;
+      }
+
+      const target = resolvePhotoSearchTarget(recognition, species);
+      if (!target) {
+        setPhotoFile(null);
+        setPhotoAlert(MSG_PHOTO_NOTFOUND);
+        return;
+      }
+      setQuery(target.query);
+      if (recognition.species) setSpecies(target.species);
+      setPhotoQuery(target.query);
+      setPhotoAlert('');
+      await runSearch(target.query, target.species);
+    } catch (error) {
+      if (photoRequestId.current !== currentRequest || error?.name === 'AbortError') return;
+      setPhotoAnalyzing(false);
+      setPhotoFile(null);
+      setPhotoAlert(error instanceof PhotoRecognitionError && error.code === 'file_invalid'
+        ? MSG_PHOTO_FILE
+        : MSG_PHOTO_UNAVAILABLE);
+    } finally {
+      if (photoAbortController.current === controller) photoAbortController.current = null;
+    }
+  }
+
+  function cancelPhotoAnalysis() {
+    clearPhoto();
+  }
+
+  // A blank query lists all active offerings; URL searches retain their requested filters.
+  useEffect(() => {
+    const q = searchParams.get('q')?.trim() ?? '';
     const requested = searchParams.get('species');
     const speciesValue = ['dog', 'cat'].includes(requested) ? requested : 'all';
     setQuery(q);
@@ -86,9 +172,9 @@ export default function OwnerSearch() {
 
   // US-035: the browser recognized `transcript`; the server interprets it and searches (IF-041).
   async function voiceSearch(transcript) {
+    clearPhoto({ clearAlert: true });
     const currentRequest = ++requestId.current;
     setVoiceAlert(null);
-    setQueryError('');
     setHeard(transcript);
     setSearchState('loading');
     try {
@@ -97,7 +183,7 @@ export default function OwnerSearch() {
       if (response.outcome === 'empty_query') {
         // AC-120: no search was run, so the filter and the results on screen stay as they were (F-01).
         setVoiceAlert({ variant: 'info', text: MSG_VOICE_EMPTY });
-        setSearchState(submittedQuery ? 'complete' : 'initial');
+        setSearchState('complete');
         return;
       }
       setSpecies(response.species);
@@ -137,22 +223,19 @@ export default function OwnerSearch() {
 
   async function search(value) {
     const normalized = value.trim();
-    if (!normalized) {
-      setQueryError('Escribe el nombre de un servicio, un producto o un proveedor para buscar.');
-      return;
-    }
-    setQueryError('');
+    clearPhoto({ clearAlert: true });
     setVoiceAlert(null);
     setHeard(''); // the heard line describes only a voice search (F-02)
     setQuery(normalized);
     await runSearch(normalized, species);
   }
 
-  // Changing the filter re-applies the last submitted search at once. Before any search it is only
-  // remembered and applied to the first one (SCR-UX-004). Unsubmitted text in the field is left alone.
+  // Changing species re-applies the last search, including the empty query that lists all offerings.
+  // Unsubmitted text in the field is left alone.
   function changeSpecies(next) {
+    clearPhoto({ clearAlert: true });
     setSpecies(next);
-    if (submittedQuery) void runSearch(submittedQuery, next);
+    void runSearch(submittedQuery, next);
   }
 
   function submit(event) {
@@ -177,15 +260,12 @@ export default function OwnerSearch() {
             id="offering-query"
             type="search"
             value={query}
-            placeholder="Escribe por ejemplo: consulta..."
+            placeholder="Ej.: vacuna, baño o alimento"
             maxLength={120}
-            required
             autoComplete="off"
-            aria-invalid={Boolean(queryError)}
-            aria-describedby={queryError ? 'offering-query-error' : undefined}
             onChange={(event) => {
+              clearPhoto();
               setQuery(event.target.value);
-              setQueryError('');
             }}
           />
           <VoiceInputButton
@@ -194,16 +274,28 @@ export default function OwnerSearch() {
             onTranscript={(transcript) => void voiceSearch(transcript)}
             onError={voiceError}
           />
+          <PhotoInputButton
+            supported={photoSupported}
+            disabled={searchState === 'loading' || photoAnalyzing}
+            onSelect={(file) => void searchByPhoto(file)}
+          />
           <button className="primary-button search-submit" type="submit" disabled={searchState === 'loading'}>
             {searchState === 'loading' ? 'Buscando…' : 'Buscar'}
           </button>
         </div>
-        {queryError && <span className="field-error" id="offering-query-error">{queryError}</span>}
         {heard && <p className="voice-heard">
           Escuché: «{heard}»{' '}
           <button className="link-button" type="button" onClick={() => setHeard('')}>Ocultar</button>
         </p>}
+        <PhotoPreview
+          file={photoFile}
+          analyzing={photoAnalyzing}
+          message={`Buscamos «${photoQuery}» a partir de tu foto`}
+          onCancel={cancelPhotoAnalysis}
+          onHide={cancelPhotoAnalysis}
+        />
         {voiceAlert && <div className={voiceAlert.variant === 'warning' ? 'warning-alert' : 'info-alert'} role="status">{voiceAlert.text}</div>}
+        {photoAlert && <div className="info-alert" role="status">{photoAlert}</div>}
         <fieldset className="species-filter">
           <legend>Especie</legend>
           {SPECIES_OPTIONS.map(({ value, label }) => <label className="species-option" key={value}>
@@ -213,6 +305,19 @@ export default function OwnerSearch() {
               value={value}
               checked={species === value}
               onChange={() => changeSpecies(value)}
+            />
+            <span>{label}</span>
+          </label>)}
+        </fieldset>
+        <fieldset className="species-filter kind-filter">
+          <legend>Tipo</legend>
+          {KIND_OPTIONS.map(({ value, label }) => <label className="species-option" key={value}>
+            <input
+              type="radio"
+              name="kind-filter"
+              value={value}
+              checked={kindFilter === value}
+              onChange={() => setKindFilter(value)}
             />
             <span>{label}</span>
           </label>)}
@@ -227,20 +332,34 @@ export default function OwnerSearch() {
         {searchState === 'loading' && <p role="status">Buscando servicios y productos…</p>}
         {searchState === 'error' && <div className="form-alert" role="alert">
           No pudimos completar la acción. Revisa tu conexión e inténtalo de nuevo.
-          <button className="link-button" type="button" onClick={() => void runSearch(submittedQuery, submittedSpecies)}>Reintentar</button>
+          <button className="link-button" type="button" onClick={() => {
+            clearPhoto({ clearAlert: true });
+            void runSearch(submittedQuery, submittedSpecies);
+          }}>Reintentar</button>
         </div>}
         {searchState === 'complete' && results.length === 0 && <div className="search-empty" role="status">
           <h2>No encontramos resultados</h2>
-          <p>{submittedSpecies === 'all' ? 'Prueba con otra palabra.' : 'Prueba con otra palabra o quita el filtro de especie.'}</p>
+          <p>{submittedQuery
+            ? submittedSpecies === 'all' ? 'Prueba con otra palabra.' : 'Prueba con otra palabra o quita el filtro de especie.'
+            : submittedSpecies === 'all' ? 'Por ahora no hay servicios ni productos publicados.' : 'Prueba con otra especie.'}</p>
           {submittedSpecies !== 'all' && <button className="button-secondary" type="button" onClick={() => changeSpecies('all')}>Quitar filtro</button>}
         </div>}
         {searchState === 'complete' && results.length > 0 && <>
+          {visibleResults.length === 0
+            ? <div className="search-empty" role="status">
+              <h2>No hay {kindFilter === 'product' ? 'productos' : 'servicios'} para esta selección</h2>
+              <p>{submittedQuery ? 'Prueba con otro término o selecciona «Todos» para ver todos los resultados.' : 'Prueba con otra especie o selecciona «Todos» para ver todas las opciones.'}</p>
+            </div>
+            : <>
           <p className="search-summary" aria-live="polite">
-            {results.length} {results.length === 1 ? 'resultado' : 'resultados'} para «{submittedQuery}»
+            {visibleResults.length} {visibleResults.length === 1 ? 'resultado' : 'resultados'} {submittedQuery
+              ? `para «${submittedQuery}»`
+              : visibleResults.length === 1 ? 'disponible' : 'disponibles'}
           </p>
           <ul className="search-results-list">
-            {results.map((result) => <SearchResult key={result.id} result={result} />)}
+            {visibleResults.map((result) => <SearchResult key={result.id} result={result} canOrder={features.includes('orders')} />)}
           </ul>
+            </>}
         </>}
       </section>
     </section>

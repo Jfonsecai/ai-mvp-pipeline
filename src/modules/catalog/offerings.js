@@ -8,6 +8,7 @@ import { cancelUpcomingServiceAppointments } from '../scheduling/cancellation.js
 
 const SERVICE_FIELDS = new Set(['name', 'priceCop', 'species', 'modality']);
 const PRODUCT_FIELDS = new Set(['name', 'priceCop', 'species']);
+const AVAILABILITY_FIELDS = new Set(['available']);
 const SPECIES = new Set(['dog', 'cat']);
 const MODALITIES = new Set(['clinic', 'home', 'both']);
 const MAX_PRICE_COP = 2_147_483_647;
@@ -93,6 +94,16 @@ export function validatePublishProduct(input) {
 
   if (fields.length) return { fields };
   return { value: { name, priceCop, species } };
+}
+
+/** IF-026 setProductAvailability request (CTR-005 AvailabilityUpdate). */
+export function validateAvailabilityUpdate(input) {
+  const fields = [];
+  if (!checkShape(input, AVAILABILITY_FIELDS, fields)) return { fields: [{ field: 'form', reason: 'REQUIRED' }] };
+  if (input.available === undefined || input.available === null) fields.push({ field: 'available', reason: 'REQUIRED' });
+  else if (typeof input.available !== 'boolean') fields.push({ field: 'available', reason: 'INVALID_FORMAT' });
+  if (fields.length) return { fields };
+  return { value: { available: input.available } };
 }
 
 function catalogService(row) {
@@ -278,6 +289,22 @@ export function createCatalogRouter({ db, guard, clock }) {
         WHERE id = $1 AND provider_id = $2 AND kind = 'product' AND removed_at IS NULL
         RETURNING id, name, price_cop, species, available`,
       [req.params.offeringId.toLowerCase(), providerId, name, priceCop, species],
+    );
+    if (!result.rows.length) throw new Outcome('NOT_FOUND');
+    res.json(catalogProduct(result.rows[0]));
+  });
+
+  router.put('/provider/products/:productId/availability', guard({ role: 'provider', feature: 'stock' }), async (req, res) => {
+    if (!isUuid(req.params.productId)) throw new Outcome('NOT_FOUND');
+    const validation = validateAvailabilityUpdate(req.body);
+    if (validation.fields) throw validationError(validation.fields);
+
+    const result = await db.query(
+      `UPDATE offering
+          SET available = $3
+        WHERE id = $1 AND provider_id = $2 AND kind = 'product' AND removed_at IS NULL
+        RETURNING id, name, price_cop, species, available`,
+      [req.params.productId.toLowerCase(), req.session.accountId, validation.value.available],
     );
     if (!result.rows.length) throw new Outcome('NOT_FOUND');
     res.json(catalogProduct(result.rows[0]));

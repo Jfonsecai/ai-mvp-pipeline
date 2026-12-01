@@ -68,7 +68,7 @@ export function validateProviderSignUp(input) {
 const ownerFields = new Set(['name', 'email', 'password', 'pet']);
 const petFields = new Set(['name', 'species', 'breed', 'ageYears', 'weightKg', 'heightCm']);
 
-const signInFields = new Set(['email', 'password', 'accountType']);
+const signInFields = new Set(['email', 'password']);
 // A process-local dummy hash keeps missing-account failures on the same expensive verification
 // path as an incorrect password, without embedding a credential or reusable token.
 const dummyPasswordHash = await argon2.hash(randomBytes(32), { type: argon2.argon2id });
@@ -85,9 +85,7 @@ export function validateSignIn(input) {
   if (input.password !== undefined && typeof input.password !== 'string') fields.push({ field: 'password', reason: 'INVALID_FORMAT' });
   else if (!password) fields.push({ field: 'password', reason: 'REQUIRED' });
   else if (characterLength(password) > 128) fields.push({ field: 'password', reason: 'TOO_LONG' });
-  if (input.accountType === undefined || input.accountType === '') fields.push({ field: 'accountType', reason: 'REQUIRED' });
-  else if (!['owner', 'provider'].includes(input.accountType)) fields.push({ field: 'accountType', reason: 'NOT_ALLOWED' });
-  return fields.length ? { fields } : { value: { email, password, accountType: input.accountType } };
+  return fields.length ? { fields } : { value: { email, password } };
 }
 
 export function validateOwnerSignUp(input) {
@@ -167,16 +165,17 @@ export function createIdentityRouter({ db, config, clock }) {
   router.post('/auth/sign-in', async (req, res) => {
     const validated = validateSignIn(req.body);
     if (validated.fields) throw new Outcome('VALIDATION_FAILED', { fields: validated.fields });
-    const { email, password, accountType } = validated.value;
+    const { email, password } = validated.value;
     const { rows } = await db.query(
-      'SELECT id, password_hash FROM account WHERE email = $1 AND account_type = $2',
-      [email, accountType],
+      'SELECT id, account_type, password_hash FROM account WHERE email = $1',
+      [email],
     );
     const account = rows[0];
     const passwordMatches = await argon2.verify(account?.password_hash ?? dummyPasswordHash, password);
     if (!account || !passwordMatches) {
       throw new Outcome('INVALID_CREDENTIALS');
     }
+    const accountType = account.account_type;
 
     const token = generateSessionToken();
     const now = clock.now();
@@ -224,8 +223,8 @@ export function createIdentityRouter({ db, config, clock }) {
         );
       });
     } catch (error) {
-      if (error?.code === '23505' && error?.constraint === 'account_email_type_uq') {
-        throw new Outcome('DUPLICATE_ACCOUNT_FOR_TYPE');
+      if (error?.code === '23505' && error?.constraint === 'account_email_uq') {
+        throw new Outcome('DUPLICATE_EMAIL');
       }
       throw error;
     }
@@ -271,8 +270,8 @@ export function createIdentityRouter({ db, config, clock }) {
         return id;
       });
     } catch (error) {
-      if (error?.code === '23505' && error?.constraint === 'account_email_type_uq') {
-        throw new Outcome('DUPLICATE_ACCOUNT_FOR_TYPE');
+      if (error?.code === '23505' && error?.constraint === 'account_email_uq') {
+        throw new Outcome('DUPLICATE_EMAIL');
       }
       throw error;
     }

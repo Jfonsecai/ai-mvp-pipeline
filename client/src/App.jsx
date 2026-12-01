@@ -8,17 +8,22 @@ import OwnerSignUp from './pages/OwnerSignUp.jsx';
 import OwnerSearch from './pages/OwnerSearch.jsx';
 import OwnerAssistant from './pages/OwnerAssistant.jsx';
 import OwnerPets from './pages/OwnerPets.jsx';
+import OwnerPhotoCheck from './pages/OwnerPhotoCheck.jsx';
 import OwnerAppointments from './pages/OwnerAppointments.jsx';
 import RescheduleAppointment from './pages/RescheduleAppointment.jsx';
 import ProviderPublicProfile from './pages/ProviderPublicProfile.jsx';
 import BookAppointment from './pages/BookAppointment.jsx';
 import SignIn from './pages/SignIn.jsx';
+import SignUpChoice from './pages/SignUpChoice.jsx';
 import ProviderWorkingHours from './pages/ProviderWorkingHours.jsx';
 import ProviderCatalog from './pages/ProviderCatalog.jsx';
 import ProviderAppointments from './pages/ProviderAppointments.jsx';
 import AboutUs from './pages/AboutUs.jsx';
 import PublishService from './pages/PublishService.jsx';
 import PublishProduct from './pages/PublishProduct.jsx';
+import OrderProduct from './pages/OrderProduct.jsx';
+import OwnerOrders from './pages/OwnerOrders.jsx';
+import ProviderOrders from './pages/ProviderOrders.jsx';
 
 const homePath = (type) => type === 'owner' ? '/owner/home' : '/provider/appointments';
 
@@ -40,10 +45,10 @@ function GuestOnly({ session, children }) {
 function RolePage({ session, role, children, onSignedOut }) {
   if (session.state !== 'active') return <Navigate to="/sign-in" replace />;
   if (session.accountType !== role) return <Navigate to="/not-found" replace />;
-  return <SignedInScreen accountType={role} onSignedOut={onSignedOut}>{children}</SignedInScreen>;
+  return <SignedInScreen accountType={role} features={session.features || []} onSignedOut={onSignedOut}>{children}</SignedInScreen>;
 }
 
-function SignedInScreen({ accountType, children, onSignedOut }) {
+function SignedInScreen({ accountType, features = [], children, onSignedOut }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
   const buttonRef = useRef(null);
@@ -86,6 +91,7 @@ function SignedInScreen({ accountType, children, onSignedOut }) {
     if (label === 'Asistente') return <svg {...common}><path d="M12 3a8 8 0 0 0-4.6 14.5L7 21l4-2a9 9 0 0 0 1 .1 8 8 0 1 0 0-16Z"/><path d="M9 12h.01M12 12h.01M15 12h.01"/></svg>;
     if (label === 'Mis citas' || label === 'Citas') return <svg {...common}><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M4 9h16M8 13h3M8 17h3"/></svg>;
     if (label === 'Mis mascotas') return <svg {...common}><path d="M12 20c-4.5 0-8-2.4-8-5.5S7.6 9 12 9s8 2.4 8 5.5S16.5 20 12 20Z"/><circle cx="5" cy="7" r="1.6"/><circle cx="9" cy="4.5" r="1.6"/><circle cx="15" cy="4.5" r="1.6"/><circle cx="19" cy="7" r="1.6"/></svg>;
+    if (label === 'Mis pedidos' || label === 'Pedidos') return <svg {...common}><path d="M4 7h16l-1 13H5L4 7Z"/><path d="M9 7a3 3 0 0 1 6 0M8 11v.01M16 11v.01"/></svg>;
     if (label === 'Catálogo') return <svg {...common}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z"/><path d="M4 6h16M8 10h7M8 14h8"/></svg>;
     if (label === 'Horario') return <svg {...common}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>;
     return <svg {...common}><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0M19 4l1 1 2-2"/></svg>;
@@ -96,6 +102,7 @@ function SignedInScreen({ accountType, children, onSignedOut }) {
       <Link className="wordmark" to="/" aria-label="VetCare, inicio"><PawMark /><span>Vet<span className="wordmark-accent">Care</span></span></Link>
       {accountType === 'provider' && <nav className="provider-navigation" aria-label="Menú principal">
         <NavLink to="/provider/appointments">{iconFor('Citas')}<span>Citas</span></NavLink>
+        {features.includes('orders') && <NavLink to="/provider/orders">{iconFor('Pedidos')}<span>Pedidos</span></NavLink>}
         <NavLink to="/provider/catalog">{iconFor('Catálogo')}<span>Catálogo</span></NavLink>
         <NavLink to="/provider/working-hours">{iconFor('Horario')}<span>Horario</span></NavLink>
         <NavLink to="/provider/profile">{iconFor('Perfil')}<span>Perfil</span></NavLink>
@@ -105,13 +112,69 @@ function SignedInScreen({ accountType, children, onSignedOut }) {
         <NavLink to="/owner/assistant">{iconFor('Asistente')}<span>Asistente</span></NavLink>
         <NavLink to="/owner/appointments">{iconFor('Mis citas')}<span>Mis citas</span></NavLink>
         <NavLink to="/owner/pets">{iconFor('Mis mascotas')}<span>Mis mascotas</span></NavLink>
+        {features.includes('orders') && <NavLink to="/owner/orders">{iconFor('Mis pedidos')}<span>Mis pedidos</span></NavLink>}
       </nav>}
       <div className="account-menu" data-account-menu>
-        <button ref={buttonRef} className="button-secondary" type="button" aria-label="Cuenta" aria-expanded={menuOpen} aria-controls="account-menu-panel" onClick={() => setMenuOpen((open) => !open)}><span className="account-menu-label">Cuenta</span><PawMark className="account-brand-mark" /></button>
+        <button
+          ref={buttonRef}
+          className="button-secondary account-menu-trigger"
+          type="button"
+          aria-label="Cuenta"
+          aria-expanded={menuOpen}
+          aria-controls="account-menu-panel"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span className="account-menu-trigger-icon">{iconFor('Perfil')}</span>
+          <span className="account-menu-label">Cuenta</span>
+          <span className="account-menu-chevron" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </button>
         {menuOpen && <div id="account-menu-panel" ref={menuRef} className="account-menu-panel" tabIndex={-1}>
-          <p>{accountType === 'owner' ? 'Dueño de mascota' : 'Proveedor'}</p>
-          <Link className="account-menu-action account-menu-link" to="/about" onClick={() => setMenuOpen(false)}>Acerca de nosotros</Link>
-          <button className="account-menu-action" type="button" onClick={signOut}>Cerrar sesión</button>
+          <div className="account-menu-heading">
+            <span className="account-menu-avatar">{iconFor('Perfil')}</span>
+            <div>
+              <span className="account-menu-eyebrow">Tu cuenta</span>
+              <strong>{accountType === 'owner' ? 'Dueño de mascota' : 'Proveedor veterinario'}</strong>
+              <span className="account-menu-role">Sesión activa</span>
+            </div>
+          </div>
+          <div className="account-menu-actions">
+            <Link
+              className="account-menu-action account-menu-link"
+              to={accountType === 'owner' ? '/owner/pets' : '/provider/profile'}
+              onClick={() => setMenuOpen(false)}
+            >
+              <span className="account-menu-action-icon">{iconFor(accountType === 'owner' ? 'Mis mascotas' : 'Perfil')}</span>
+              <span>{accountType === 'owner' ? 'Mis mascotas' : 'Editar mi perfil'}</span>
+              <svg className="account-menu-action-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </Link>
+            <Link className="account-menu-action account-menu-link" to="/about" onClick={() => setMenuOpen(false)}>
+              <span className="account-menu-action-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 11v5M12 8h.01" />
+                </svg>
+              </span>
+              <span>Acerca de VetCare</span>
+              <svg className="account-menu-action-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </Link>
+            <button className="account-menu-action account-menu-signout" type="button" onClick={signOut}>
+              <span className="account-menu-action-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10 17l5-5-5-5M15 12H3" />
+                  <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                </svg>
+              </span>
+              <span>Cerrar sesión</span>
+            </button>
+          </div>
         </div>}
       </div>
     </header>
@@ -156,26 +219,35 @@ function RoutedApp({ session, setSession, onSignedOut }) {
   return <Routes>
     <Route path="/estado-tecnico" element={<TechnicalStatus />} />
     <Route path="/about" element={session.state === 'active'
-      ? <SignedInScreen accountType={session.accountType} onSignedOut={onSignedOut}><AboutUs accountType={session.accountType} /></SignedInScreen>
+      ? <SignedInScreen accountType={session.accountType} features={session.features || []} onSignedOut={onSignedOut}><AboutUs accountType={session.accountType} /></SignedInScreen>
       : <Navigate to="/sign-in" replace />} />
     <Route path="/" element={<SessionHome session={session} />} />
     <Route path="/sign-in" element={session.state === 'active'
       ? <Navigate to={homePath(session.accountType)} replace />
       : <SignIn expired={expired} unavailable={session.state === 'unavailable'} onAuthenticated={setSession} />} />
+    <Route path="/sign-up" element={<GuestOnly session={session}><SignUpChoice /></GuestOnly>} />
     <Route path="/owner/sign-up" element={<GuestOnly session={session}><OwnerSignUp onAuthenticated={setSession} /></GuestOnly>} />
     <Route path="/provider/sign-up" element={<GuestOnly session={session}><ProviderSignUp onAuthenticated={setSession} /></GuestOnly>} />
-    <Route path="/owner/home" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerSearch /></RolePage>} />
+    <Route path="/owner/home" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerSearch features={session.features || []} /></RolePage>} />
+    <Route path="/owner/orders" element={session.features?.includes('orders')
+      ? <RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerOrders features={session.features || []} /></RolePage>
+      : <Navigate to="/owner/home" replace />} />
+    <Route path="/owner/products/:productId/order" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OrderProduct /></RolePage>} />
     <Route path="/owner/assistant" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerAssistant /></RolePage>} />
     <Route path="/owner/appointments" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerAppointments /></RolePage>} />
     <Route path="/owner/appointments/:appointmentId/reschedule" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><RescheduleAppointment /></RolePage>} />
     <Route path="/owner/pets" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerPets /></RolePage>} />
+    <Route path="/owner/pets/photo-check" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerPhotoCheck /></RolePage>} />
     <Route path="/owner/providers/:providerId" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><ProviderPublicProfile /></RolePage>} />
     <Route path="/owner/services/:serviceId/book" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><BookAppointment /></RolePage>} />
     <Route path="/provider/profile" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><ProviderProfile /></RolePage>} />
+    <Route path="/provider/orders" element={session.features?.includes('orders')
+      ? <RolePage session={session} role="provider" onSignedOut={onSignedOut}><ProviderOrders features={session.features || []} /></RolePage>
+      : <Navigate to="/provider/appointments" replace />} />
     <Route path="/provider/appointments" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><ProviderAppointments /></RolePage>} />
     <Route path="/provider/appointments/:appointmentId/reschedule" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><RescheduleAppointment role="provider" /></RolePage>} />
     <Route path="/provider/working-hours" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><ProviderWorkingHours /></RolePage>} />
-    <Route path="/provider/catalog" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><ProviderCatalog /></RolePage>} />
+    <Route path="/provider/catalog" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><ProviderCatalog features={session.features || []} /></RolePage>} />
     <Route path="/provider/services/new" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><PublishService /></RolePage>} />
     <Route path="/provider/services/:offeringId/edit" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><PublishService /></RolePage>} />
     <Route path="/provider/products/new" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><PublishProduct /></RolePage>} />

@@ -148,13 +148,13 @@ test('LIKE metacharacters are searched literally and no matches return an empty 
   assert.deepEqual(await noMatch.json(), { results: [] });
 });
 
-test('search is owner-only and validates required query text', { skip }, async () => {
+test('search is owner-only and a blank query lists active offerings', { skip }, async () => {
   assert.equal((await app.request('/api/search?q=vacuna')).status, 401);
   assert.equal((await app.request('/api/search?q=vacuna', {
     headers: { cookie: 'vetcare_session=search-provider' },
   })).status, 404);
 
   const blank = await app.request('/api/search?q=%20%20', { headers: ownerHeaders });
-  assert.equal(blank.status, 422);
-  assert.deepEqual((await blank.json()).fields, [{ field: 'q', reason: 'REQUIRED' }]);
+  assert.equal(blank.status, 200);
+  assert.ok((await blank.json()).results.length > 0);
 });

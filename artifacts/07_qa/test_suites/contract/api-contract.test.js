@@ -47,13 +47,13 @@ describe('success responses conform to API_SPEC_V2.yaml', { skip: SKIP }, () => 
       body: { name: 'C', email: `ctp-${Date.now()}@example.test`, password: 'contract-pass-1', providerType: 'independent' },
     });
     conforms('sign-up provider', 'post', '/api/auth/sign-up/provider', provider, 201);
-    const signIn = await h.request('POST', '/api/auth/sign-in', { body: { email: world.owner.email, password: world.owner.password, accountType: 'owner' } });
+    const signIn = await h.request('POST', '/api/auth/sign-in', { body: { email: world.owner.email, password: world.owner.password } });
     conforms('sign-in', 'post', '/api/auth/sign-in', signIn, 200);
     for (const session of [undefined, world.owner]) {
       conforms('session', 'get', '/api/session', await h.request('GET', '/api/session', { session }), 200);
     }
     assert.equal((await h.request('POST', '/api/auth/sign-out', { session: world.owner })).status, 204);
-    const expired = await h.signIn(world.owner.email, world.owner.password, 'owner');
+    const expired = await h.signIn(world.owner.email, world.owner.password);
     world.owner.cookie = expired.cookie; // keep a live session for the following tests
   });
 
@@ -122,7 +122,7 @@ describe('success responses conform to API_SPEC_V2.yaml', { skip: SKIP }, () => 
 describe('error responses follow CTR-001 and the documented statuses', { skip: SKIP }, () => {
   const errorSchema = () => schemaNamed('ErrorResponse');
   const codeStatus = () => ({
-    VALIDATION_FAILED: 422, DUPLICATE_ACCOUNT_FOR_TYPE: 409, INVALID_CREDENTIALS: 401, UNAUTHENTICATED: 401,
+    VALIDATION_FAILED: 422, DUPLICATE_EMAIL: 409, INVALID_CREDENTIALS: 401, UNAUTHENTICATED: 401,
     SESSION_EXPIRED: 401, FORBIDDEN_ORIGIN: 403, NOT_FOUND: 404, SLOT_UNAVAILABLE: 409, PET_NOT_ELIGIBLE: 422,
     NO_PETS: 422, PRODUCT_UNAVAILABLE: 409, ORDER_STATUS_CHANGED: 409, UNEXPECTED: 500,
   });
@@ -137,11 +137,11 @@ describe('error responses follow CTR-001 and the documented statuses', { skip: S
       ['VALIDATION_FAILED', 'PUT', '/api/provider/working-hours', { session: world.clinic, body: {} }],
       ['VALIDATION_FAILED', 'POST', '/api/provider/services', { session: world.clinic, body: {} }],
       ['VALIDATION_FAILED', 'POST', '/api/provider/products', { session: world.clinic, body: {} }],
-      ['VALIDATION_FAILED', 'GET', '/api/search', { session: o }],
+      ['VALIDATION_FAILED', 'GET', '/api/search?species=bird', { session: o }],
       ['VALIDATION_FAILED', 'POST', '/api/owner/appointments', { session: o, body: {} }],
       ['VALIDATION_FAILED', 'GET', `/api/services/${world.clinicService.id}/booking-context?weekStart=nope`, { session: o }],
-      ['INVALID_CREDENTIALS', 'POST', '/api/auth/sign-in', { body: { email: 'nobody@example.test', password: 'whatever-123', accountType: 'owner' } }],
-      ['DUPLICATE_ACCOUNT_FOR_TYPE', 'POST', '/api/auth/sign-up/owner', { body: { ...world.owner.body } }],
+      ['INVALID_CREDENTIALS', 'POST', '/api/auth/sign-in', { body: { email: 'nobody@example.test', password: 'whatever-123' } }],
+      ['DUPLICATE_EMAIL', 'POST', '/api/auth/sign-up/owner', { body: { ...world.owner.body } }],
       ['UNAUTHENTICATED', 'GET', '/api/owner/appointments', {}],
       ['UNAUTHENTICATED', 'GET', '/api/provider/appointments', {}],
       ['NOT_FOUND', 'GET', '/api/provider/appointments', { session: o }],

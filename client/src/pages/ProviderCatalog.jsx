@@ -39,7 +39,7 @@ function ConfirmRemoveDialog({ offering, busy, error, onConfirm, onCancel }) {
   </dialog>;
 }
 
-function OfferingList({ items, kind, onRemove }) {
+function OfferingList({ items, kind, onRemove, stockEnabled, availabilitySaving, onAvailabilityChange }) {
   if (!items.length) {
     return <p className="catalog-empty">Aún no has publicado {kind === 'service' ? 'servicios' : 'productos'}.</p>;
   }
@@ -54,7 +54,20 @@ function OfferingList({ items, kind, onRemove }) {
           <div><dt>Para</dt><dd>{speciesLabel(item.species)}</dd></div>
           {kind === 'service'
             ? <div><dt>Atención</dt><dd>{modalityLabel(item.modality)}</dd></div>
-            : <div><dt>Disponibilidad</dt><dd>{item.available ? 'Disponible' : 'Agotado'}</dd></div>}
+            : <div><dt>Disponibilidad</dt><dd>{stockEnabled
+              ? <label className="catalog-availability-toggle">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-label={`Disponible: ${item.name}`}
+                  checked={item.available}
+                  disabled={availabilitySaving}
+                  onChange={(event) => onAvailabilityChange(item, event.target.checked)}
+                />
+                <span>Disponible</span>
+                <span className="catalog-availability-status">{item.available ? 'Disponible' : 'No disponible'}</span>
+              </label>
+              : item.available ? 'Disponible' : 'Agotado'}</dd></div>}
         </dl>
         <div className="catalog-item-actions">
           <Link className="button-link button-link-secondary result-action" to={`/provider/${kind === 'service' ? 'services' : 'products'}/${item.id}/edit`} aria-label={`Editar: ${item.name}`}>Editar</Link>
@@ -65,8 +78,9 @@ function OfferingList({ items, kind, onRemove }) {
   </ul>;
 }
 
-export default function ProviderCatalog() {
+export default function ProviderCatalog({ features = [] }) {
   const location = useLocation();
+  const stockEnabled = features.includes('stock');
   const [catalog, setCatalog] = useState({ services: [], products: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -75,6 +89,8 @@ export default function ProviderCatalog() {
   const [removing, setRemoving] = useState(null); // the offering ({ id, name, kind }) while the confirmation is open (the opener button is kept in openerRef)
   const [removeBusy, setRemoveBusy] = useState(false);
   const [removeError, setRemoveError] = useState('');
+  const [availabilitySaving, setAvailabilitySaving] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -140,6 +156,40 @@ export default function ProviderCatalog() {
     }
   }
 
+  async function changeProductAvailability(product, available) {
+    setNotice('');
+    setAvailabilityError('');
+    setAvailabilitySaving(true);
+    setCatalog((current) => ({
+      ...current,
+      products: current.products.map((item) => item.id === product.id ? { ...item, available } : item),
+    }));
+    try {
+      const saved = await apiFetch(`/api/provider/products/${product.id}/availability`, {
+        method: 'PUT',
+        body: { available },
+      });
+      setCatalog((current) => ({
+        ...current,
+        products: current.products.map((item) => item.id === saved.id ? saved : item),
+      }));
+      setNotice(available ? 'Producto marcado como disponible.' : 'Producto marcado como no disponible.');
+    } catch (requestError) {
+      setCatalog((current) => ({
+        ...current,
+        products: current.products.map((item) => item.id === product.id ? { ...item, available: product.available } : item),
+      }));
+      if (requestError instanceof ApiError && requestError.status === 404) {
+        setAvailabilityError('Ese producto ya no existe. Actualizamos tu catálogo.');
+        setAttempt((value) => value + 1);
+      } else {
+        setAvailabilityError('No pudimos actualizar la disponibilidad. Inténtalo de nuevo.');
+      }
+    } finally {
+      setAvailabilitySaving(false);
+    }
+  }
+
   return (
     <main className="page-shell catalog-page">
       <section className="catalog-card" aria-labelledby="catalog-title">
@@ -150,6 +200,7 @@ export default function ProviderCatalog() {
           <Link className="button-link button-link-secondary catalog-publish-link" to="/provider/products/new">Publicar producto</Link>
         </div>
         {notice && <p className="success-alert" role="status">{notice}</p>}
+        {availabilityError && <div className="form-alert" role="alert">{availabilityError}</div>}
         {removeError && !removing && <div className="form-alert" role="alert">{removeError}</div>}
         {loading && <p role="status">Cargando catálogo…</p>}
         {error && <div className="form-alert" role="alert">
@@ -159,11 +210,11 @@ export default function ProviderCatalog() {
         {!loading && !error && <>
           <section className="catalog-section" aria-labelledby="services-title">
             <h2 id="services-title" tabIndex={-1}>Servicios ({catalog.services.length})</h2>
-            <OfferingList items={catalog.services} kind="service" onRemove={openRemoval} />
+            <OfferingList items={catalog.services} kind="service" onRemove={openRemoval} stockEnabled={stockEnabled} availabilitySaving={availabilitySaving} onAvailabilityChange={changeProductAvailability} />
           </section>
           <section className="catalog-section" aria-labelledby="products-title">
             <h2 id="products-title" tabIndex={-1}>Productos ({catalog.products.length})</h2>
-            <OfferingList items={catalog.products} kind="product" onRemove={openRemoval} />
+            <OfferingList items={catalog.products} kind="product" onRemove={openRemoval} stockEnabled={stockEnabled} availabilitySaving={availabilitySaving} onAvailabilityChange={changeProductAvailability} />
           </section>
         </>}
       </section>

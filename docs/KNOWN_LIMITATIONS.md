@@ -7,6 +7,7 @@ Producción (`https://vetcare-mvp.vercel.app`) corre el commit `9251e2c` de `mai
 | Cambio en `dev` | Efecto en producción |
 |---|---|
 | Diseño visual V4 (2026-11-19) | Producción tiene el diseño anterior. No están la página «Acerca de» (`/about`), las fotos ilustrativas, la fuente Inter ni los enlaces a WhatsApp, Gmail y Google Maps del perfil del proveedor. Los problemas que trajo el rediseño y que se corrigieron en `dev` tampoco llegaron a producción: las respuestas habladas cortadas en precios y horas (DEF-101), el saludo sin ejemplos (DEF-102), la falta del selector de tipo de cuenta al iniciar sesión y el borde de los chips de día y hora |
+| Funciones de foto (US-043 a US-046) | No están en producción (`9251e2c`); en este repositorio requieren un navegador compatible y una descarga inicial grande del modelo y su runtime. |
 | Búsqueda por nombre del proveedor (CR-P06-002) | En producción la búsqueda escrita, la de voz y la del asistente solo encuentran por el nombre del servicio o producto |
 | Regla de nombres del asistente (DEF-103, 2026-11-30) | Producción usa la regla anterior: gana la coincidencia más específica e ignora palabras como «centro». «Centro» no encuentra a «Clínica Centro», y «Patitas» responde solo por «Clínica Patitas» sin avisar que existe «Clínica Patitas Norte» |
 | Arreglos de «Mis mascotas» (2026-11-29) | En producción el formulario exige la edad, pero si se enviara vacía se guardaría como 0; un error al retirar una mascota no se muestra |
@@ -20,7 +21,7 @@ Evidencia:
 
 ## Capacidades no disponibles
 
-- **Pedidos de productos (NOT_IMPLEMENTED, diferido):** no hay rutas de API ni flujo de compra. El catálogo publica y muestra productos; la tabla `product_order` existe sin uso en la aplicación. Diferido, no cancelado (P01-OOS-016).
+- **Pedidos de productos:** US-027 a US-033 están implementadas en este repositorio. Compose habilita `orders`, `stock`, `order_cancel_owner` y `order_cancel_provider`; `order_status` (US-030) permanece desactivada hasta la decisión P08. Producción (`9251e2c`) no incluye estos cambios.
 - **Fuera del alcance de la iteración 1:** pagos, notificaciones, reseñas y calificaciones, seguimiento en tiempo real, verificación de proveedores, otras ciudades, cuentas administrativas y gestión de personal o capacidad de las clínicas.
 - **Fuera del alcance de la iteración 2:**
   - el asistente es solo de consulta: no agenda, no cancela, no reprograma y no hace pedidos (P01-OOS-011);
@@ -28,6 +29,7 @@ Evidencia:
   - no hay voz ni asistente para proveedores (P01-OOS-013);
   - no se guardan audio, transcripciones ni conversaciones (P01-OOS-014);
   - solo español, sin palabra de activación ni escucha continua (P01-OOS-015).
+- **Revisar una foto (US-046):** es una comparación orientativa de un modelo general, no tiene validación clínica y no diagnostica ni recomienda tratamientos. La foto se procesa en el navegador y no se envía ni se guarda. La función debe llevar siempre su aviso y no reemplaza una consulta veterinaria.
 
 ## Voz y asistente
 
@@ -64,7 +66,7 @@ Evidencia:
 - **Valores visuales no centralizados (solo en `dev`):**
   - `identity.css` usa colores y medidas directamente en lugar de tokens. CR-012 se enmendó para permitirlo (ARCHITECTURE_V4 §19.1).
   - Solo la paleta `--vc-*` está documentada en UX_SPEC_V4 y verificada por una prueba.
-- **Semilla de demostración con pedidos:** `scripts/seed-demo.js` (solo en Docker local) inserta 12 pedidos en `product_order`, aunque los pedidos están diferidos y ninguna pantalla los muestra. El equipo decidió mantenerlo así (2026-11-29).
+- **Semilla de demostración con pedidos:** `scripts/seed-demo.js` (solo en Docker local) inserta 12 pedidos para mostrar la vista del dueño US-029. El Compose local habilita `orders`; consulte [DEMO_DATA](DEMO_DATA.md). Las acciones del proveedor permanecen pendientes.
 - **Configuración de Vercel:**
   - `vercel.json` usa `builds` y `routes`;
   - el punto de entrada de Vercel es `src/index.js`, que importa `express` sin usarlo para que Vercel lo reconozca;

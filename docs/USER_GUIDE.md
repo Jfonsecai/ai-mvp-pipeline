@@ -20,14 +20,17 @@ Esta guía describe el código de este repositorio. Producción (`https://vetcar
    - Nombre, especie (perro o gato), raza y edad son obligatorios.
    - Al retirar una mascota, sus citas próximas se cancelan y siguen visibles como «Cancelada».
    - Si retira la última mascota, tendrá que agregar otra para poder agendar.
+   - Si aparece «Revisar una foto», puede elegir o tomar una foto de una zona de su mascota. El resultado puede indicar que algo visible conviene revisar, que no se identificó algo visible o pedir una foto más clara. Siempre muestra que no es un diagnóstico y ofrece buscar un veterinario; no use el resultado para descartar una consulta.
 7. **Escuchar.** En el perfil de un proveedor y en cada cita de «Mis citas», el botón «Escuchar» lee un resumen en voz alta. Solo aparece si el navegador puede leer en voz alta. «Detener», o salir de la pantalla, corta la lectura.
-8. **Asistente.** En `/owner/assistant` puede preguntar escribiendo o por voz.
+8. **Mis pedidos (este repositorio; con `orders` activo).** Abre `/owner/orders` o la pestaña «Mis pedidos» para ver productos, cantidades, proveedor, dirección, total y estado. Los pedidos se agrupan en «En curso» y «Finalizados». En la demo Docker inicia sesión con el botón «Entrar como dueño».
+   - **En producción:** esta pantalla todavía no está desplegada.
+9. **Asistente.** En `/owner/assistant` puede preguntar escribiendo o por voz.
    - **Qué responde:** qué veterinarias hay (también solo clínicas, independientes o a domicilio), quién ofrece algo, cuánto cuesta, el horario y el contacto de un proveedor, y sus próximas citas.
    - **Cómo responde:** con un texto corto y hasta 5 elementos enlazados, y lee la respuesta en voz alta. Puede silenciar la voz, y la elección se recuerda en el dispositivo, o detener la lectura en curso.
    - **Qué no hace:** no agenda, no cancela, no reprograma y no da consejos médicos. Para esas acciones enlaza a la pantalla correspondiente.
    - **Varios proveedores:** si el nombre coincide con varios, los lista para que elija.
    - **En producción:** el asistente usa la regla anterior para reconocer nombres; véase [limitaciones](KNOWN_LIMITATIONS.md).
-9. **Cuenta.** El menú «Cuenta» tiene «Acerca de nosotros» (`/about`) y «Cerrar sesión».
+10. **Cuenta.** El menú «Cuenta» tiene «Acerca de nosotros» (`/about`) y «Cerrar sesión».
    - **En producción:** no existe «Acerca de nosotros».
 
 ## Proveedor
@@ -42,12 +45,14 @@ Esta guía describe el código de este repositorio. Producción (`https://vetcar
      - Un servicio eliminado desaparece del catálogo, del perfil público y de las búsquedas, y ya no se puede reservar. Sus citas próximas se cancelan y siguen visibles como «Cancelada».
      - Un producto eliminado desaparece de esas mismas listas; los pedidos que ya existían no cambian.
 5. **Citas.** En `/provider/appointments` consulte sus citas y cancele o reprograme las futuras que sean elegibles. La reprogramación usa `/provider/appointments/:appointmentId/reschedule`.
+6. **Pedidos.** En `/provider/orders`, cancele un pedido «Confirmado» con «Cancelar pedido» y confirme en el diálogo. El dueño también lo verá como «Cancelado». No se puede cancelar después del despacho; el flujo requiere `order_cancel_provider`.
 
 Los proveedores no tienen búsqueda por voz ni asistente (P01-OOS-013).
 
 ## Notas
 
 - `/estado-tecnico` muestra comprobaciones técnicas y no es parte del recorrido de producto.
-- No hay compra de productos: los pedidos están diferidos.
+- Los pedidos y su gestión por el proveedor están disponibles en este repositorio mediante sus interruptores de función. Producción aún no tiene estas funciones.
 - Los controles de voz dependen de las capacidades y permisos del navegador (véase [limitaciones](KNOWN_LIMITATIONS.md#voz-y-asistente)).
+- La revisión visual usa un modelo general, no está validada clínicamente y no da diagnósticos ni tratamientos.
 - **Pruebas:** las pruebas de navegador recorren todas estas pantallas y sus acciones principales en Chromium, con la voz simulada ([pruebas](TESTING.md)). El uso en otros navegadores, en dispositivos y con voz real lo reporta el equipo, sin evidencia en el repositorio.

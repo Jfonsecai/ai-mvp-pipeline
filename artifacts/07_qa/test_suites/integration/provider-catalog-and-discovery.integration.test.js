@@ -271,11 +271,11 @@ describe('US-016 / US-017 / US-018 owner discovery', { skip: SKIP }, () => {
     assert.deepEqual(response.body, { results: [] });
   });
 
-  test('TEST-PC-032 FR-017 (US-016): search text is required, trimmed and bounded', async () => {
+  test('TEST-PC-032 FR-017 (US-016): search text is optional, trimmed and bounded', async () => {
     for (const query of ['', '%20%20', undefined]) {
       const response = await h.request('GET', `/api/search${query === undefined ? '' : `?q=${query}`}`, { session: owner });
-      assert.equal(response.status, 422, String(query));
-      assert.ok(hasField(response, 'q', 'REQUIRED'));
+      assert.equal(response.status, 200, String(query));
+      assert.ok(Array.isArray(response.body.results), String(query));
     }
     const long = await h.request('GET', `/api/search?q=${'a'.repeat(121)}`, { session: owner });
     assert.equal(long.status, 422);

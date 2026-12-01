@@ -85,7 +85,7 @@ paths:
               schema: { $ref: '#/components/schemas/SessionContext' }
         '403': { $ref: '#/components/responses/ForbiddenOrigin' }
         '409':
-          description: DUPLICATE_ACCOUNT_FOR_TYPE — an owner account with this email exists (AC-004).
+          description: DUPLICATE_EMAIL — an account with this email already exists.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -116,7 +116,7 @@ paths:
               schema: { $ref: '#/components/schemas/SessionContext' }
         '403': { $ref: '#/components/responses/ForbiddenOrigin' }
         '409':
-          description: DUPLICATE_ACCOUNT_FOR_TYPE — a provider account with this email exists (AC-008).
+          description: DUPLICATE_EMAIL — an account with this email already exists.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
@@ -127,8 +127,8 @@ paths:
     post:
       tags: [Auth and session]
       operationId: signIn
-      summary: Sign in choosing the account type.
-      description: US-003; FR-003; AC-010 to AC-012, AC-077. One generic failure for a wrong email, a wrong password or an unregistered type.
+      summary: Sign in using email and password.
+      description: US-003; FR-003; AC-010 to AC-012. The unique email identifies the account type, returned in the session context. Wrong email and wrong password have the same generic failure.
       x-vetcare-interface: IF-002
       x-vetcare-contract: CTR-002
       security: []
@@ -370,16 +370,16 @@ paths:
     get:
       tags: [Catalog and discovery]
       operationId: searchOfferings
-      summary: Text search over services and products of all providers.
-      description: US-016, US-017; FR-017 to FR-019; AC-038 to AC-043, AC-086; P02-ASM-013. Case- and accent-insensitive substring match on offering names and on the public name of the offering's provider (P05-ASM-009; provider name added by CR-P06-002, 2026-11-29). An offering is listed once even if both names match. Voice search (IF-041) and the assistant (IF-042) use the same matching (BR-042). Zero results is a normal empty list (AC-040). Result order is not specified (P04-ASM-006).
+      summary: List or search services and products from all providers.
+      description: US-016, US-017; FR-017 to FR-019; AC-038 to AC-043, AC-086; P02-ASM-013. An omitted or blank q lists all active offerings; otherwise, q performs a case- and accent-insensitive substring match on offering names and on the public name of the offering's provider (P05-ASM-009; provider name added by CR-P06-002, 2026-11-29). An offering is listed once even if both names match. The species filter applies in either mode. Voice search (IF-041) and the assistant (IF-042) use the same text matching (BR-042). Zero results is a normal empty list (AC-040). Result order is not specified (P04-ASM-006).
       x-vetcare-interface: IF-007
       x-vetcare-contract: CTR-005
       parameters:
         - name: q
           in: query
-          required: true
-          description: Search text; must be non-empty after trimming.
-          schema: { type: string, minLength: 1, maxLength: 120 }
+          required: false
+          description: Optional search text. Omit or leave blank to list all active offerings.
+          schema: { type: string, minLength: 0, maxLength: 120, default: '' }
         - name: species
           in: query
           required: false
@@ -1209,11 +1209,11 @@ components:
       type: string
       description: |
         Closed list (CTR-001). HTTP status: VALIDATION_FAILED, PET_NOT_ELIGIBLE, NO_PETS → 422;
-        DUPLICATE_ACCOUNT_FOR_TYPE, SLOT_UNAVAILABLE, PRODUCT_UNAVAILABLE, ORDER_STATUS_CHANGED, APPOINTMENT_NOT_CHANGEABLE → 409;
+        DUPLICATE_EMAIL, SLOT_UNAVAILABLE, PRODUCT_UNAVAILABLE, ORDER_STATUS_CHANGED, APPOINTMENT_NOT_CHANGEABLE → 409;
         INVALID_CREDENTIALS, UNAUTHENTICATED, SESSION_EXPIRED → 401; FORBIDDEN_ORIGIN → 403; NOT_FOUND → 404; UNEXPECTED → 500.
       enum:
         - VALIDATION_FAILED
-        - DUPLICATE_ACCOUNT_FOR_TYPE
+        - DUPLICATE_EMAIL
         - INVALID_CREDENTIALS
         - UNAUTHENTICATED
         - SESSION_EXPIRED
@@ -1319,6 +1319,18 @@ components:
         id: { $ref: '#/components/schemas/Id' }
         name: { type: string }
         type: { $ref: '#/components/schemas/ProviderType' }
+    OwnerOrderProviderRef:
+      type: object
+      additionalProperties: false
+      required: [id, name, type, contactPhone]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        type: { $ref: '#/components/schemas/ProviderType' }
+        contactPhone:
+          oneOf:
+            - { $ref: '#/components/schemas/Phone' }
+            - { type: 'null' }
 
     # ---------- CTR-002: auth and session ----------
     PetInput:
@@ -1375,11 +1387,10 @@ components:
     SignInRequest:
       type: object
       additionalProperties: false
-      required: [email, password, accountType]
+      required: [email, password]
       properties:
         email: { $ref: '#/components/schemas/Email' }
         password: { type: string, minLength: 1, maxLength: 128 }
-        accountType: { $ref: '#/components/schemas/AccountType' }
     SessionContext:
       type: object
       additionalProperties: false
@@ -1795,7 +1806,7 @@ components:
         - { $ref: '#/components/schemas/OrderBase' }
       required: [provider]
       properties:
-        provider: { $ref: '#/components/schemas/ProviderRef' }
+        provider: { $ref: '#/components/schemas/OwnerOrderProviderRef' }
       unevaluatedProperties: false
     ProviderOrder:
       allOf:

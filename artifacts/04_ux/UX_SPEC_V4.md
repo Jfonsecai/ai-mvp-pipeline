@@ -53,7 +53,8 @@ La referencia es la guía de identidad visual VetCare entregada por el usuario, 
 
 | Rol/acceso | Ruta | Interfaz y uso principal |
 |---|---|---|
-| Invitado | `/sign-in` | Inicio de sesión eligiendo el tipo de cuenta («¿Cómo quieres entrar?»: Dueño de mascota / Proveedor, obligatorio y sin valor por defecto), correo y contraseña (FR-003, BR-036, AC-077; contenido y mensajes de SCR-UX-001 en `UX_SPEC_V2.md`). Enlaces separados a registro de dueño y proveedor. |
+| Invitado | `/sign-in` | Inicio de sesión con correo y contraseña; el correo único identifica el tipo de cuenta. Conserva la imagen y el texto del panel izquierdo; debajo del formulario hay un enlace «Crear cuenta» a `/sign-up`. |
+| Invitado | `/sign-up` | Elegir «Soy dueño de mascota» o «Soy proveedor veterinario» y continuar al formulario correspondiente; opción para volver a iniciar sesión. |
 | Invitado | `/owner/sign-up` | Crear cuenta y primera mascota como dueño. |
 | Invitado | `/provider/sign-up` | Crear cuenta y tipo de proveedor. |
 | Compartida | `/about` | Acerca de VetCare, accesible desde Cuenta para preservar espacio de navegación. |
@@ -78,7 +79,7 @@ La referencia es la guía de identidad visual VetCare entregada por el usuario, 
 
 ## Reglas de interacción y acceso
 
-1. El inicio de sesión entra con el tipo de cuenta elegido en el formulario y deriva a su área. Un mismo correo puede tener una cuenta de cada tipo (BR-036); el tipo elegido decide cuál entra y nunca se prueba el otro tipo de forma automática. Un dueño no puede abrir rutas de proveedor y un proveedor no puede abrir rutas de dueño.
+1. El inicio de sesión identifica el tipo de cuenta por el correo, único globalmente, y deriva a su área. La respuesta de sesión incluye el tipo detectado. El enlace «Crear cuenta» abre `/sign-up`, donde cada opción lleva al formulario de su tipo. Un dueño no puede abrir rutas de proveedor y un proveedor no puede abrir rutas de dueño.
 2. Buscar y el asistente ofrecen alternativa escrita si voz no está soportada o se deniega el permiso. El saludo automático del asistente no requiere un botón adicional.
 3. Al enviar una pregunta, el espacio de respuesta se reserva antes de mostrar texto; hay una breve pausa y el contenido se revela de forma fluida. Durante pausas de locución, el orbe representa reposo.
 4. Los botones de voz activada/desactivada y detener lectura no desplazan textos ni se reubican al cambiar de estado.
@@ -97,9 +98,9 @@ La suite `tests/e2e/frontend-coverage.spec.js` cubre las rutas públicas y priva
 - El umbral de 14 px de V4 prevalece frente a tamaños menores especificados en textos anteriores.
 - La matriz de rutas se deriva de `client/src/App.jsx`; si una ruta de producto cambia, actualizar también esta especificación y Playwright.
 
-## Corrección 2026-11-29 — selector de tipo en el inicio de sesión
+## Decisión posterior — inicio de sesión sin selector de tipo
 
-La primera redacción de V4 (2026-11-19) describía `/sign-in` «sin selector de rol»: el cliente probaba la cuenta de dueño y, si fallaba, la de proveedor. Eso contradecía FR-003, BR-036 y AC-077 (`REQUIREMENTS_V4.md`) y el contrato `POST /api/auth/sign-in` de `API_SPEC_V2.yaml`, que exige `accountType`: con la misma contraseña en ambas cuentas, la de proveedor quedaba inaccesible. Ningún change request aprobó ese cambio, así que se restableció el selector de SCR-UX-001 (`UX_SPEC_V2.md`) con el estilo visual V4. Requisitos, contrato API y backend no cambian.
+Se conserva el diseño visual de inicio de sesión, incluida la imagen y los accesos a los registros de dueño y proveedor; solo se elimina el selector de tipo. Para que el correo identifique una sola cuenta, ahora es único globalmente: no se permite registrar el mismo correo como dueño y proveedor. `POST /api/auth/sign-in` recibe correo y contraseña, y la respuesta incluye el tipo de cuenta detectado.
 
 ## Decisión 2026-11-29 — pantalla «Mis mascotas»
 

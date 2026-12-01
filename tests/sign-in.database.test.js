@@ -32,14 +32,15 @@ after(async () => {
   await pool.end(); await admin.query('SET search_path TO public'); await admin.query(`DROP SCHEMA ${schema} CASCADE`); await admin.end();
 });
 
-test('sign-in selects the requested account type, hides credential failures, guards roles and reports expiry', { skip }, async () => {
-  const email = `both-${randomUUID()}@example.test`;
+test('sign-in identifies the account by unique email, hides credential failures, guards roles and reports expiry', { skip }, async () => {
+  const ownerEmail = `owner-${randomUUID()}@example.test`;
+  const providerEmail = `provider-${randomUUID()}@example.test`;
   const ownerId = randomUUID();
   const providerId = randomUUID();
   const ownerHash = await argon2.hash('owner-pass-123', { type: argon2.argon2id });
   const providerHash = await argon2.hash('provider-pass-123', { type: argon2.argon2id });
-  await admin.query('INSERT INTO account (id, account_type, name, email, password_hash) VALUES ($1, $2, $3, $4, $5), ($6, $7, $8, $4, $9)',
-    [ownerId, 'owner', 'Owner', email, ownerHash, providerId, 'provider', 'Provider', providerHash]);
+  await admin.query('INSERT INTO account (id, account_type, name, email, password_hash) VALUES ($1, $2, $3, $4, $5), ($6, $7, $8, $9, $10)',
+    [ownerId, 'owner', 'Owner', ownerEmail, ownerHash, providerId, 'provider', 'Provider', providerEmail, providerHash]);
 
   const roleProbe = { createRouter({ guard }) {
     const router = Router();
@@ -48,14 +49,14 @@ test('sign-in selects the requested account type, hides credential failures, gua
   } };
   const app = createApp({ config: testConfig(), db: pool, clock: fixedClock(NOW), modules: [{ createRouter: createIdentityRouter }, roleProbe] });
   const server = await startApp(app);
-  const signIn = (accountType, password) => server.request('/api/auth/sign-in', {
+  const signIn = (email, password) => server.request('/api/auth/sign-in', {
     method: 'POST', headers: { Origin: 'https://vetcare.test', 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: ` ${email.toUpperCase()} `, password, accountType }),
+    body: JSON.stringify({ email: ` ${email.toUpperCase()} `, password }),
   });
   const requestWith = (path, cookie) => server.request(path, { headers: { Cookie: cookie } });
   try {
     assert.deepEqual(await (await requestWith('/api/session', '')).json(), { state: 'none', features: [] });
-    const owner = await signIn('owner', 'owner-pass-123');
+    const owner = await signIn(ownerEmail, 'owner-pass-123');
     assert.equal(owner.status, 200);
     assert.deepEqual(await owner.json(), { accountType: 'owner', features: [] });
     const ownerCookie = owner.headers.get('set-cookie');
@@ -64,25 +65,28 @@ test('sign-in selects the requested account type, hides credential failures, gua
     assert.deepEqual(await ownerSession.json(), { state: 'active', accountType: 'owner', features: [] });
     assert.equal((await requestWith('/api/_test/provider-only', ownerCookie.split(';')[0])).status, 404);
 
-    const provider = await signIn('provider', 'provider-pass-123');
+    const provider = await signIn(providerEmail, 'provider-pass-123');
     assert.equal(provider.status, 200);
     assert.deepEqual(await provider.json(), { accountType: 'provider', features: [] });
     const providerCookie = provider.headers.get('set-cookie').split(';')[0];
     assert.deepEqual(await (await requestWith('/api/session', providerCookie)).json(), { state: 'active', accountType: 'provider', features: [] });
     assert.deepEqual(await (await requestWith('/api/_test/provider-only', providerCookie)).json(), { ok: true });
 
-    const wrongPassword = await signIn('owner', 'wrong-pass-123');
+    const wrongPassword = await signIn(ownerEmail, 'wrong-pass-123');
     const wrongEmail = await server.request('/api/auth/sign-in', {
       method: 'POST', headers: { Origin: 'https://vetcare.test', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: `missing-${email}`, password: 'owner-pass-123', accountType: 'owner' }),
+      body: JSON.stringify({ email: `missing-${ownerEmail}`, password: 'owner-pass-123' }),
     });
-    const unregisteredType = await signIn('provider', 'owner-pass-123');
+    const oldTypeSelector = await server.request('/api/auth/sign-in', {
+      method: 'POST', headers: { Origin: 'https://vetcare.test', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: ownerEmail, password: 'owner-pass-123', accountType: 'owner' }),
+    });
     assert.equal(wrongPassword.status, 401);
     assert.equal(wrongEmail.status, 401);
-    assert.equal(unregisteredType.status, 401);
+    assert.equal(oldTypeSelector.status, 422);
     assert.deepEqual(await wrongPassword.json(), { code: 'INVALID_CREDENTIALS' });
     assert.deepEqual(await wrongEmail.json(), { code: 'INVALID_CREDENTIALS' });
-    assert.deepEqual(await unregisteredType.json(), { code: 'INVALID_CREDENTIALS' });
+    assert.deepEqual((await oldTypeSelector.json()).fields, [{ field: 'accountType', reason: 'NOT_ALLOWED' }]);
     assert.equal(wrongPassword.headers.get('set-cookie'), null);
 
     await admin.query('UPDATE session SET last_seen_at = $2 WHERE token_hash = $1', [

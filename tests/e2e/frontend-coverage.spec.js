@@ -3,8 +3,6 @@ import { readState } from './reschedule-helpers.js';
 
 async function signIn(page, email, password, expectedHome) {
   await page.goto('/sign-in');
-  // FR-003: the account type is chosen explicitly; the expected home tells which one.
-  await page.getByRole('radio', { name: expectedHome.startsWith('/owner') ? 'Dueño de mascota' : 'Proveedor' }).check();
   await page.getByLabel('Correo electrónico').fill(email);
   await page.getByLabel('Contraseña').fill(password);
   await page.getByRole('button', { name: 'Iniciar sesión' }).click();
@@ -68,12 +66,21 @@ for (const viewport of [
     test('visitas públicas', async ({ page }) => {
       for (const { path, heading } of [
         { path: '/sign-in', heading: 'Cuidado veterinario, más cerca de ti.' },
+        { path: '/sign-up', heading: 'Crear cuenta' },
         { path: '/owner/sign-up', heading: 'Crear cuenta de dueño de mascota' },
         { path: '/provider/sign-up', heading: 'Crear cuenta de proveedor' },
       ]) {
         await page.goto(path);
         await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
       }
+      await page.goto('/sign-in');
+      await expect(page.getByRole('img', { name: 'Perro y gato descansando juntos' })).toBeVisible();
+      await expect(page.getByRole('radio')).toHaveCount(0);
+      await expect(page.getByRole('link', { name: 'Crear cuenta' })).toHaveAttribute('href', '/sign-up');
+      await expect(page.getByRole('link', { name: /Soy dueño de mascota/ })).toHaveCount(0);
+      await page.getByRole('link', { name: 'Crear cuenta' }).click();
+      await expect(page.getByRole('link', { name: /Soy dueño de mascota/ })).toHaveAttribute('href', '/owner/sign-up');
+      await expect(page.getByRole('link', { name: /Soy proveedor veterinario/ })).toHaveAttribute('href', '/provider/sign-up');
     });
 
     test('un dueño no puede abrir rutas de proveedor', async ({ page }) => {

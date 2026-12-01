@@ -39,7 +39,7 @@ after(async () => {
   await admin.end();
 });
 
-const MIGRATIONS = ['001_initial_schema.sql', '002_iteration2_removal.sql'];
+const MIGRATIONS = ['001_initial_schema.sql', '002_iteration2_removal.sql', '003_global_account_email.sql'];
 
 test('migrate: applies every migration once and is idempotent', { skip }, async () => {
   assert.deepEqual(await migrationStatus(admin, migrationsDir), MIGRATIONS.map((name) => ({ name, state: 'pending' })));
@@ -126,6 +126,18 @@ test('schema: a clinic profile without an address is rejected (TD-08, 23514)', {
   await assert.rejects(
     admin.query(`INSERT INTO provider_profile (provider_id, provider_type, public_name, contact_email) VALUES ($1, 'clinic', 'C', 'c@test.co')`, [provider]),
     (error) => error.code === '23514',
+  );
+});
+
+test('schema: an email is unique across owner and provider account types', { skip }, async () => {
+  const email = `single-${randomUUID()}@test.co`;
+  await admin.query(
+    `INSERT INTO account (account_type, name, email, password_hash) VALUES ('owner', 'Owner', $1, 'x')`,
+    [email],
+  );
+  await assert.rejects(
+    admin.query(`INSERT INTO account (account_type, name, email, password_hash) VALUES ('provider', 'Vet', $1, 'x')`, [email]),
+    (error) => error.code === '23505' && error.constraint === 'account_email_uq',
   );
 });
 

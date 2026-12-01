@@ -37,6 +37,12 @@ export function loadConfig(env) {
     throw new Error('APP_ORIGIN is required (state-changing requests are accepted only from it, CR-021).');
   }
 
+  const features = parseFeatures(env.FEATURES);
+  const orderingFeatures = ['orders', 'order_status', 'order_cancel_owner', 'order_cancel_provider'];
+  if (nodeEnv === 'production' && features.some((feature) => orderingFeatures.includes(feature))) {
+    throw new Error('Ordering feature switches must remain disabled in production until the P08 decision.');
+  }
+
   return Object.freeze({
     nodeEnv,
     isProduction: nodeEnv === 'production',
@@ -44,7 +50,7 @@ export function loadConfig(env) {
     // Optional so the app (and /api/health) can start without a database. Database access then
     // fails with UNEXPECTED, never with a connection string in the message.
     databaseUrl: env.DATABASE_URL || undefined,
-    features: parseFeatures(env.FEATURES),
+    features,
     sessionIdleMinutes: positiveInteger('SESSION_IDLE_MINUTES', env.SESSION_IDLE_MINUTES, 60),
     sessionAbsoluteHours: positiveInteger('SESSION_ABSOLUTE_HOURS', env.SESSION_ABSOLUTE_HOURS, 12),
   });

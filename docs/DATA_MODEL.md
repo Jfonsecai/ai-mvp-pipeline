@@ -41,7 +41,7 @@ El migrador crea además `schema_migration` para registrar las migraciones aplic
 
 ## Datos sin uso en la aplicación y datos que no se guardan
 
-- **`product_order` sin flujo:** que exista la tabla no significa que haya pedidos. No hay rutas ni pantallas para crear o consultar pedidos.
+- **`product_order`:** US-027 la usa para crear pedidos y US-029 para que el dueño consulte los suyos, cuando `orders` está habilitado. Las vistas de pedidos del proveedor y sus acciones todavía no están implementadas.
 - **El asistente no guarda nada:** ni preguntas, ni audio, ni conversaciones (BR-050). Lo verifica TEST-AS-005, que comprueba que una respuesta no cambia el número de filas de las tablas.
 
 ## Verificación

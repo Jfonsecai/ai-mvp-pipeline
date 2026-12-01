@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { read } from './helpers.js';
 
 const css = read('client/src/design-system/global.css').replace(/\r\n/g, '\n');
+const identityCss = read('client/src/design-system/identity.css').replace(/\r\n/g, '\n');
 
 // Every `@media (query) { … }` block of the stylesheet, joined (the file has more than one per query).
 function mediaBlock(query) {
@@ -57,4 +58,11 @@ test('from breakpoint-md the navigation is not fixed: no mobile bar rule leaks i
   assert.ok(!wide.includes('size-bottom-nav-height'));
   const base = css.slice(0, css.indexOf('@media (max-width: 767px)')).split('\n').filter((line) => /^\.(provider|owner)-navigation \{/.test(line)).join('\n');
   assert.ok(!base.includes('position: fixed'), 'the base (header) rule is not fixed');
+});
+
+test('search input styles do not stretch the hidden photo picker past the viewport', () => {
+  assert.doesNotMatch(css, /\.search-controls\s+input\b/);
+  assert.doesNotMatch(identityCss, /\.search-controls\s+input\b/);
+  assert.match(css, /\.search-controls\s*>\s*input\s*\{/);
+  assert.match(identityCss, /\.search-controls\s*>\s*input\b/);
 });

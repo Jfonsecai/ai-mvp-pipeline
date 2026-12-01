@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api/client.js';
+import { whatsappHref } from '../contactLinks.js';
 import ListenButton from '../voice/ListenButton.jsx';
 
 // SCR-UX-005 "Perfil del proveedor", owner view (FLOW-UX-009; US-018). Booking and ordering actions
@@ -15,12 +16,6 @@ const modalityLabel = (modality) => ({
 })[modality];
 const priceLabel = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
 
-// Provider phone numbers are saved with digits, spaces and an optional leading "+".
-const whatsappHref = (phone) => {
-  const digits = phone.replace(/\D/g, '');
-  const internationalNumber = digits.startsWith('57') ? digits : digits.length === 10 ? `57${digits}` : digits;
-  return `https://wa.me/${internationalNumber}`;
-};
 const gmailHref = (email) => `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`;
 const mapsHref = (address) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
 
