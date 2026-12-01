@@ -157,7 +157,7 @@ The provider type is immutable (BR-002; no story changes it), so the first two c
 
 ## 5. Physical Model
 
-Types are PostgreSQL types. "Check" lists the column-level and table-level constraints. The authoritative text is the DDL in Appendix A.
+Types are PostgreSQL types. "Check" lists the column-level and table-level constraints. Appendix A records the initial schema; subsequent migrations define the current schema.
 
 ### 5.1 `account` (DATA-001)
 
@@ -170,7 +170,9 @@ Types are PostgreSQL types. "Check" lists the column-level and table-level const
 | `password_hash` | text | no | — | Argon2id encoded hash (ADR-006); never selected by read queries other than sign-in | NFR-001; CR-004 |
 | `created_at` | timestamptz | no | `now()` | — | — |
 
-Keys: `account_email_type_uq` UNIQUE (`email`, `account_type`) — BR-036, AC-004, AC-008, AC-074, AC-076. `account_id_type_uq` UNIQUE (`id`, `account_type`), the target of the type-checking foreign keys.
+Current keys: `account_email_uq` UNIQUE (`email`) — an email identifies exactly one account and lets sign-in infer its type. `account_id_type_uq` UNIQUE (`id`, `account_type`), the target of the type-checking foreign keys.
+
+Migration `003_global_account_email.sql` replaces the initial `(email, account_type)` uniqueness with global email uniqueness. It fails explicitly if existing accounts share an email; it does not merge or delete accounts.
 
 ### 5.2 `session` (DATA-002)
 
@@ -323,7 +325,7 @@ Indexes: `product_order_owner_idx` (`owner_id`, `placed_at DESC`) for SCR-UX-016
 
 | Rule | Constraint |
 |---|---|
-| One account per (email, type); same email allowed for the other type (BR-036) | `account_email_type_uq` |
+| One account per email across both account types; sign-in infers the type from that email | `account_email_uq` (migration 003) |
 | A pet belongs to an owner account; a profile to a provider account; an order to an owner account (BR-001, NFR-002) | type-checking composite FKs |
 | Pet species required, dog or cat (TD-07, BR-032) | `pet.species` NOT NULL + CHECK |
 | Clinic address mandatory and not removable (TD-08, BR-026) | `clinic_address_required` |
@@ -430,7 +432,7 @@ Consequences for this model:
 
 | Requirement group | Tables | Key constraints |
 |---|---|---|
-| Accounts, sign-in, sign-out, expiry (FR-001 to FR-004, FR-039, NFR-001, NFR-002, NFR-005) | `account`, `session` | `account_email_type_uq`; session resolution rule |
+| Accounts, sign-in, sign-out, expiry (FR-001 to FR-004, FR-039, NFR-001, NFR-002, NFR-005) | `account`, `session` | `account_email_uq`; session resolution rule |
 | Pets (FR-005) | `pet` | species and unit checks |
 | Profile and hours (FR-009, FR-010) | `provider_profile`, `working_hours` | `clinic_address_required`; hours checks |
 | Catalog and stock (FR-011, FR-014, FR-038) | `offering` | `offering_kind_fields`, `independent_home_only` |

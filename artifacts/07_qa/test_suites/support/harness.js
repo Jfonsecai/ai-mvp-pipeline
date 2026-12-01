@@ -139,8 +139,8 @@ export async function createHarness({ now = DEFAULT_NOW, logger, config } = {}) 
     };
   }
 
-  async function signIn(email, password, accountType) {
-    const response = await request('POST', '/api/auth/sign-in', { body: { email, password, accountType } });
+  async function signIn(email, password) {
+    const response = await request('POST', '/api/auth/sign-in', { body: { email, password } });
     return { response, cookie: cookieFrom(response) };
   }
 

@@ -151,7 +151,7 @@ These items are **not designed** as implementation scope (TD-16). They are liste
 
 | ID | Driver | Source | Architectural implication |
 |---|---|---|---|
-| DRV-01 | Two account types with separate interfaces. The same email can hold one account of each type, and the type is chosen at sign-in. | BR-001, BR-036, FR-003, FR-004; P02-ASM-002 | Accounts are keyed by (email, type). A session is bound to one account. Every operation is authorized by account type (ADR-009, ADR-007, CR-001). |
+| DRV-01 | Two account types with separate interfaces. Each email belongs to exactly one account; sign-in infers its type from that email. | BR-001, FR-003, FR-004; migration 003 | Accounts have globally unique email addresses. A session is bound to one account. Every operation is authorized by account type (updated ADR-009, ADR-007, CR-001). |
 | DRV-02 | Users access only their own data, except public profiles and offerings and data shared between the two parties of an appointment or order. | NFR-002; AC-013, AC-018, AC-064, AC-073, AC-091; EDGE-020 | Server-side authorization in every module; ownership checks on every resource; a uniform NOT_FOUND for forbidden resources (CR-006, SCR-UX-014). |
 | DRV-03 | Passwords are hashed, at least 8 characters, no other rule. | NFR-001; BR-039; AC-005, AC-009, AC-102, AC-103 | ADR-006; CTR-001 reason TOO_SHORT. |
 | DRV-04 | Booking rules: one-hour slots within working hours; clinic unlimited, independent veterinarian one per slot; no confirmation; no past slots; Bogotá time; same-species pets only. | BR-010 to BR-014, BR-024; FR-021 to FR-025; P02-ASM-006, -007; TD-06 | Availability computed on the server; uniqueness enforced by the database; one clock and time zone (ADR-008, ADR-010). |
@@ -374,7 +374,7 @@ flowchart TB
 
 | Aspect | Specification |
 |---|---|
-| Responsibilities | **Owner sign-up:** create the owner account and its first pet atomically, through COMP-005 (IF-015) (BR-003, AC-001, AC-002).<br>**Provider sign-up:** create the provider account and its profile (name, type, and the address for a clinic) atomically, through COMP-006 (IF-016) (AC-006, AC-104, AC-105).<br>One account per (email, type); the same email is allowed for the other type (BR-036). Emails are normalized (P05-ASM-006).<br>Passwords of at least 8 characters (BR-039), hashed with Argon2id (ADR-006).<br>**Sign-in** by email, password and chosen type, with one generic failure (AC-010 to AC-012, AC-077).<br>Create a session at sign-up and sign-in (P04-ASM-003): a random token in the cookie and only its hash stored (P05-ASM-007).<br>**Sign-out** (IF-025): end the session and clear the cookie (FR-039, AC-112, AC-113).<br>**Resolve** sessions (IF-014). A session ends 60 minutes after its last use or 12 hours after sign-in (NFR-005). Each authenticated request updates the last use. |
+| Responsibilities | **Owner sign-up:** create the owner account and its first pet atomically, through COMP-005 (IF-015) (BR-003, AC-001, AC-002).<br>**Provider sign-up:** create the provider account and its profile (name, type, and the address for a clinic) atomically, through COMP-006 (IF-016) (AC-006, AC-104, AC-105).<br>Emails are normalized (P05-ASM-006) and globally unique (migration 003); a duplicate across either account type is rejected as DUPLICATE_EMAIL.<br>Passwords of at least 8 characters (BR-039), hashed with Argon2id (ADR-006).<br>**Sign-in** by email and password; the email determines the account type, with one generic failure for invalid credentials.<br>Create a session at sign-up and sign-in (P04-ASM-003): a random token in the cookie and only its hash stored (P05-ASM-007).<br>**Sign-out** (IF-025): end the session and clear the cookie (FR-039, AC-112, AC-113).<br>**Resolve** sessions (IF-014). A session ends 60 minutes after its last use or 12 hours after sign-in (NFR-005). Each authenticated request updates the last use. |
 | Outside its boundary | Pet and profile data (COMP-005, COMP-006); password reset and account settings (no requirement). |
 | Supports | US-001, US-002, US-003, US-034; FR-001 to FR-004, FR-039; NFR-001, NFR-002, NFR-005 |
 | Data | DATA-001 Account, DATA-002 Session |
@@ -527,8 +527,8 @@ flowchart TB
 
 | ID | Provider → consumer | Purpose (API_SPEC operation) | Conceptual information | Authorization and validation | Specific outcomes (CTR-001) | Related |
 |---|---|---|---|---|---|---|
-| IF-001 | COMP-003/COMP-004 → COMP-001 | **Sign up** (`signUpOwner`, `signUpProvider`). Creates a session (P04-ASM-003). | Owner: name, email, password, first pet (name, species, breed, age; optional weight, height). Provider: name, email, password, provider type, address (required for a clinic). Returns the session context. | Public. Password ≥ 8; species required; clinic address required; one account per (email, type). | VALIDATION_FAILED (REQUIRED, INVALID_FORMAT, TOO_SHORT, OUT_OF_RANGE, TOO_LONG); DUPLICATE_ACCOUNT_FOR_TYPE | US-001, US-002; FR-001, FR-002, FR-005; AC-001 to AC-004, AC-006 to AC-008, AC-074 to AC-076, AC-102 to AC-105 |
-| IF-002 | COMP-003/COMP-004 → COMP-001 | **Sign in** (`signIn`) choosing the account type. | Email, password, account type → session context. | Public. | INVALID_CREDENTIALS (generic); VALIDATION_FAILED | US-003; FR-003; AC-010 to AC-012, AC-077 |
+| IF-001 | COMP-003/COMP-004 → COMP-001 | **Sign up** (`signUpOwner`, `signUpProvider`). Creates a session (P04-ASM-003). | Owner: name, email, password, first pet (name, species, breed, age; optional weight, height). Provider: name, email, password, provider type, address (required for a clinic). Returns the session context. | Public. Password ≥ 8; species required; clinic address required; email globally unique. | VALIDATION_FAILED (REQUIRED, INVALID_FORMAT, TOO_SHORT, OUT_OF_RANGE, TOO_LONG); DUPLICATE_EMAIL | US-001, US-002; FR-001, FR-002, FR-005; AC-001 to AC-004, AC-006 to AC-008, AC-102 to AC-105 |
+| IF-002 | COMP-003/COMP-004 → COMP-001 | **Sign in** (`signIn`) using email and password. | Email, password → session context with the inferred account type. | Public. | INVALID_CREDENTIALS (generic); VALIDATION_FAILED | US-003; FR-003; AC-010 to AC-012 |
 | IF-003 | COMP-003/COMP-004 → COMP-001 | **Session state** (`getSession`) for routing. | `active` (with account type), `none`, or `expired`; enabled feature switches. | Public; never an error for a missing session. | — | US-003; FR-004; NFR-005; AC-114; UX_SPEC §6.1 |
 | IF-004 | COMP-003/COMP-006 → COMP-001 | **Own provider profile** (`getOwnProviderProfile`, `updateOwnProviderProfile`). | Public name, phone, contact email, address, provider type (read-only), profile-completed flag (onboarding alert). | Provider only; own profile. Clinic address cannot be null (REQUIRED). Phone characters (P04-ASM-005). | VALIDATION_FAILED | US-008; FR-009; AC-023, AC-024, AC-106; EDGE-027; SCR-UX-009 |
 | IF-005 | COMP-003/COMP-006 → COMP-001 | **Own working hours** (`getWorkingHours`, `replaceWorkingHours`). | Seven days: works, start hour, end hour. Cancellations happen on the server (BR-034). | Provider only. Whole hours; end after start; one range per weekday. | VALIDATION_FAILED (NOT_ON_THE_HOUR, END_NOT_AFTER_START, REQUIRED) | US-009; FR-010; AC-025, AC-080, AC-081; SCR-UX-010 |
@@ -599,7 +599,7 @@ The full contract (schemas and HTTP statuses) is in API_SPEC.yaml (`ErrorRespons
 | Outcome code | HTTP | Client behavior (UX reference) |
 |---|---|---|
 | VALIDATION_FAILED | 422 | Field errors and form alert. Reasons: REQUIRED → MSG-REQ (or the field's choice message); INVALID_FORMAT → MSG-EMAIL, MSG-PHONE, MSG-INTEGER, MSG-DECIMAL; OUT_OF_RANGE → MSG-PRICE, MSG-QTY; TOO_SHORT → MSG-PASSWORD; NOT_ON_THE_HOUR, END_NOT_AFTER_START → COMP-UX-018 messages; TOO_LONG and NOT_ALLOWED → prevented by the UI (input `maxlength`; no clinic options for independent veterinarians), MSG-FORM if they occur. |
-| DUPLICATE_ACCOUNT_FOR_TYPE | 409 | Email field error with sign-in link (SCR-UX-002, -003) |
+| DUPLICATE_EMAIL | 409 | Email field error with sign-in link (SCR-UX-002, -003) |
 | INVALID_CREDENTIALS | 401 | Generic sign-in alert (SCR-UX-001) |
 | UNAUTHENTICATED | 401 | SCR-UX-001, no message (P04-ASM-017) |
 | SESSION_EXPIRED | 401 | SCR-UX-001 with MSG-SESSION; unsaved input lost (AC-114, P04-ASM-022) |
@@ -624,7 +624,7 @@ The logical and physical model, with every table, column, type, key, constraint 
 
 | ID | Entity | Purpose | Conceptual information | Relationships | Owner | Integrity, lifecycle and access | Table | Related |
 |---|---|---|---|---|---|---|---|---|
-| DATA-001 | Account | A sign-in identity of one type | Account type, name, email, password hash, creation time | Owner account – N Pets, N Orders; provider account – 1 Provider Profile; N Sessions | COMP-004 | Unique (email, type) (BR-036). Email normalized and not changeable (CR-016). Hash never exposed (CR-004). | `account` | FR-001 to FR-003; NFR-001 |
+| DATA-001 | Account | A sign-in identity of one type | Account type, name, email, password hash, creation time | Owner account – N Pets, N Orders; provider account – 1 Provider Profile; N Sessions | COMP-004 | Email globally unique (migration 003), normalized and not changeable (CR-016). Hash never exposed (CR-004). | `account` | FR-001 to FR-003; NFR-001 |
 | DATA-002 | Session | A signed-in session bound to one account | Hash of the session token, account, creation, last use, absolute expiry, end time | N – 1 Account | COMP-004 | Created at sign-up and sign-in. Ends at sign-out (FR-039), after 60 minutes without use or 12 hours after sign-in (NFR-005). An ended session resolves to "none"; an expired one to "expired". | `session` | FR-003, FR-004, FR-039; NFR-002, NFR-005 |
 | DATA-003 | Pet | An owner's animal | Name, species (dog or cat), breed, age (whole years), weight (kg, one decimal, optional), height (whole cm, optional) | N – 1 owner Account; 1 – N Appointments | COMP-005 | All of name, species, breed and age required (BR-037, TD-07, TD-10). Visible to its owner, and its name to the provider of its appointments. | `pet` | FR-005; US-001 |
 | DATA-004 | Provider Profile | The public identity of a provider | Provider type (fixed), public name, contact phone (absent until the first save), contact email, address | 1 – 1 provider Account; 1 – N Offerings, Working Hours, Appointments, Orders | COMP-006 | Type immutable (BR-002). A clinic always has an address; an independent veterinarian may not (BR-026, TD-08, TD-09). Contact email separate from the sign-in email (CR-016). Public to signed-in owners. | `provider_profile` | FR-002, FR-009, FR-020 |
@@ -780,7 +780,7 @@ sequenceDiagram
 |---|---|---|---|
 | **Password storage** | NFR-001; AC-005, AC-009 | Argon2id with a per-password salt (ADR-006). Passwords never logged, returned or stored in plain text (CR-004). | COMP-004 |
 | **Password policy** | BR-039; AC-102, AC-103 | At least 8 characters, no other rule; TOO_SHORT. | COMP-004 |
-| **Authentication** | FR-003; P02-ASM-001 | Email + password + chosen type; one generic failure; a session only on success (ADR-007). | COMP-004 |
+| **Authentication** | FR-003; P02-ASM-001 | Email + password; globally unique email identifies the account type; one generic failure; a session only on success (ADR-007). | COMP-004 |
 | **Session handling** | FR-004, FR-039; NFR-005; AC-112 to AC-114 | Random token of at least 32 bytes in the cookie `vetcare_session` (HttpOnly, Secure, SameSite=Lax, Path=/). Only its SHA-256 hash is stored. Ends at sign-out, 60 minutes after last use, or 12 hours after sign-in. Expired sessions are reported as SESSION_EXPIRED. | COMP-004, COMP-003 |
 | **Transport security** | Secure cookie; credentials in transit | HTTPS on Vercel for the client and the API. | Hosting |
 | **Cross-site request forgery** | NFR-002 with cookie sessions | Every state-changing request needs the application's `Origin` (`APP_ORIGIN`) and a JSON body type, plus the SameSite=Lax cookie (CR-021, P05-ASM-017). | COMP-003 |
@@ -831,8 +831,8 @@ sequenceDiagram
 
 | Screen (UX_SPEC v2.0) | Flows | Client (COMP-001) responsibilities | Backend interfaces | Data |
 |---|---|---|---|---|
-| SCR-UX-001 Sign in | FLOW-UX-003, -019, -020 | Type choice; routing by type; MSG-SESSION when the session state is `expired`; no message after sign-out | IF-002, IF-003 | DATA-001, -002 |
-| SCR-UX-002 Owner sign-up | FLOW-UX-001 | Two-section form; required species; units; password helper; map DUPLICATE_ACCOUNT_FOR_TYPE and TOO_SHORT | IF-001 | DATA-001, -003 |
+| SCR-UX-001 Sign in | FLOW-UX-003, -019, -020 | Email and password; route by the account type inferred from unique email; MSG-SESSION when the session state is `expired`; no message after sign-out | IF-002, IF-003 | DATA-001, -002 |
+| SCR-UX-002 Owner sign-up | FLOW-UX-001 | Two-section form; required species; units; password helper; map DUPLICATE_EMAIL and TOO_SHORT | IF-001 | DATA-001, -003 |
 | SCR-UX-003 Provider sign-up | FLOW-UX-002 | Clinic address field shown and required only for a clinic; route to SCR-UX-009 with the onboarding alert | IF-001 | DATA-001, -004 |
 | SCR-UX-004 Search | FLOW-UX-008 | Search state kept; species filter; *"Pedir"* on available products, *"No disponible"* badge otherwise (feature `orders`) | IF-007 | DATA-006, -004 |
 | SCR-UX-005 Provider profile | FLOW-UX-009 | Omit absent rows (independent address, phone); *"Pedir"* as above | IF-008 | DATA-004, -006 |
@@ -854,7 +854,7 @@ sequenceDiagram
 | UX need (UX_SPEC §12) | Met by (API_SPEC.yaml) |
 |---|---|
 | Offered slots already filtered; "slot no longer available" at submit | IF-010 `days[].slots`; SLOT_UNAVAILABLE in IF-011 |
-| Distinct "duplicate email for this type" and "invalid credentials" | DUPLICATE_ACCOUNT_FOR_TYPE (409), INVALID_CREDENTIALS (401) |
+| Distinct duplicate email and invalid credentials outcomes | DUPLICATE_EMAIL (409), INVALID_CREDENTIALS (401) |
 | Field-level "password too short"; "address required" for clinics at sign-up and on profile save | VALIDATION_FAILED with TOO_SHORT / REQUIRED on `password` / `address`; schema `if/then` on ProviderSignUpRequest |
 | Session at sign-up; sign-out; "expired" distinguishable from "no session" | IF-001 sets the cookie; IF-025; SESSION_EXPIRED and IF-003 `state: expired` |
 | Access denial for the other type and others' data | Role check, ownership checks, NOT_FOUND (CR-006) |
@@ -912,7 +912,7 @@ Accessibility and responsive behavior belong to COMP-001 and COMP-002, following
 | ADR-006 | Password hashing with Argon2id | ACCEPTED |
 | ADR-007 | Server-side sessions; sign-out; 60-minute idle and 12-hour absolute expiry | ACCEPTED |
 | ADR-008 | Time and money handling | ACCEPTED |
-| ADR-009 | Account model: one account per (email, type) | ACCEPTED |
+| ADR-009 | Account model: globally unique email; sign-in infers account type | ACCEPTED (updated; migration 003) |
 | ADR-010 | Availability computed on the server; booking integrity | ACCEPTED |
 | ADR-011 | Error contract with stable codes; copy only in the client | ACCEPTED |
 | ADR-012 | Former undecided rules (POL-1, POL-2), now resolved | ACCEPTED |
@@ -1003,9 +1003,9 @@ Accessibility and responsive behavior belong to COMP-001 and COMP-002, following
 
 | Aspect | Content |
 |---|---|
-| Basis | BR-036; P02-ASM-002; TD-01. |
-| Decision | One account per (email, type), each with its own password; normalized email (P05-ASM-006). |
-| Consequences | The same person may have two passwords; email changes are not supported (CR-016). |
+| Basis | Sign-in without a type selector; global email uniqueness. |
+| Decision | One account per email across both account types; normalized email (P05-ASM-006). The email identifies the account at sign-in. |
+| Consequences | A person cannot maintain owner and provider accounts with the same email; email changes are not supported (CR-016). |
 | Related | DATA-001; COMP-004 |
 
 #### ADR-010 — Server-side availability and booking integrity — ACCEPTED

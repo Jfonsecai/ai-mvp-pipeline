@@ -144,9 +144,14 @@ export default function ProviderWorkingHours() {
               const name = DAYS[day.weekday - 1].name;
               const startError = fieldErrors[`${day.weekday}.startHour`];
               const endError = fieldErrors[`${day.weekday}.endHour`];
-              return <fieldset className="working-day-row" key={day.weekday}>
-                <legend>{name}</legend>
-                <span className="working-day-number" aria-hidden="true">{String(day.weekday).padStart(2, '0')}</span>
+              const hoursPreview = day.startHour !== undefined && day.endHour !== undefined
+                ? `${hourLabel(day.startHour)} – ${hourLabel(day.endHour)}`
+                : 'Selecciona la hora de apertura y cierre';
+              return <fieldset className={`working-day-row ${day.works ? 'working-day-active' : ''}`} key={day.weekday}>
+                <legend>
+                  <span className="working-day-number" aria-hidden="true">{String(day.weekday).padStart(2, '0')}</span>
+                  <span>{name}</span>
+                </legend>
                 <label className="working-day-toggle">
                   <input
                     type="checkbox"
@@ -156,42 +161,48 @@ export default function ProviderWorkingHours() {
                   Atiende
                 </label>
                 {day.works
-                  ? <div className="working-day-hours">
-                    <label htmlFor={`start-${day.weekday}`}>Desde</label>
-                    <div>
-                      <select
-                        id={`start-${day.weekday}`}
-                        value={day.startHour ?? ''}
-                        aria-invalid={Boolean(startError)}
-                        aria-describedby={startError ? `start-error-${day.weekday}` : undefined}
-                        onChange={(event) => updateDay(day.weekday, { startHour: event.target.value === '' ? undefined : Number(event.target.value) })}
-                      >
-                        <option value="">Selecciona una hora</option>
-                        {startHours.map((hour) => <option value={hour} key={hour}>{hourLabel(hour)}</option>)}
-                      </select>
-                      {startError && <span className="field-error" id={`start-error-${day.weekday}`}>{startError}</span>}
+                  ? <div className="working-day-schedule">
+                    <div className="working-day-hours">
+                      <div className="working-hour-field">
+                        <label htmlFor={`start-${day.weekday}`}>Abre</label>
+                        <select
+                          id={`start-${day.weekday}`}
+                          value={day.startHour ?? ''}
+                          aria-invalid={Boolean(startError)}
+                          aria-describedby={startError ? `start-error-${day.weekday}` : undefined}
+                          onChange={(event) => updateDay(day.weekday, { startHour: event.target.value === '' ? undefined : Number(event.target.value) })}
+                        >
+                          <option value="">Selecciona una hora</option>
+                          {startHours.map((hour) => <option value={hour} key={hour}>{hourLabel(hour)}</option>)}
+                        </select>
+                        {startError && <span className="field-error" id={`start-error-${day.weekday}`}>{startError}</span>}
+                      </div>
+                      <span className="working-hour-separator" aria-hidden="true">a</span>
+                      <div className="working-hour-field">
+                        <label htmlFor={`end-${day.weekday}`}>Cierra</label>
+                        <select
+                          id={`end-${day.weekday}`}
+                          value={day.endHour ?? ''}
+                          aria-invalid={Boolean(endError)}
+                          aria-describedby={endError ? `end-error-${day.weekday}` : undefined}
+                          onChange={(event) => updateDay(day.weekday, { endHour: event.target.value === '' ? undefined : Number(event.target.value) })}
+                        >
+                          <option value="">Selecciona una hora</option>
+                          {endHours.map((hour) => <option value={hour} key={hour}>{hourLabel(hour)}</option>)}
+                        </select>
+                        {endError && <span className="field-error" id={`end-error-${day.weekday}`}>{endError}</span>}
+                      </div>
                     </div>
-                    <label htmlFor={`end-${day.weekday}`}>Hasta</label>
-                    <div>
-                      <select
-                        id={`end-${day.weekday}`}
-                        value={day.endHour ?? ''}
-                        aria-invalid={Boolean(endError)}
-                        aria-describedby={endError ? `end-error-${day.weekday}` : undefined}
-                        onChange={(event) => updateDay(day.weekday, { endHour: event.target.value === '' ? undefined : Number(event.target.value) })}
-                      >
-                        <option value="">Selecciona una hora</option>
-                        {endHours.map((hour) => <option value={hour} key={hour}>{hourLabel(hour)}</option>)}
-                      </select>
-                      {endError && <span className="field-error" id={`end-error-${day.weekday}`}>{endError}</span>}
-                    </div>
+                    <p className="working-day-preview"><span>Horario del día</span><strong>{hoursPreview}</strong></p>
                   </div>
-                  : <span className="working-day-off">No atiende</span>}
+                  : <span className="working-day-off">No atiende este día</span>}
               </fieldset>;
             })}
           </div>
           <div className="warning-alert">Si cambias tu horario, las citas próximas que queden por fuera del nuevo horario se cancelarán automáticamente y aparecerán como canceladas.</div>
-          <button className="primary-button" type="submit" disabled={saving}>{saving ? 'Guardando horario…' : 'Guardar horario'}</button>
+          <div className="working-hours-actions">
+            <button className="primary-button" type="submit" disabled={saving}>{saving ? 'Guardando horario…' : 'Guardar horario'}</button>
+          </div>
         </form>}
       </section>
     </main>

@@ -1,0 +1,117 @@
+{
+  "planHash": "e52735c0a8ffa008530e57fefd1312d56ba5c59f8b453bd03b3dde76c484f446",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-01T05:56:11.4924105Z",
+  "retryCount": 2,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 47430,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "client-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E vetcare@0.1.0 build\r\n\u003E npm run build --workspace client\r\n\r\n\r\n\u003E vetcare-client@0.1.0 build\r\n\u003E vite build\r\n\r\n\u001B[36mvite v8.3.4 \u001B[32mbuilding client environment for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u2713 77 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\n../public/index.html                                                 0.52 kB \u2502 gzip:     0.32 kB\r\n../public/assets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm  26,861.77 kB \u2502 gzip: 6,762.79 kB\r\n../public/assets/index-BwKNBhI6.css                                 85.26 kB \u2502 gzip:    14.91 kB\r\n../public/assets/index-CoW5oUYL.js                                 414.21 kB \u2502 gzip:   118.51 kB\r\n../public/assets/transformers.web-BDC-ImkY.js                      543.71 kB \u2502 gzip:   156.69 kB\r\n\r\n\u001B[33m[plugin builtin:vite-reporter] \r\n(!) Some chunks are larger than 500 kB after minification. Consider:\r\n- Using dynamic import() to code-split the application\r\n- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting\r\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001B[39m\r\n\u001B[32m\u2713 built in 1.49s\u001B[39m\r\n",
+        "durationMs": 5888
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E vetcare@0.1.0 test\r\n\u003E node --env-file-if-exists=.env --test tests/*.test.js\r\n\r\nTAP version 13\r\n# Subtest: below breakpoint-md the account navigation is a fixed bottom bar of size-bottom-nav-height\r\nok 1 - below breakpoint-md the account navigation is a fixed bottom bar of size-bottom-nav-height\r\n  ---\r\n  duration_ms: 1.7274\r\n  ...\r\n# Subtest: the page keeps room for the bar, and the sticky assistant composer sits above it\r\nok 2 - the page keeps room for the bar, and the sticky assistant composer sits above it\r\n  ---\r\n  duration_ms: 0.3813\r\n  ...\r\n# Subtest: the header on a phone keeps only the wordmark (font-size-lg) and the account menu, with page side padding spacing-4\r\nok 3 - the header on a phone keeps only the wordmark (font-size-lg) and the account menu, with page side padding spacing-4\r\n  ---\r\n  duration_ms: 0.2848\r\n  ...\r\n# Subtest: from breakpoint-md the navigation is not fixed: no mobile bar rule leaks into the wide layout\r\nok 4 - from breakpoint-md the navigation is not fixed: no mobile bar rule leaks into the wide layout\r\n  ---\r\n  duration_ms: 0.4274\r\n  ...\r\n# Subtest: search input styles do not stretch the hidden photo picker past the viewport\r\nok 5 - search input styles do not stretch the hidden photo picker past the viewport\r\n  ---\r\n  duration_ms: 0.5685\r\n  ...\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:25.981Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:280}\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:26.063Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:61}\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:26.200Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:131}\r\n# Subtest: AC-130 / AC-131 / AC-160: providers, clinics, home visits (clinic with a \u0022both\u0022 service included)\r\nok 6 - AC-130 / AC-131 / AC-160: providers, clinics, home visits (clinic with a \u0022both\u0022 service included)\r\n  ---\r\n  duration_ms: 5239.7934\r\n  ...\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:26.304Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:95}\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:26.359Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:48}\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:26.430Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:66}\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:26.474Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:37}\r\n# Subtest: AC-132 / AC-133 / EDGE-045: hours, contact, provider without hours\r\nok 7 - AC-132 / AC-133 / EDGE-045: hours, contact, provider without hours\r\n  ---\r\n  duration_ms: 272.171\r\n  ...\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:26.562Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:81}\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:26.672Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:101}\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:26.836Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:159}\r\n# Subtest: AC-136 / AC-137 / AC-139: offerings with species filter, more than 5 \u2192 search link\r\nok 8 - AC-136 / AC-137 / AC-139: offerings with species filter, more than 5 \u2192 search link\r\n  ---\r\n  duration_ms: 362.1725\r\n  ...\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:27.376Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:533}\r\n# Subtest: AC-141 / AC-143 / AC-144: only the owner\u0027s upcoming scheduled appointments\r\nok 9 - AC-141 / AC-143 / AC-144: only the owner\u0027s upcoming scheduled appointments\r\n  ---\r\n  duration_ms: 539.6218\r\n  ...\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:27.477Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\u0022,\u0022method\u0022:\u0022POST\u0022,\u0022path\u0022:\u0022/api/assistant/messages\u0022,\u0022status\u0022:200,\u0022durationMs\u0022:87}\r\n# {\u0022time\u0022:\u00222026-12-01T05:55:27.541Z\u0022,\u0022severity\u0022:\u0022info\u0022,\u0022event\u0022:\u0022request\n\u2026[truncated]",
+        "durationMs": 51882,
+        "testResults": {
+          "testFramework": "unknown",
+          "runnerDetectedFrom": "none",
+          "testsTotal": 0,
+          "testsPassed": 0,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": true
+        }
+      },
+      {
+        "name": "dev-server-serves-home",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022es\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#087f8c\u0022 /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 type=\u0022image/svg\u002Bxml\u0022 href=\u0022/vetcare-icon.svg\u0022 /\u003E\r\n    \u003Ctitle\u003EVetCare\u003C/title\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.jsx\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\n\r\n\u003E vetcare-client@0.1.0 dev\r\n\u003E vite --host 127.0.0.1 --port 5174\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v8.3.4\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m451\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m5174\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 2391
+      }
+    ],
+    "executions": [
+      {
+        "source": "setup[0]",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "ci"
+        ],
+        "cwd": "C:\\Users\\yonie\\Desktop\\GitHub Store\\ai-mvp-pipeline",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "client-build",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Users\\yonie\\Desktop\\GitHub Store\\ai-mvp-pipeline",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Users\\yonie\\Desktop\\GitHub Store\\ai-mvp-pipeline",
+        "env": {
+          "TEST_DATABASE_URL": "postgresql://vetcare:vetcare_demo_only@127.0.0.1:55432/vetcare_demo"
+        },
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "dev-server-serves-home",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "dev",
+          "--workspace",
+          "client",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "5174"
+        ],
+        "cwd": "C:\\Users\\yonie\\Desktop\\GitHub Store\\ai-mvp-pipeline",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

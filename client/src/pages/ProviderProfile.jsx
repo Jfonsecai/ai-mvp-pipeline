@@ -53,12 +53,13 @@ function serverErrors(fields) {
 
 function TextField({ id, label, help, error, ...input }) {
   const describedBy = [help ? `${id}-help` : null, error ? `${id}-error` : null].filter(Boolean).join(' ') || undefined;
-  return <>
+  const { className = '', ...fieldInput } = input;
+  return <div className={`profile-field ${className}`.trim()}>
     <label className="field-label" htmlFor={id}>{label}</label>
     {help && <small id={`${id}-help`} className="field-help">{help}</small>}
-    <input id={id} aria-invalid={Boolean(error)} aria-describedby={describedBy} {...input} />
+    <input id={id} aria-invalid={Boolean(error)} aria-describedby={describedBy} {...fieldInput} />
     {error && <span id={`${id}-error`} className="field-error">{error}</span>}
-  </>;
+  </div>;
 }
 
 export default function ProviderProfile() {
@@ -131,39 +132,63 @@ export default function ProviderProfile() {
 
   return (
     <main className="page-shell profile-page">
-      <section className="form-card" aria-labelledby="provider-profile-title">
-        <h1 id="provider-profile-title">Mi perfil</h1>
-        <p>Esta información es pública para los dueños de mascotas.</p>
+      <section className="form-card profile-card" aria-labelledby="provider-profile-title">
+        <header className="profile-heading">
+          <span className="profile-heading-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M5 20a7 7 0 0 1 14 0M18 5v5M15.5 7.5h5" />
+            </svg>
+          </span>
+          <div className="profile-heading-copy">
+            <span className="profile-eyebrow">PRESENCIA PROFESIONAL</span>
+            <h1 id="provider-profile-title">Mi perfil</h1>
+            <p>Administra la información que verán los dueños de mascotas.</p>
+          </div>
+          {profile && <span className={`profile-status ${profile.profileCompleted ? 'profile-status-ready' : ''}`}>
+            <span aria-hidden="true">{profile.profileCompleted ? '✓' : '•'}</span>
+            {profile.profileCompleted ? 'Perfil completo' : 'Pendiente'}
+          </span>}
+        </header>
         {!profile && !loadFailed && <p role="status">Cargando…</p>}
         {loadFailed && <div className="form-alert" role="alert">
           {MSG_NET} <button className="link-button" type="button" onClick={() => setAttempt((count) => count + 1)}>Reintentar</button>
         </div>}
         {profile && !profile.profileCompleted && <div className="info-alert" role="status">
-          Completa tu perfil, define tu horario y publica tus servicios para que los dueños de mascotas puedan encontrarte y agendar contigo.
+          <span className="profile-info-icon" aria-hidden="true">i</span>
+          <span>Completa tu perfil, define tu horario y publica tus servicios para que los dueños de mascotas puedan encontrarte y agendar contigo.</span>
         </div>}
         {alert && <div className="form-alert" role="alert">{alert}</div>}
         {notice && <div className="success-alert" role="status">{notice}</div>}
         {profile && <form onSubmit={save} noValidate>
-          <div className="form-section-title">Datos públicos</div>
-          <dl className="profile-summary">
-            <div><dt>Tipo de proveedor</dt><dd>{typeLabel(profile.providerType)}</dd></div>
-          </dl>
-
-          <TextField id="profile-name" name="publicName" label="Nombre" autoComplete="organization" maxLength={120} required
-            value={values.publicName} error={errors.publicName} onChange={(event) => update('publicName', event.target.value)} />
-          <TextField id="profile-phone" name="contactPhone" label="Teléfono de contacto" type="tel" autoComplete="tel" maxLength={30} required
-            value={values.contactPhone} error={errors.contactPhone} onChange={(event) => update('contactPhone', event.target.value)} />
-          <TextField id="profile-email" name="contactEmail" label="Correo de contacto" type="email" autoComplete="email" maxLength={254} required
-            value={values.contactEmail} error={errors.contactEmail} onChange={(event) => update('contactEmail', event.target.value)} />
-          {isClinic
-            ? <TextField id="profile-address" name="address" label="Dirección de la clínica" autoComplete="street-address" maxLength={300} required
-              help="Se mostrará en tu perfil y en las citas en la clínica."
-              value={values.address} error={errors.address} onChange={(event) => update('address', event.target.value)} />
-            : <TextField id="profile-address" name="address" label="Dirección (opcional)" autoComplete="street-address" maxLength={300}
-              help="Si quieres, escribe una dirección de referencia. Se mostrará en tu perfil."
-              value={values.address} error={errors.address} onChange={(event) => update('address', event.target.value)} />}
-
-          <button className="primary-button" type="submit" disabled={saving}>{saving ? 'Guardando…' : 'Guardar cambios'}</button>
+          <div className="profile-form-section">
+            <div className="profile-section-heading">
+              <div>
+                <h2>Datos públicos</h2>
+                <p>Información para que tus clientes te conozcan y puedan contactarte.</p>
+              </div>
+              <span className="profile-type-pill">{typeLabel(profile.providerType)}</span>
+            </div>
+            <div className="profile-fields">
+              <TextField id="profile-name" name="publicName" label="Nombre" autoComplete="organization" maxLength={120} required
+                value={values.publicName} error={errors.publicName} onChange={(event) => update('publicName', event.target.value)} />
+              <TextField id="profile-phone" name="contactPhone" label="Teléfono de contacto" type="tel" autoComplete="tel" maxLength={30} required
+                value={values.contactPhone} error={errors.contactPhone} onChange={(event) => update('contactPhone', event.target.value)} />
+              <TextField id="profile-email" name="contactEmail" label="Correo de contacto" type="email" autoComplete="email" maxLength={254} required
+                value={values.contactEmail} error={errors.contactEmail} onChange={(event) => update('contactEmail', event.target.value)} />
+              {isClinic
+                ? <TextField className="profile-field-wide" id="profile-address" name="address" label="Dirección de la clínica" autoComplete="street-address" maxLength={300} required
+                  help="Se mostrará en tu perfil y en las citas en la clínica."
+                  value={values.address} error={errors.address} onChange={(event) => update('address', event.target.value)} />
+                : <TextField className="profile-field-wide" id="profile-address" name="address" label="Dirección (opcional)" autoComplete="street-address" maxLength={300}
+                  help="Si quieres, escribe una dirección de referencia. Se mostrará en tu perfil."
+                  value={values.address} error={errors.address} onChange={(event) => update('address', event.target.value)} />}
+            </div>
+          </div>
+          <div className="profile-actions">
+            <span>Los cambios se reflejan en tu perfil público.</span>
+            <button className="primary-button" type="submit" disabled={saving}>{saving ? 'Guardando…' : 'Guardar cambios'}</button>
+          </div>
         </form>}
       </section>
     </main>

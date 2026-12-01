@@ -33,7 +33,7 @@ function fakeDb({ duplicate = false } = {}) {
       const statement = sql.trim(); state.statements.push(statement);
       if (['BEGIN', 'COMMIT', 'ROLLBACK'].includes(statement)) { if (statement === 'ROLLBACK') state.rollbacks += 1; return { rows: [] }; }
       if (/INSERT INTO account/.test(statement)) {
-        if (duplicate) { const error = new Error('duplicate'); error.code = '23505'; error.constraint = 'account_email_type_uq'; throw error; }
+        if (duplicate) { const error = new Error('duplicate'); error.code = '23505'; error.constraint = 'account_email_uq'; throw error; }
         state.accountValues = params; return { rows: [{ id: '11111111-1111-4111-8111-111111111111' }] };
       }
       if (/INSERT INTO pet/.test(statement)) state.petValues = params;
@@ -66,7 +66,7 @@ test('owner sign-up atomically writes account, first pet and session with hashed
   });
 });
 
-test('owner sign-up rejects invalid data before database writes and maps duplicate owner accounts', async () => {
+test('owner sign-up rejects invalid data before database writes and maps duplicate emails', async () => {
   const db = fakeDb();
   await withServer(db, async ({ request }) => {
     const invalid = await request('/api/auth/sign-up/owner', { method: 'POST', headers: { Origin: 'https://vetcare.test', 'Content-Type': 'application/json' }, body: JSON.stringify({ ...good, password: 'short', pet: { ...good.pet, species: 'bird' } }) });
@@ -78,7 +78,7 @@ test('owner sign-up rejects invalid data before database writes and maps duplica
   await withServer(duplicateDb, async ({ request }) => {
     const response = await request('/api/auth/sign-up/owner', { method: 'POST', headers: { Origin: 'https://vetcare.test', 'Content-Type': 'application/json' }, body: JSON.stringify(good) });
     assert.equal(response.status, 409);
-    assert.deepEqual(await response.json(), { code: 'DUPLICATE_ACCOUNT_FOR_TYPE' });
+    assert.deepEqual(await response.json(), { code: 'DUPLICATE_EMAIL' });
     assert.equal(duplicateDb.state.rollbacks, 1);
     assert.equal(response.headers.get('set-cookie'), null);
   });

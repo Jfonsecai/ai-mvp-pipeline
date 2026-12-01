@@ -147,7 +147,9 @@ test('IF-026 endpoint and payload match API_SPEC V2', () => {
   assert.equal(operation.requestBody.content['application/json'].schema.$ref, '#/components/schemas/AvailabilityUpdate');
 });
 
-test('the local demo enables the stock feature switch', () => {
+test('the local demo enables stock and owner order cancellation', () => {
   const compose = parse(read('compose.yaml'));
-  assert.ok(compose.services.api.environment.FEATURES.split(',').includes('stock'));
+  const features = compose.services.api.environment.FEATURES.split(',');
+  assert.ok(features.includes('stock'));
+  assert.ok(features.includes('order_cancel_owner'));
 });
