@@ -46,7 +46,8 @@ Todas requieren sesión de dueño.
 | `/provider/orders` | Pedidos (`ProviderOrders`) | Con `orders` activo, el proveedor consulta los pedidos de sus productos agrupados en «En curso» y «Finalizados» (US-028); con `order_status`, cada pedido en curso ofrece «Marcar como despachado» o «Marcar como entregado» (US-030). |
 | `/owner/orders` | Mis pedidos (`OwnerOrders`) | Con `orders` activo, consultar pedidos propios, agrupados por estado; incluye estados de pedidos asociados a productos retirados. |
 | `/owner/appointments/:appointmentId/reschedule` | Reprogramar cita (`RescheduleAppointment`) | Ver el contexto de la cita, recorrer semanas, seleccionar un día y una hora disponibles y confirmar. Se conservan mascota, servicio, modalidad y lugar; si la cita ya no admite cambios se presenta el aviso correspondiente. |
-| `/owner/pets` | Mis mascotas (`OwnerPets`) | Consultar, agregar, editar y retirar las mascotas asociadas a la cuenta. Agregar y editar se realizan en un modal; «Retirar» pide confirmación con el diálogo del navegador y avisa que las citas próximas de la mascota se cancelarán. Tras guardar o retirar, la lista se actualiza sin mensaje adicional. |
+| `/owner/pets` | Mis mascotas (`OwnerPets`) | Consultar, agregar, editar y retirar las mascotas asociadas a la cuenta. Agregar y editar se realizan en un modal; «Retirar» pide confirmación con el diálogo del navegador y avisa que las citas próximas de la mascota se cancelarán. Si el navegador admite reconocimiento de fotos, aparece «Revisar una foto». |
+| `/owner/pets/photo-check` | Revisar una foto (`OwnerPhotoCheck`) | Función privada para dueños: analiza una foto local y muestra una indicación fija o pide una foto más clara. El resultado incluye el aviso de no diagnóstico y un enlace para buscar veterinarios. |
 
 ### Recorrido habitual del dueño
 
@@ -58,6 +59,10 @@ Todas requieren sesión de dueño.
 ### Búsqueda por foto
 
 En «Buscar», el botón de foto acepta imágenes JPEG, PNG o WebP de hasta 10 MB. La clasificación se ejecuta en el navegador con Transformers.js y se carga solo cuando se usa por primera vez; el navegador puede reutilizar en visitas posteriores los archivos del modelo. La foto se reduce a un máximo de 512 px por lado, no se guarda ni se envía, y solo el texto de búsqueda reconocido se consulta en la API existente. Si no se reconoce un producto, la búsqueda y sus filtros quedan intactos; se puede escribir o elegir otra foto.
+
+### Revisar una foto de la mascota
+
+Desde «Mis mascotas», los dueños pueden abrir «Revisar una foto» cuando el navegador admite el análisis. La foto se analiza en el dispositivo y no se envía ni se guarda. El resultado nunca es un diagnóstico: solo muestra una de las indicaciones aprobadas o pide una foto más clara; siempre incluye el aviso de consulta veterinaria. «Buscar un veterinario» abre la búsqueda con «consulta». La clasificación usa un modelo general y no ha sido validada clínicamente; no reemplaza la evaluación de un veterinario.
 
 ## Vistas del proveedor
 
@@ -91,7 +96,7 @@ Las horas mostradas para reservas se expresan en hora de Bogotá. Las etiquetas,
 
 - Se pueden reservar citas de servicios veterinarios en clínica o a domicilio, de acuerdo con la modalidad ofrecida.
 - Dueños y proveedores pueden cancelar o reprogramar sus citas futuras elegibles desde sus respectivas cuentas.
-- Los proveedores pueden publicar, editar y eliminar ofertas. En este repositorio, los dueños pueden pedir productos y consultar sus pedidos cuando `orders` está activo; el proveedor consulta sus pedidos en «Pedidos» y, con `order_status`, avanza su estado; la cancelación como proveedor (US-032) aún no está implementada.
+- Los proveedores pueden publicar, editar y eliminar ofertas. En este repositorio, los dueños pueden pedir productos y consultar sus pedidos cuando `orders` está activo; el proveedor consulta sus pedidos en «Pedidos», puede cancelar los confirmados con `order_cancel_provider` y, con `order_status`, avanzar sus estados.
 - Las mascotas se registran durante el alta del dueño y luego se pueden agregar, editar y eliminar.
 - El diagnóstico `/estado-tecnico` comprueba infraestructura y no forma parte de la navegación de producto.
 - Pagos, notificaciones, reseñas/calificaciones, seguimiento en tiempo real y panel administrativo no están disponibles como flujos del frontend. El pedido de productos y la vista del dueño no están desplegados en producción.

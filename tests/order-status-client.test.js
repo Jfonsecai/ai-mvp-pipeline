@@ -1,7 +1,17 @@
 // US-030 — client status steps for SCR-UX-017 (client/src/orders/orderStatus.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ORDER_STATUS_LABELS, advanceFailure, advanceOrderStatus, nextOrderStep, providerOrderAction } from '../client/src/orders/orderStatus.js';
+import {
+  advanceFailure,
+  advanceOrderStatus,
+  cancelOrderFailure,
+  cancelProviderOrder,
+  nextOrderStep,
+  ORDER_CANCELLED_MESSAGE,
+  ORDER_STATUS_LABELS,
+  providerOrderAction,
+  providerOrderCanCancel,
+} from '../client/src/orders/orderStatus.js';
 import { ApiError } from '../client/src/api/client.js';
 
 test('US-030 the client offers only the next forward step (AC-094, EDGE-023, EDGE-026)', () => {
@@ -47,4 +57,41 @@ test('US-030 a failed advance reports the status-changed alert or MSG-NET (COMP-
   for (const error of [new ApiError('UNEXPECTED', 0), new ApiError('NOT_FOUND', 404), new Error('ORDER_STATUS_CHANGED'), { code: 'ORDER_STATUS_CHANGED' }]) {
     assert.deepEqual(advanceFailure(error), { kind: 'error', message: 'No pudimos actualizar el pedido. Revisa tu conexión e inténtalo de nuevo.' });
   }
+});
+
+test('US-032 the card allows cancellation only for confirmed orders with its feature switch', () => {
+  const order = { id: 'x', status: 'confirmed', product: { name: 'Arena' } };
+  assert.equal(providerOrderCanCancel(order, []), false);
+  assert.equal(providerOrderCanCancel(order, ['orders']), false);
+  assert.equal(providerOrderCanCancel(order, ['order_cancel_provider']), true);
+  for (const status of ['in_delivery', 'closed', 'cancelled']) {
+    assert.equal(providerOrderCanCancel({ ...order, status }, ['order_cancel_provider']), false, status);
+  }
+});
+
+test('US-032 cancelProviderOrder sends POST IF-032 and returns the cancelled order', async () => {
+  let seen;
+  const updated = await cancelProviderOrder('a/b', {
+    fetchImpl: async (path, init) => { seen = { path, init }; return { ok: true, status: 200, json: async () => ({ id: 'x', status: 'cancelled' }) }; },
+  });
+  assert.deepEqual(updated, { id: 'x', status: 'cancelled' });
+  assert.equal(seen.path, '/api/provider/orders/a%2Fb/cancel');
+  assert.equal(seen.init.method, 'POST');
+  assert.equal(seen.init.body, undefined);
+  assert.equal(ORDER_CANCELLED_MESSAGE, 'Pedido cancelado.');
+});
+
+test('US-032 cancelProviderOrder surfaces ORDER_STATUS_CHANGED and uses the COMP-UX-020 failure copy', async () => {
+  await assert.rejects(
+    cancelProviderOrder('x', { fetchImpl: async () => ({ ok: false, status: 409, json: async () => ({ code: 'ORDER_STATUS_CHANGED' }) }) }),
+    (error) => error instanceof ApiError && error.code === 'ORDER_STATUS_CHANGED' && error.status === 409,
+  );
+  assert.deepEqual(cancelOrderFailure(new ApiError('ORDER_STATUS_CHANGED', 409)), {
+    kind: 'status_changed',
+    message: 'Este pedido cambió de estado. Actualizamos la información.',
+  });
+  assert.deepEqual(cancelOrderFailure(new ApiError('UNEXPECTED', 500)), {
+    kind: 'error',
+    message: 'No pudimos cancelar el pedido. Revisa tu conexión e inténtalo de nuevo.',
+  });
 });

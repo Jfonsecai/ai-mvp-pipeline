@@ -1,6 +1,6 @@
 # API
 
-La API HTTP de Express se monta bajo `/api`. El contrato vigente está en `artifacts/05_architecture/API_SPEC_V2.yaml`; esta tabla resume las rutas registradas y su uso desde el frontend. Las rutas de pedidos requieren el interruptor `orders` además de una sesión de dueño.
+La API HTTP de Express se monta bajo `/api`. El contrato vigente está en `artifacts/05_architecture/API_SPEC_V2.yaml`; esta tabla resume las rutas registradas y su uso desde el frontend. Las rutas de pedidos requieren los interruptores correspondientes y una sesión del tipo de cuenta indicado.
 
 | Método | Ruta | Acceso / notas |
 |---|---|---|
@@ -29,6 +29,7 @@ La API HTTP de Express se monta bajo `/api`. El contrato vigente está en `artif
 | GET, POST | `/api/owner/orders` | Dueño autenticado; listar sus pedidos (US-029) y crear un pedido (US-027); requiere `orders`. |
 | GET | `/api/provider/orders` | Proveedor autenticado; requiere `orders` (US-028, IF-030). Lista sus pedidos, del más reciente al más antiguo, con producto, cantidad, total, nombre del dueño (sin correo ni teléfono), dirección y estado; incluye pedidos cancelados y de productos retirados después. |
 | PUT | `/api/provider/orders/:orderId/status` | Proveedor autenticado; requiere `order_status` (US-030, IF-031). Cuerpo `{ "status": "in_delivery" }` (desde «Confirmado») o `{ "status": "closed" }` (desde «En camino»); devuelve el pedido actualizado con el nombre del dueño. Retroceder, saltar un estado o avanzar un pedido entregado o cancelado devuelve `ORDER_STATUS_CHANGED`; otro estado de destino, `VALIDATION_FAILED`; un pedido de otro proveedor o una sesión de dueño, `NOT_FOUND`. |
+| POST | `/api/provider/orders/:orderId/cancel` | Proveedor autenticado; requiere `order_cancel_provider` (US-032, IF-032). Cancela solo pedidos propios en estado «Confirmado»; una cancelación concurrente o un pedido ya despachado/entregado devuelve `ORDER_STATUS_CHANGED`. |
 | GET, POST | `/api/owner/appointments` | Dueño autenticado. |
 | GET | `/api/provider/appointments` | Proveedor autenticado. |
 | POST | `/api/provider/appointments/:appointmentId/cancel` | Proveedor autenticado; solo su cita futura programada. Conserva el registro como cancelado y lo devuelve actualizado; el dueño lo ve como cancelado en sus citas. |
@@ -40,6 +41,6 @@ La API HTTP de Express se monta bajo `/api`. El contrato vigente está en `artif
 | POST | `/api/search/voice` | Dueño autenticado; interpreta la búsqueda por voz y devuelve los mismos resultados que la búsqueda escrita con ese texto (BR-042). |
 | POST | `/api/assistant/messages` | Dueño autenticado. Devuelve respuestas informativas del asistente: texto, hasta 5 elementos con su destino, y el total. No guarda la pregunta (BR-050). En producción, los nombres de proveedor se reconocen con la regla anterior a DEF-103. |
 
-El frontend usa las rutas de producto registradas, incluidos los CRUD de mascotas, perfiles, horarios, ofertas, citas, la disponibilidad de productos (US-033) y los flujos de pedido implementados para US-027, US-029 y US-031. La pantalla «Pedidos» del proveedor (US-028) usa `GET /api/provider/orders` y, con `order_status`, el avance de estado (US-030). La cancelación como proveedor (US-032) aún está pendiente. Cambiar el horario del proveedor puede producir cancelaciones automáticas según la lógica de reservas; véase [limitaciones](KNOWN_LIMITATIONS.md).
+El frontend usa las rutas de producto registradas, incluidos los CRUD de mascotas, perfiles, horarios, ofertas, citas, la disponibilidad de productos (US-033) y los flujos de pedido US-027 a US-032. La pantalla «Pedidos» del proveedor usa `GET /api/provider/orders`; con `order_status` avanza estados (US-030) y, con `order_cancel_provider`, cancela pedidos que sigan confirmados (US-032) mediante `POST /api/provider/orders/:orderId/cancel`. Cambiar el horario del proveedor puede producir cancelaciones automáticas según la lógica de reservas; véase [limitaciones](KNOWN_LIMITATIONS.md).
 
 Los endpoints de salud no aparecen en el contrato de producto P05; se documentan como comportamiento operativo añadido (P06 IMPLEMENTATION_LOG, DEV-001), no como capacidades MVP. API y página técnica de estado se tratan como comportamiento no especificado en artefactos de producto. Las solicitudes mutantes están sujetas a protección de origen; no inferir que “público” implica ausencia de ese control.

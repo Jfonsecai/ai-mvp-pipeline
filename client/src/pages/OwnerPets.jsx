@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api/client.js';
 import { petPhoto } from '../design-system/demo-images.js';
+import PhotoBreedField from '../photo/PhotoBreedField.jsx';
+import { photoSupported } from '../photo/recognizer.js';
 
 const emptyPet = { name: '', species: '', breed: '', ageYears: '', weightKg: '', heightCm: '' };
 const speciesLabel = (species) => (species === 'dog' ? 'Perro' : 'Gato');
@@ -17,13 +20,18 @@ function petPayload(values) {
   };
 }
 
-function PetForm({ initial, submitLabel, onSubmit, onCancel, error, fieldErrors = {} }) {
+function PetForm({ initial, submitLabel, onSubmit, onCancel, error, fieldErrors = {}, enablePhoto = true }) {
   const [values, setValues] = useState(initial);
+  const [photoSpeciesError, setPhotoSpeciesError] = useState('');
   const update = (key, value) => setValues((current) => ({ ...current, [key]: value }));
   const submit = (event) => {
     event.preventDefault();
     onSubmit(petPayload(values));
   };
+  const speciesDescription = [
+    fieldErrors.species && 'pet-species-error',
+    photoSpeciesError && 'pet-photo-species-error',
+  ].filter(Boolean).join(' ') || undefined;
   return <form className="pet-form" onSubmit={submit} noValidate>
     <h2 id="pet-form-title">{submitLabel === 'Agregar mascota' ? 'Nueva mascota' : 'Editar mascota'}</h2>
     {error && <div className="form-alert" role="alert">{error}</div>}
@@ -32,19 +40,28 @@ function PetForm({ initial, submitLabel, onSubmit, onCancel, error, fieldErrors 
       <input id="pet-name" value={values.name} maxLength={80} required aria-invalid={Boolean(fieldErrors.name)} onChange={(event) => update('name', event.target.value)} />
       {fieldErrors.name && <span className="field-error">{fieldErrors.name}</span>}
     </div>
-    <fieldset className="provider-type-group pet-form-species">
+    <fieldset className="provider-type-group pet-form-species" aria-describedby={speciesDescription}>
       <legend>Especie</legend>
       {['dog', 'cat'].map((species) => <label className="choice-card" key={species}>
-        <input type="radio" name="pet-species" value={species} checked={values.species === species} required onChange={() => update('species', species)} />
+        <input type="radio" name="pet-species" value={species} checked={values.species === species} required onChange={() => {
+          update('species', species);
+          setPhotoSpeciesError('');
+        }} />
         <span>{speciesLabel(species)}</span>
       </label>)}
     </fieldset>
-      {fieldErrors.species && <span className="field-error">{fieldErrors.species}</span>}
-    <div className="pet-form-field">
-      <label className="field-label" htmlFor="pet-breed">Raza</label>
-      <input id="pet-breed" value={values.breed} maxLength={80} required aria-invalid={Boolean(fieldErrors.breed)} onChange={(event) => update('breed', event.target.value)} />
-      {fieldErrors.breed && <span className="field-error">{fieldErrors.breed}</span>}
-    </div>
+    {fieldErrors.species && <span id="pet-species-error" className="field-error">{fieldErrors.species}</span>}
+    {photoSpeciesError && <span id="pet-photo-species-error" className="field-error">{photoSpeciesError}</span>}
+    <PhotoBreedField
+      id="pet-breed"
+      className="pet-form-field"
+      value={values.breed}
+      onChange={(value) => update('breed', value)}
+      species={values.species}
+      error={fieldErrors.breed}
+      enablePhoto={enablePhoto}
+      onSpeciesRequired={() => setPhotoSpeciesError('Primero elige si es perro o gato.')}
+    />
     <div className="pet-form-field">
       <label className="field-label" htmlFor="pet-age">Edad en años</label>
       <input id="pet-age" type="number" min="0" step="1" value={values.ageYears} required aria-invalid={Boolean(fieldErrors.ageYears)} onChange={(event) => update('ageYears', event.target.value)} />
@@ -133,7 +150,13 @@ export default function OwnerPets() {
 
   return <main className="page-shell pets-page">
     <section className="pets-content" aria-labelledby="pets-title">
-      <div className="pets-heading"><div><h1 id="pets-title">Mis mascotas</h1><p>Administra las mascotas que puedes elegir al agendar.</p></div><button className="primary-button pets-add-button" type="button" onClick={() => { setAdding(true); setEditing(null); setError(''); }}>Agregar mascota</button></div>
+      <div className="pets-heading">
+        <div><h1 id="pets-title">Mis mascotas</h1><p>Administra las mascotas que puedes elegir al agendar.</p></div>
+        <div className="pets-heading-actions">
+          {photoSupported() && <Link className="button-secondary pets-review-photo" to="/owner/pets/photo-check">Revisar una foto</Link>}
+          <button className="primary-button pets-add-button" type="button" onClick={() => { setAdding(true); setEditing(null); setError(''); }}>Agregar mascota</button>
+        </div>
+      </div>
       {state === 'loading' && <p role="status">Cargando tus mascotas…</p>}
       {state === 'ready' && error && !adding && !editing && <div className="form-alert" role="alert">{error}</div>}
       {state === 'error' && <div className="form-alert" role="alert">{error} <button className="link-button" type="button" onClick={() => void loadPets()}>Reintentar</button></div>}
@@ -155,6 +178,7 @@ export default function OwnerPets() {
           submitLabel={editing ? 'Guardar cambios' : 'Agregar mascota'}
           error={error}
           fieldErrors={fieldErrors}
+          enablePhoto={!editing}
           onSubmit={(payload) => void savePet(payload, editing?.id)}
           onCancel={closePetForm}
         />}

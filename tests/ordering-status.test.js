@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createApp } from '../src/application.js';
 import { ORDER_STATUS_STEPS, createOrderingRouter, providerOrder, validateAdvanceOrder } from '../src/modules/ordering/ordering.js';
 import { fakeSessionDb, fixedClock, startApp, testConfig } from './helpers.js';
+import { providerOrderCanCancel } from '../client/src/orders/orderStatus.js';
 
 const OWNER = '33333333-3333-4333-8333-333333333333';
 const PROVIDER = '11111111-1111-4111-8111-111111111111';
@@ -76,6 +77,8 @@ const J = { origin: 'https://vetcare.test', 'content-type': 'application/json' }
 const as = (token) => ({ ...J, cookie: `vetcare_session=${token}` });
 const advance = (request, status, { token = 'provider', orderId = ORDER, body } = {}) =>
   request(`/api/provider/orders/${orderId}/status`, { method: 'PUT', headers: as(token), body: JSON.stringify(body ?? { status }) });
+const cancelProvider = (request, { token = 'provider', orderId = ORDER } = {}) =>
+  request(`/api/provider/orders/${orderId}/cancel`, { method: 'POST', headers: as(token) });
 
 test('US-030 the forward steps are exactly confirmed → in_delivery → closed', () => {
   assert.deepEqual({ ...ORDER_STATUS_STEPS }, { in_delivery: 'confirmed', closed: 'in_delivery' });
@@ -194,4 +197,85 @@ test('US-030 requires a session, the Origin header and the order_status switch',
     assert.deepEqual(await response.json(), { code: 'NOT_FOUND' });
     assert.equal(db.state.orders[0].status, 'confirmed');
   }
+});
+
+test('US-032 cancel control is available only for confirmed orders with its feature enabled', () => {
+  for (const status of ['in_delivery', 'closed', 'cancelled']) {
+    assert.equal(providerOrderCanCancel({ status }, ['order_cancel_provider']), false, status);
+  }
+  assert.equal(providerOrderCanCancel({ status: 'confirmed' }, []), false);
+  assert.equal(providerOrderCanCancel({ status: 'confirmed' }, ['order_cancel_provider']), true);
+});
+
+test('AC-098: the provider cancels a confirmed order and the response exposes the cancelled order', async () => {
+  const db = makeDb();
+  const response = await cancelProvider(await open(db, ['orders', 'order_cancel_provider']));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    id: ORDER, product: { id: PRODUCT, name: 'Alimento' }, ownerName: 'Ana Dueña', quantity: 2,
+    unitPriceCop: 45000, totalCop: 90000, deliveryAddress: 'Calle 1 # 2', status: 'cancelled',
+    placedAt: '2026-11-29T18:30:00.000Z',
+  });
+  assert.equal(db.state.orders[0].status, 'cancelled');
+  assert.deepEqual(db.state.updates, [{ target: 'cancelled', expected: 'confirmed', changedAt: new Date(NOW) }]);
+});
+
+test('AC-099 / BR-029 / EDGE-022: dispatched, closed or cancelled orders cannot be cancelled by the provider', async () => {
+  for (const status of ['in_delivery', 'closed', 'cancelled']) {
+    const db = makeDb([savedOrder(status)]);
+    const response = await cancelProvider(await open(db, ['orders', 'order_cancel_provider']));
+    assert.equal(response.status, 409, status);
+    assert.deepEqual(await response.json(), { code: 'ORDER_STATUS_CHANGED' });
+    assert.equal(db.state.orders[0].status, status);
+    assert.equal(db.state.updates.length, 0);
+  }
+});
+
+test('US-032 provider cancellation is scoped to the provider and has an independent feature switch', async () => {
+  const db = makeDb();
+  const request = await open(db, ['orders', 'order_cancel_provider']);
+  for (const token of ['owner', 'other']) {
+    const response = await cancelProvider(request, { token });
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), { code: 'NOT_FOUND' });
+  }
+  for (const orderId of ['not-a-uuid', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb']) {
+    const response = await cancelProvider(request, { orderId });
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), { code: 'NOT_FOUND' });
+  }
+  const disabled = await cancelProvider(await open(makeDb(), ['orders']));
+  assert.equal(disabled.status, 404);
+  assert.deepEqual(await disabled.json(), { code: 'NOT_FOUND' });
+  assert.equal(db.state.orders[0].status, 'confirmed');
+});
+
+test('US-032 requires an authenticated provider and same-origin request', async () => {
+  const request = await open(makeDb(), ['orders', 'order_cancel_provider']);
+  const anonymous = await request(`/api/provider/orders/${ORDER}/cancel`, { method: 'POST', headers: J });
+  assert.equal(anonymous.status, 401);
+  const foreign = await request(`/api/provider/orders/${ORDER}/cancel`, {
+    method: 'POST', headers: { ...as('provider'), origin: 'https://evil.test' },
+  });
+  assert.equal(foreign.status, 403);
+});
+
+test('US-032 concurrent status change between read and update returns ORDER_STATUS_CHANGED', async () => {
+  const db = makeDb();
+  const connect = db.connect.bind(db);
+  db.connect = async () => {
+    const client = await connect();
+    return {
+      ...client,
+      async query(text, params) {
+        const result = await client.query(text, params);
+        if (/FOR UPDATE OF po/.test(text)) db.state.orders[0].status = 'in_delivery';
+        return result;
+      },
+    };
+  };
+  const response = await cancelProvider(await open(db, ['orders', 'order_cancel_provider']));
+  assert.equal(response.status, 409);
+  assert.deepEqual(await response.json(), { code: 'ORDER_STATUS_CHANGED' });
+  assert.equal(db.state.orders[0].status, 'in_delivery');
 });

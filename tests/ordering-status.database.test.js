@@ -31,7 +31,7 @@ before(async () => {
   await migrate(admin, migrationsDir);
   pool = new pg.Pool({ connectionString: url, options: `-c search_path=${schema}`, max: 4 });
   app = await startApp(createApp({
-    config: testConfig({ FEATURES: 'orders,order_status,order_cancel_owner' }),
+    config: testConfig({ FEATURES: 'orders,order_status,order_cancel_owner,order_cancel_provider' }),
     db: pool,
     clock: fixedClock(NOW),
     modules: [{ createRouter: createIdentityRouter }, { createRouter: createOrderingRouter }],
@@ -83,6 +83,8 @@ async function placeOrder() {
 
 const advance = (headers, orderId, status) =>
   app.request(`/api/provider/orders/${orderId}/status`, { method: 'PUT', headers, body: JSON.stringify({ status }) });
+const cancelProvider = (headers, orderId) =>
+  app.request(`/api/provider/orders/${orderId}/cancel`, { method: 'POST', headers });
 const stored = async (orderId) => (await admin.query('SELECT status, status_changed_at FROM product_order WHERE id = $1', [orderId])).rows[0];
 const ownerSees = async (orderId) => {
   const { owner } = await setup();
@@ -144,6 +146,60 @@ test('EDGE-026: a cancelled order cannot be advanced', { skip }, async () => {
     assert.deepEqual(await response.json(), { code: 'ORDER_STATUS_CHANGED' });
   }
   assert.equal((await stored(orderId)).status, 'cancelled');
+});
+
+test('AC-098: provider cancellation is persisted and visible in both order lists', { skip }, async () => {
+  const { provider, owner, product } = await setup();
+  const orderId = await placeOrder();
+  const response = await cancelProvider(provider.headers, orderId);
+  assert.equal(response.status, 200);
+  const { placedAt, ...cancelledOrder } = await response.json();
+  assert.deepEqual(cancelledOrder, {
+    id: orderId, product: { id: product, name: 'Arena para gato' }, ownerName: 'Ana Pedidos', quantity: 2,
+    unitPriceCop: 30000, totalCop: 60000, deliveryAddress: 'Carrera 5 # 6-7', status: 'cancelled',
+  });
+  assert.equal(Number.isNaN(Date.parse(placedAt)), false);
+  const persisted = await stored(orderId);
+  assert.equal(persisted.status, 'cancelled');
+  assert.equal(persisted.status_changed_at.toISOString(), NOW.toISOString());
+  assert.equal(await ownerSees(orderId), 'cancelled');
+  const providerOrders = await (await app.request('/api/provider/orders', { headers: provider.headers })).json();
+  assert.equal(providerOrders.orders.find((item) => item.id === orderId).status, 'cancelled');
+});
+
+test('AC-099 / EDGE-022: provider cannot cancel a dispatched or closed order', { skip }, async () => {
+  const { provider } = await setup();
+  for (const status of ['in_delivery', 'closed']) {
+    const orderId = await placeOrder();
+    if (status === 'closed') assert.equal((await advance(provider.headers, orderId, 'in_delivery')).status, 200);
+    assert.equal((await advance(provider.headers, orderId, status === 'closed' ? 'closed' : 'in_delivery')).status, 200);
+    const response = await cancelProvider(provider.headers, orderId);
+    assert.equal(response.status, 409, status);
+    assert.deepEqual(await response.json(), { code: 'ORDER_STATUS_CHANGED' });
+    assert.equal((await stored(orderId)).status, status);
+  }
+});
+
+test('US-032 provider cannot cancel another provider order or an owner order', { skip }, async () => {
+  const { provider, otherProvider, owner } = await setup();
+  const orderId = await placeOrder();
+  for (const headers of [otherProvider.headers, owner.headers]) {
+    const response = await cancelProvider(headers, orderId);
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), { code: 'NOT_FOUND' });
+  }
+  assert.equal((await stored(orderId)).status, 'confirmed');
+});
+
+test('US-032 provider cancellation racing a dispatch has exactly one winner', { skip }, async () => {
+  const { provider } = await setup();
+  const orderId = await placeOrder();
+  const [dispatched, cancelled] = await Promise.all([
+    advance(provider.headers, orderId, 'in_delivery'),
+    cancelProvider(provider.headers, orderId),
+  ]);
+  assert.deepEqual([dispatched.status, cancelled.status].sort(), [200, 409]);
+  assert.equal((await stored(orderId)).status, dispatched.status === 200 ? 'in_delivery' : 'cancelled');
 });
 
 test('AC-095 / EDGE-024: the owner cannot change the status; another provider cannot either', { skip }, async () => {

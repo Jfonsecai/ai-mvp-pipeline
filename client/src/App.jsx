@@ -8,6 +8,7 @@ import OwnerSignUp from './pages/OwnerSignUp.jsx';
 import OwnerSearch from './pages/OwnerSearch.jsx';
 import OwnerAssistant from './pages/OwnerAssistant.jsx';
 import OwnerPets from './pages/OwnerPets.jsx';
+import OwnerPhotoCheck from './pages/OwnerPhotoCheck.jsx';
 import OwnerAppointments from './pages/OwnerAppointments.jsx';
 import RescheduleAppointment from './pages/RescheduleAppointment.jsx';
 import ProviderPublicProfile from './pages/ProviderPublicProfile.jsx';
@@ -236,6 +237,7 @@ function RoutedApp({ session, setSession, onSignedOut }) {
     <Route path="/owner/appointments" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerAppointments /></RolePage>} />
     <Route path="/owner/appointments/:appointmentId/reschedule" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><RescheduleAppointment /></RolePage>} />
     <Route path="/owner/pets" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerPets /></RolePage>} />
+    <Route path="/owner/pets/photo-check" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><OwnerPhotoCheck /></RolePage>} />
     <Route path="/owner/providers/:providerId" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><ProviderPublicProfile /></RolePage>} />
     <Route path="/owner/services/:serviceId/book" element={<RolePage session={session} role="owner" onSignedOut={onSignedOut}><BookAppointment /></RolePage>} />
     <Route path="/provider/profile" element={<RolePage session={session} role="provider" onSignedOut={onSignedOut}><ProviderProfile /></RolePage>} />
