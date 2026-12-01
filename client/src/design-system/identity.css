@@ -339,6 +339,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--vc-primary); out
 .catalog-item-content h3 { margin: 0; font-size: 1.08rem; }
 .catalog-price { margin: 8px 0 14px; color: var(--vc-primary-strong); font-size: 1.2rem; font-weight: 800; }
 .catalog-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 0; }
+.catalog-availability-toggle { display: flex; min-height: 44px; flex-wrap: wrap; align-items: center; gap: 7px; cursor: pointer; }
+.catalog-availability-toggle input { accent-color: var(--vc-primary-strong); }
+.catalog-availability-toggle input:disabled { cursor: wait; }
+.catalog-availability-status { color: var(--vc-text-muted); font-weight: 600; }
 .catalog-item-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .catalog-item-actions .result-action { margin-top: 0; }
 .provider-offering-card { display: flex; min-width: 0; overflow: hidden; border: 1px solid var(--vc-border); border-radius: 16px; background: #fff; box-shadow: 0 5px 20px rgba(32,52,59,.06); transition: transform .18s ease, box-shadow .18s ease; }

@@ -2,7 +2,7 @@
 
 El archivo [`compose.yaml`](../compose.yaml) levanta una base PostgreSQL aislada, aplica las migraciones, carga cuentas y datos de demostración, inicia la API y publica el frontend. La semilla solo se ejecuta en el servicio Docker local `seed`; exige `NODE_ENV=development` y `DEMO_SEED=true`, y el script se niega a ejecutarse en producción. No se importa durante el build de Vercel ni forma parte de las migraciones de producción.
 
-> El entorno de demostración se verificó en ejecución el 2026-11-30. Compose habilita el interruptor `orders` para mostrar la lista del dueño (US-029).
+> El entorno de demostración se verificó en ejecución el 2026-11-30. Compose habilita `orders` para los pedidos del dueño y `stock` para la disponibilidad de productos (US-033).
 
 ## Iniciar
 
@@ -33,7 +33,7 @@ Los datos ficticios incluyen 8 proveedores (5 clínicas y 3 veterinarios indepen
 3. En el acceso, pulsa **Entrar como dueño** y después **Iniciar sesión**.
 4. Abre la pestaña **Mis pedidos**. Deben aparecer los pedidos agrupados en **En curso** y **Finalizados**.
 
-Si la aplicación estaba levantada antes de actualizar `compose.yaml`, ejecuta `docker compose up --build -d api web` para recrear la API con `FEATURES=orders`.
+Si la aplicación estaba levantada antes de actualizar `compose.yaml`, ejecuta `docker compose up --build -d api web` para recrear la API con `FEATURES=orders,stock`.
 
 ## Detener o reiniciar
 

@@ -47,7 +47,7 @@ services:
       APP_ORIGIN: http://localhost:5173
       DATABASE_URL: postgresql://vetcare:vetcare_demo_only@database:5432/vetcare_demo
       # Enable product ordering and the owner's order list in the local demo (US-027, US-029).
-      FEATURES: orders
+      FEATURES: orders,stock
       PORT: 3000
     command: ["node", "scripts/dev-server.js"]
     ports:
