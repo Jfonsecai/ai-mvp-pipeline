@@ -114,6 +114,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--vc-primary); out
 .search-hero p { max-width: 620px; margin: 14px 0 0; color: rgba(255,255,255,.88); font-size: 1.08rem; }
 .search-form { margin-top: 24px; }
 .search-controls input { border-radius: 10px; }
+.photo-button { border-color: var(--vc-border); background: var(--vc-surface-card); color: var(--vc-primary-strong); }
+.photo-preview-message, .photo-preview-privacy { color: var(--vc-text-muted); }
+.photo-spinner { border-color: var(--vc-border); border-top-color: var(--vc-primary-strong); }
 .species-filter { margin-top: 22px; }
 .auth-page {
   min-height: calc(100vh - 72px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 480px);

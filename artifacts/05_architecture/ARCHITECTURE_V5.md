@@ -376,8 +376,8 @@ Every such change is recorded in the P06 log.
 | ID | Type | Description | Validation |
 |---|---|---|---|
 | P05-ASM-027 | ASSUMPTION | A ~154 MB first download and the classification time are acceptable for the demonstration on Chrome desktop and Android, after which the browser cache serves the files | Checked during implementation and in P07 (TD-43) |
-| P05-ASM-028 | ASSUMPTION | The current `@huggingface/transformers` release supports `zero-shot-image-classification` in the browser as documented; the exact version is unverified (npm not readable) | Step 0 records it |
-| P05-ASM-029 | ASSUMPTION | The ONNX Runtime WASM binaries may be fetched from a CDN by default; the host is unverified | P06 records the hosts observed |
+| P05-ASM-028 | ASSUMPTION | `@huggingface/transformers` supports browser `zero-shot-image-classification`; exact version is pinned to 4.3.2, but runtime classification remains unverified | Exact version and production build verified in P06; runtime classification remains for P07 |
+| P05-ASM-029 | ASSUMPTION | The build emits an ONNX Runtime WASM asset under the client static assets; the actual request host has not been observed in a browser | P06 build output; verify the request host in the P07 browser network panel |
 | P05-ASM-030 | ASSUMPTION | English prompts with Spanish outputs give better scores than Spanish prompts with this model | Tuning in P06/P07 |
 | P05-ASM-031 | PROPOSAL | If the download is too heavy, a smaller CLIP-style model supported by Transformers.js may replace it, keeping IF-048 and `labels.js` unchanged | Only if P05-RISK-027 materializes |
 | P05-ASM-032 | PROPOSAL | Pre-computing the text-prompt embeddings once (at build time) would let the client download only the vision part (about 89 MB in q8). Not planned for this sprint | Future optimization |

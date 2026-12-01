@@ -38,7 +38,7 @@ Todas requieren sesión de dueño.
 
 | Ruta | Vista | Uso e interacción |
 |---|---|---|
-| `/owner/home` | Buscar (`OwnerSearch`) | Al entrar muestra resultados reales de servicios para iniciar la exploración; permite buscar servicios o productos por texto y especie, con opción de búsqueda por voz. Se pueden abrir perfiles de proveedor o continuar a reservar un servicio. |
+| `/owner/home` | Buscar (`OwnerSearch`) | Al entrar muestra resultados reales de servicios para iniciar la exploración; permite buscar servicios o productos por texto, voz o foto, y filtrar por especie. Se pueden abrir perfiles de proveedor o continuar a reservar un servicio. |
 | `/owner/assistant` | Asistente (`OwnerAssistant`) | Consultar proveedores, servicios, precios, horarios y citas por texto o voz. Las respuestas se muestran como conversación; si el navegador admite síntesis de voz, se leen en voz alta. No sustituye una consulta veterinaria. |
 | `/owner/providers/:providerId` | Perfil público (`ProviderPublicProfile`) | Revisar información, servicios y productos publicados. El perfil ofrece enlaces de contacto a WhatsApp, Gmail y Google Maps cuando hay datos disponibles. Desde un servicio se continúa a agendar. |
 | `/owner/services/:serviceId/book` | Agendar cita (`BookAppointment`) | Revisar servicio, proveedor, especie, precio y modalidad; seleccionar una mascota compatible, el lugar cuando hay más de una modalidad, fecha y horario. Para atención a domicilio se indica dirección. Al confirmar se crea la cita y se vuelve a «Mis citas». Si el horario dejó de estar disponible, se informa y se recargan opciones. |
@@ -53,6 +53,10 @@ Todas requieren sesión de dueño.
 2. Buscar un proveedor o servicio y abrir su perfil si se quiere revisar más información.
 3. Elegir un servicio, mascota, modalidad, horario y, si aplica, dirección a domicilio.
 4. Confirmar y revisar la cita en «Mis citas»; desde allí, reprogramar cuando la cita sea elegible.
+
+### Búsqueda por foto
+
+En «Buscar», el botón de foto acepta imágenes JPEG, PNG o WebP de hasta 10 MB. La clasificación se ejecuta en el navegador con Transformers.js y se carga solo cuando se usa por primera vez; el navegador puede reutilizar en visitas posteriores los archivos del modelo. La foto se reduce a un máximo de 512 px por lado, no se guarda ni se envía, y solo el texto de búsqueda reconocido se consulta en la API existente. Si no se reconoce un producto, la búsqueda y sus filtros quedan intactos; se puede escribir o elegir otra foto.
 
 ## Vistas del proveedor
 
