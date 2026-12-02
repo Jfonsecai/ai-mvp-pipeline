@@ -1,14 +1,14 @@
 {
   "evaluation_version": "2.0",
-  "evaluation_issue": 4,
+  "evaluation_issue": 5,
   "iteration": 3,
-  "overall_verdict": "NEEDS_ITERATION",
-  "verdict_reason": "Release step pending: product ordering, the core of iteration 3, is verified in the repository but not available in Production (the five ordering switches are off; the decided PRIOR-013 is not applied). Production also lacks five code files and the lockfile fix. No new development is needed.",
-  "evaluation_date": "2026-12-02T04:07:32Z",
+  "overall_verdict": "READY_FOR_NEXT_STAGE",
+  "verdict_reason": "The release that held issue 4 is done and verified from outside the pipeline's reports: Production runs 4088139 (the verified code) with the five ordering switches on, the served bundle equals a clean rebuild, the smoke test passes 11 of 11, and npm audit on the deployed lockfile reports 0. No BLOCKER, CRITICAL or HIGH finding is open. Open items (CI not a gate, team-reported checks and no order placed on the hosted site, unmeasured model, one merge without a deployment) are disclosed verification and process gaps. The verdict is not production readiness for real users, model quality, adoption or business value.",
+  "evaluation_date": "2026-12-02T07:50:22Z",
   "evaluated_revision": {
-    "repository": "70c101a",
-    "repository_note": "dev; same application code as fa9bc71 (70c101a changed documents and a comment in .env.example)",
-    "production": "e8afed4"
+    "repository": "686d6b3",
+    "repository_note": "dev; code and configuration identical to 4088139 (differences only in README.md, docs/ and artifacts/)",
+    "production": "4088139"
   },
   "mvp_maturity": "PARTIALLY_VERIFIED",
   "requirements": {
@@ -22,13 +22,12 @@
     "partially_verified_note": "Behavior verified with a scripted classifier; real recognition quality is team-reported only.",
     "production": {
       "verified": 12,
-      "partially_verified": 3,
-      "partially_verified_ids": ["P01-MVP-015", "P01-MVP-016", "P01-MVP-017"],
+      "partially_verified": 4,
+      "partially_verified_ids": ["P01-MVP-009", "P01-MVP-015", "P01-MVP-016", "P01-MVP-017"],
       "not_verified": 0,
       "not_implemented": 0,
-      "not_active": 1,
-      "not_active_ids": ["P01-MVP-009"],
-      "not_active_note": "Code deployed; ordering switches off; routes answer 404 (observed 2026-12-02T04:07Z)."
+      "not_active": 0,
+      "partially_verified_note": "P01-MVP-009 (ordering): switches on and guards live (401), code identical to the tested revision, smoke 11/11; no order placed on the hosted site. The three photo capabilities: hosted model download and hosted run not observed."
     },
     "acceptance_criteria_iteration_3": {
       "in_scope": 44,
@@ -41,39 +40,50 @@
     "tests_passed": 813,
     "tests_failed": 0,
     "tests_skipped": 0,
-    "total_note": "813 = 322 QA node + 414 project + 41 QA browser iteration 3 + 22 QA browser iteration 2 + 14 project browser (P07 round 3).",
+    "total_note": "813 = 322 QA node + 414 project + 41 QA browser iteration 3 + 22 QA browser iteration 2 + 14 project browser; all five suites re-run by this evaluation on 2026-12-02 (same totals as P07 round 3, P08 and P09).",
     "rerun_by_evaluation": {
-      "date": "2026-12-01",
-      "project_suite": { "passed": 414, "failed": 0, "skipped": 0, "source": "evidence/p10_iter3_npm_test.txt" },
-      "qa_suite": { "passed": 322, "failed": 0, "skipped": 0, "todo": 0, "source": "evidence/p10_iter3_qa_node.txt" },
-      "browser_suites": "Not re-run by the evaluation; run by P08 (QA 22 and 41) and P09 (14) on the same application code."
+      "date": "2026-12-02",
+      "project_suite": { "passed": 414, "failed": 0, "skipped": 0, "source": "evidence/p10_iter3r_npm_test.txt" },
+      "qa_suite": { "passed": 322, "failed": 0, "skipped": 0, "todo": 0, "source": "evidence/p10_iter3r_qa_node.txt" },
+      "project_browser_suite": { "passed": 14, "failed": 0, "skipped": 0, "source": "evidence/p10_iter3r_project_playwright.txt" },
+      "qa_browser_iteration_3": { "passed": 41, "failed": 0, "skipped": 0, "source": "evidence/p10_iter3r_qa_browser_iteration3.txt" },
+      "qa_browser_iteration_2": { "passed": 22, "failed": 0, "skipped": 0, "source": "evidence/p10_iter3r_qa_browser_iteration2.txt" },
+      "build": { "result": "pass", "main_bundle": "index-DW5yKpFY.js", "source": "evidence/p10_iter3r_build.txt" }
     },
     "coverage_percent": 99.22,
-    "coverage_note": "Line coverage of src/** from both node suites, P07 round 3; branch 95.69, function 98.01; client not measured",
+    "coverage_note": "Line coverage of src/** from both node suites, P07 round 3, not re-measured here; branch 95.69, function 98.01; client not measured",
     "mutation_check": { "mutants": 17, "detected": 14, "survivors": 3, "survivor_note": "2 equivalent redundant guards in the ordering cancel; 1 unspecified tie rule in the visible check (OBS-202)." },
     "unresolved_blocker_defects": 0,
     "unresolved_critical_defects": 0,
-    "defects_iteration_3": { "found": 4, "resolved_in_repository": 4, "deployed_fix_pending": ["DEF-201", "DEF-202", "DEF-203", "DEF-204"] },
-    "model_testing_note": "The photo tests use a scripted classifier. The real CLIP model was not run by the pipeline; the team reports a good result without a record."
+    "defects_iteration_3": { "found": 4, "resolved_in_repository": 4, "deployed": ["DEF-201", "DEF-202", "DEF-203", "DEF-204"] },
+    "model_testing_note": "The photo tests use a scripted classifier. The real CLIP model was not run by the pipeline; the team reports a good result without a record. Model accuracy and load time: DATA_UNAVAILABLE."
   },
   "deployment": {
     "status": "READY_WITH_ASSUMPTIONS",
     "operational_verification": "PARTIALLY_VERIFIED",
     "p08_validation": "PASS_WITH_WARNINGS",
-    "deployed_revision": "e8afed4",
-    "deployed_at": "2026-12-02T00:02:01Z",
+    "deployed_revision": "4088139",
+    "deployment_id": 8218650280,
+    "deployed_at": "2026-12-02T06:39:30Z",
     "production_url": "https://vetcare-mvp.vercel.app",
-    "deployed_equals_verified_build": false,
-    "ordering_switches_on": false,
-    "session_features_observed": [],
-    "team_statement_deployed_with_ordering": "NOT_CONFIRMED",
-    "smoke_checks": { "passed": 8, "failed": 0, "skipped": 3, "skipped_ids": ["SMOKE-06", "SMOKE-10", "SMOKE-11"], "run_by_evaluator": "2026-12-02T04:07:32Z", "note": "SMOKE-10 and SMOKE-11 need SMOKE_EXPECT_ORDERING=1 and would fail until the ordering switches are on." },
-    "ci_on_deployed_commit": "success (build-and-test and smoke)",
+    "deployed_equals_verified_build": true,
+    "deployed_equals_verified_build_basis": "git diff of code and config between 4088139 and 686d6b3 is empty; the served main bundle index-DW5yKpFY.js has sha256 9aa8bdbe8b6ca6058f8f6b514e166da665826364196bef499566665a040412e9, equal to P08's clean rebuild",
+    "ordering_switches_on": true,
+    "session_features_observed": ["stock", "orders", "order_status", "order_cancel_owner", "order_cancel_provider"],
+    "ordering_routes_without_session": "401 (owner/orders, provider/orders, products/x/order-context)",
+    "team_statement_deployed_with_ordering": "CONFIRMED_FOR_CODE_AND_SWITCHES",
+    "smoke_checks": { "passed": 11, "failed": 0, "skipped": 0, "run_by_evaluator": "2026-12-02T07:50:22Z", "settings": "BASE_URL, APP_ORIGIN, SMOKE_REQUIRE_ALL=1, SMOKE_EXPECT_ORDERING=1", "workflow_run": 46826362874 },
+    "ci_on_deployed_commit": "success (build-and-test run 46826320229, finished 06:41:37Z; smoke success 06:39:45Z)",
+    "ci_finished_after_deployment": true,
     "ci_check_required_on_main": false,
     "failed_ci_commit_reached_production": "a34ac5b",
-    "known_vulnerabilities_in_production": { "critical": 1, "high": 2, "packages": ["cross-spawn 7.0.6", "react-router 7.18.4", "react-router-dom 7.18.4"], "fixed_in_repository": true, "exploitability": "assessed from usage by P08, not tested" },
+    "merge_without_deployment": "9bada51 (pull request #31); cause unknown",
+    "known_vulnerabilities_in_production": { "critical": 0, "high": 0, "source": "npm audit --omit=dev --package-lock-only on 4088139:package-lock.json, run by the evaluation; HEAD also 0" },
     "migration_003_on_neon": "TEAM_REPORTED",
-    "signed_in_production_use": "TEAM_REPORTED_PASSED_NO_RECORD"
+    "features_value_in_vercel": "TEAM_REPORTED",
+    "empty_features_kill_switch": "TEAM_REPORTED",
+    "signed_in_production_use": "TEAM_REPORTED_NO_RECORD",
+    "signed_in_order_on_hosted_site": "NOT_RUN"
   },
   "documentation": {
     "status": "VERIFIED",
@@ -81,8 +91,9 @@
     "p09_validation": "PASS_WITH_WARNINGS",
     "major_gaps": 0,
     "gap_notes": [
-      "Documentation describes the repository code and states that ordering is off in Production; those notes must be removed after the release",
-      "Docker demo stack not executed; FRONTEND_AUDIT.md dated 2026-11-19 not re-audited"
+      "Docker demo stack not executed; FRONTEND_AUDIT.md dated 2026-11-19 not re-audited",
+      "ARCHITECTURE_V5 section 15 still says the switches are off unless FEATURES lists them; the docs describe the production default (P09-DISC-209)",
+      "P07 summary still says iteration-3 features are not deployed (historical, P09-DISC-204)"
     ]
   },
   "success_criteria": {
@@ -96,14 +107,14 @@
     "partially_met_ids": ["P01-SUCCESS-007", "P01-SUCCESS-009", "P01-SUCCESS-010", "P01-SUCCESS-012", "P01-SUCCESS-013"],
     "production": {
       "met": 7,
-      "partially_met": 7,
-      "not_met": 1,
+      "partially_met": 8,
+      "not_met": 0,
       "unmeasured": 0,
       "met_ids": ["P01-SUCCESS-001", "P01-SUCCESS-002", "P01-SUCCESS-003", "P01-SUCCESS-004", "P01-SUCCESS-005", "P01-SUCCESS-006", "P01-SUCCESS-011"],
-      "partially_met_ids": ["P01-SUCCESS-007", "P01-SUCCESS-009", "P01-SUCCESS-010", "P01-SUCCESS-012", "P01-SUCCESS-013", "P01-SUCCESS-014", "P01-SUCCESS-015"],
-      "not_met_ids": ["P01-SUCCESS-008"]
+      "partially_met_ids": ["P01-SUCCESS-007", "P01-SUCCESS-008", "P01-SUCCESS-009", "P01-SUCCESS-010", "P01-SUCCESS-012", "P01-SUCCESS-013", "P01-SUCCESS-014", "P01-SUCCESS-015"],
+      "not_met_ids": []
     },
-    "note": "Counts are for the repository; the production block shows what users get today. P01-SUCCESS-008 (ordering) is met in the repository and not met in Production because the switches are off. The partially met criteria are verified in behavior; their real-user, real-voice or real-model part is team-reported only."
+    "note": "Counts are for the repository; the production block shows what users get today. P01-SUCCESS-008 (ordering) moved from NOT_MET to PARTIALLY_MET in Production: switches on and guards live, no order placed on the hosted site. The partially met criteria are verified in behavior; their real-user, real-voice, real-model or hosted-run part is team-reported or not observed."
   },
   "user_and_business_outcomes": {
     "status": "DATA_UNAVAILABLE",
@@ -114,27 +125,27 @@
   },
   "findings": {
     "blocker": 0,
-    "high": 1,
-    "medium": 5,
+    "high": 0,
+    "medium": 4,
     "low": 7,
     "open_ids": {
-      "high": ["EVAL-018"],
-      "medium": ["EVAL-012", "EVAL-013", "EVAL-007", "EVAL-014", "EVAL-019"],
-      "low": ["EVAL-008", "EVAL-015", "EVAL-016", "EVAL-011", "EVAL-017", "EVAL-020", "EVAL-006"]
+      "high": [],
+      "medium": ["EVAL-007", "EVAL-014", "EVAL-019", "EVAL-021"],
+      "low": ["EVAL-008", "EVAL-011", "EVAL-015", "EVAL-016", "EVAL-017", "EVAL-020", "EVAL-006"]
     },
-    "new_since_previous_issue": ["EVAL-018", "EVAL-019", "EVAL-020"],
-    "re_scoped_since_previous_issue": ["EVAL-012 (HIGH to MEDIUM)", "EVAL-013 (HIGH to MEDIUM)", "EVAL-014 (extended)"],
-    "resolved_or_closed_since_previous_issue": ["EVAL-002 (ordering implemented; its Production side is EVAL-018)", "EVAL-013 old scope (body-parser and qs resolved in Production)"]
+    "new_since_previous_issue": ["EVAL-021"],
+    "re_scoped_since_previous_issue": ["EVAL-007 (extended: CI finished after the deployment)", "EVAL-011 (extended: rollback hazard and kill-switch smoke)", "EVAL-014 (extended: FEATURES, empty FEATURES, no signed-in order on the hosted site)"],
+    "resolved_or_closed_since_previous_issue": ["EVAL-018 (ordering live in Production)", "EVAL-012 (Production equals the verified code)", "EVAL-013 (0 vulnerabilities on the deployed lockfile)"]
   },
   "limitations": [
-    "The evaluator did not sign in to Production; signed-in Production behavior rests on P08's code comparison and on team statements.",
-    "The three browser suites were not re-run by the evaluation; they ran in P08 and P09 on the same application code.",
-    "The photo tests use a scripted classifier; the real model, devices, browsers, a screen reader, the hosted model download and migration 003 on Neon are team-reported without records.",
-    "The Vercel and Neon dashboards were not inspected (FEATURES, migration state, rollback, Node version).",
-    "GitHub job logs and Vercel build logs are not public.",
-    "The team statement that ordering is already deployed could not be confirmed; a deployment outside the vetcare-mvp.vercel.app domain would not be visible to the evaluation.",
+    "The evaluator did not sign in to Production and created no account or order there; no signed-in order on the hosted site was run by anyone with a record.",
+    "The photo tests use a scripted classifier; the real model, devices, browsers, a screen reader, the hosted model download, migration 003 on Neon, FEATURES in Vercel and the empty FEATURES kill switch are team-reported without records.",
+    "The Vercel and Neon dashboards were not inspected (FEATURES, migration state, rollback, Node version, why 9bada51 was not deployed).",
+    "GitHub job logs and Vercel build logs are not public; only step conclusions and timestamps were read.",
+    "Model accuracy and first-load time were not measured.",
     "No real-user or business metrics exist.",
-    "P07 to P10 were produced by the same AI session; conclusions rely on external evidence (GitHub API, live HTTP, the evaluator's own test runs, git comparisons)."
+    "P07 to P10 were produced by the same AI session; conclusions rely on external evidence (GitHub API, live HTTP, bundle hash, the evaluator's own test and audit runs, git comparisons).",
+    "The tests ran on one machine against a disposable local PostgreSQL."
   ],
   "evidence_sources": [
     "artifacts/00_context/PROJECT_CONTEXT_V4.md",
@@ -142,8 +153,6 @@
     "artifacts/01_discovery/PRODUCT_VISION_V5_ITERATION2.md",
     "artifacts/01_discovery/PRODUCT_VISION_V6_ITERATION3.md",
     "artifacts/02_requirements/REQUIREMENTS_V5.md",
-    "artifacts/05_architecture/ARCHITECTURE_V3.md",
-    "artifacts/05_architecture/ARCHITECTURE_V4.md",
     "artifacts/05_architecture/ARCHITECTURE_V5.md",
     "artifacts/06_implementation/IMPLEMENTATION_INDEX.md",
     "artifacts/07_qa/TEST_EXECUTION_REPORT_V3.md",
@@ -151,15 +160,20 @@
     "artifacts/07_qa/BUG_FIX_REPORT_V3.md",
     "artifacts/07_qa/test_execution_summary_v3.json",
     "artifacts/08_deployment/DEPLOYMENT.md",
-    "artifacts/08_deployment/DEPLOYMENT_VALIDATION_V4.md",
-    "artifacts/08_deployment/evidence/p08_iter3_npm_audit.txt",
-    "artifacts/08_deployment/evidence/p08_iter3_post_release_check.txt",
-    "artifacts/08_deployment/evidence/p08_iter3_github_history.txt",
+    "artifacts/08_deployment/DEPLOYMENT_VALIDATION_V5.md",
+    "artifacts/08_deployment/evidence/p08_iter3_release_live_checks.txt",
+    "artifacts/08_deployment/evidence/p08_iter3_release_smoke_production.txt",
+    "artifacts/08_deployment/evidence/p08_iter3_release_github_history.txt",
+    "artifacts/08_deployment/evidence/p08_iter3_release_revision_check.txt",
     "artifacts/09_documentation/DOCUMENTATION_REPORT.md",
-    "artifacts/09_documentation/DOCUMENTATION_VALIDATION_V4.md",
-    "artifacts/10_evaluation/evidence/p10_iter3_live_checks.txt",
-    "artifacts/10_evaluation/evidence/p10_iter3_npm_test.txt",
-    "artifacts/10_evaluation/evidence/p10_iter3_qa_node.txt",
+    "artifacts/09_documentation/DOCUMENTATION_VALIDATION_V5.md",
+    "artifacts/10_evaluation/evidence/p10_iter3r_live_checks.txt",
+    "artifacts/10_evaluation/evidence/p10_iter3r_build.txt",
+    "artifacts/10_evaluation/evidence/p10_iter3r_npm_test.txt",
+    "artifacts/10_evaluation/evidence/p10_iter3r_qa_node.txt",
+    "artifacts/10_evaluation/evidence/p10_iter3r_project_playwright.txt",
+    "artifacts/10_evaluation/evidence/p10_iter3r_qa_browser_iteration3.txt",
+    "artifacts/10_evaluation/evidence/p10_iter3r_qa_browser_iteration2.txt",
     "README.md",
     "docs/REQUIREMENTS_COVERAGE.md",
     "docs/KNOWN_LIMITATIONS.md"

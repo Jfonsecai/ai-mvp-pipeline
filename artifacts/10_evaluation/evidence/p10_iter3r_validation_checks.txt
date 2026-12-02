@@ -1,0 +1,204 @@
+# P10 iteration 3 re-run validator checks, 2026-12-02T07:55:13Z
+## 1. files
+OK   exists MVP_EVALUATION.md
+OK   exists eval_metrics.json
+OK   exists MVP_EVALUATION_V4.md
+OK   exists eval_metrics_v4.json
+OK   exists MVP_EVALUATION_V3.md
+OK   exists P10_VALIDATION_V3.md
+OK   V4 archive equals the previous issue 4 (header says Issue 4)
+OK   JSON v4 archive says issue 4
+## 2. JSON
+OK   JSON parses
+OK   top-level field evaluation_version
+OK   top-level field overall_verdict
+OK   top-level field evaluation_date
+OK   top-level field mvp_maturity
+OK   top-level field requirements
+OK   top-level field testing
+OK   top-level field deployment
+OK   top-level field documentation
+OK   top-level field success_criteria
+OK   top-level field user_and_business_outcomes
+OK   top-level field findings
+OK   top-level field limitations
+OK   top-level field evidence_sources
+OK   verdict allowed
+OK   ISO date
+OK   requirements sum 16
+OK   production requirements sum 16
+OK   production partial ids count
+OK   success sum 15
+OK   met ids count
+OK   production success sum 15
+OK   production id lists
+OK   all 15 ids in production lists
+OK   findings lists = counts
+## 3. test totals in JSON vs evidence files
+{'project': (414, 0, 0, '0'), 'qa_node': (322, 0, 0, '0'), 'pw_project': (14, 0, 0, '0'), 'qa3': (41, 0, 0, '0'), 'qa2': (22, 0, 0, '0')}
+OK   project = 414 passed, 0 failed, 0 skipped, exit 0
+OK   qa_node = 322 passed, 0 failed, 0 skipped, exit 0
+OK   pw_project = 14 passed, 0 failed, 0 skipped, exit 0
+OK   qa3 = 41 passed, 0 failed, 0 skipped, exit 0
+OK   qa2 = 22 passed, 0 failed, 0 skipped, exit 0
+OK   sum = 813
+OK   JSON per-suite numbers
+OK   build exit 0
+## 4. report vs JSON
+OK   report names the same verdict
+OK   report §10 verdict line
+OK   open finding row in report EVAL-007
+OK     priority MEDIUM in report EVAL-007
+OK   open finding row in report EVAL-014
+OK     priority MEDIUM in report EVAL-014
+OK   open finding row in report EVAL-019
+OK     priority MEDIUM in report EVAL-019
+OK   open finding row in report EVAL-021
+OK     priority MEDIUM in report EVAL-021
+OK   open finding row in report EVAL-008
+OK     priority LOW in report EVAL-008
+OK   open finding row in report EVAL-011
+OK     priority LOW in report EVAL-011
+OK   open finding row in report EVAL-015
+OK     priority LOW in report EVAL-015
+OK   open finding row in report EVAL-016
+OK     priority LOW in report EVAL-016
+OK   open finding row in report EVAL-017
+OK     priority LOW in report EVAL-017
+OK   open finding row in report EVAL-020
+OK     priority LOW in report EVAL-020
+OK   open finding row in report EVAL-006
+OK     priority LOW in report EVAL-006
+OK   report open-finding rows = JSON count
+OK   closed in report EVAL-018
+OK   closed in report EVAL-012
+OK   closed in report EVAL-013
+OK   finding IDs 001-021 all accounted (open, closed, earlier)
+OK   report Production capabilities totals row
+OK   report Repository capabilities totals row
+OK   report success Repository row
+OK   report success Production row
+OK   16 capability rows
+capability table counts: production verified/partial = 12 4 ; repository verified/partial = 14 2
+OK   production counts from table = JSON
+OK   repository counts from table = JSON
+OK   15 success rows
+success table: repo met/partial 10 5 ; production met/partial 7 8
+OK   success table counts = JSON
+OK   prod met id in table P01-SUCCESS-001
+OK   prod met id in table P01-SUCCESS-002
+OK   prod met id in table P01-SUCCESS-003
+OK   prod met id in table P01-SUCCESS-004
+OK   prod met id in table P01-SUCCESS-005
+OK   prod met id in table P01-SUCCESS-006
+OK   prod partial id in table P01-SUCCESS-007
+OK   prod partial id in table P01-SUCCESS-008
+OK   prod partial id in table P01-SUCCESS-009
+OK   prod partial id in table P01-SUCCESS-010
+OK   prod met id in table P01-SUCCESS-011
+OK   prod partial id in table P01-SUCCESS-012
+OK   prod partial id in table P01-SUCCESS-013
+OK   prod partial id in table P01-SUCCESS-014
+OK   prod partial id in table P01-SUCCESS-015
+## 5. evidence claims in the report
+OK   deployment 8218650280 = 4088139 at 06:39:30Z
+OK   deployment status success 06:39:31Z
+OK   smoke 06:39:37-06:39:45
+OK   CI 06:39:16-06:41:37
+OK   features in /api/session
+OK   owner/orders 401
+OK   provider/orders 401
+OK   order-context 401
+OK   bundle hash
+OK   smoke 11/11
+OK   branch protection off
+OK   Hacer pedido once
+OK   Confirmar pedido zero
+OK   npm audit both lockfiles = 0
+OK   9bada51 has no deployments
+OK   code diff 4088139..HEAD empty
+OK   local build bundle sha256 = served
+OK   local build bundle bytes 433799
+OK   P08 id exists P08-RISK-002
+OK   P08 id exists P08-RISK-010
+OK   P08 id exists P08-RISK-011
+OK   P08 id exists P08-RISK-012
+OK   P08 id exists P08-RISK-015
+OK   P08 id exists VAL-201
+OK   P08 id exists VAL-204
+OK   P08 id exists VAL-205
+OK   P08 id exists VAL-206
+OK   P08 id exists VAL-207
+OK   P08 id exists VAL-210
+OK   P08 id exists VAL-211
+OK   P08 id exists VAL-212
+OK   P08 id exists VAL-213
+OK   P09 id exists P09-DISC-201
+OK   P09 id exists P09-DISC-204
+OK   P09 id exists P09-DISC-206
+OK   P09 id exists P09-DISC-207
+OK   P09 id exists P09-DISC-208
+OK   P09 id exists P09-DISC-209
+OK   P09 id exists P09-LIMIT-203
+OK   defect id in summary DEF-201
+OK   defect id in summary DEF-202
+OK   defect id in summary DEF-203
+OK   defect id in summary DEF-204
+## 6. evidence paths named in JSON and report exist
+OK   path exists artifacts/00_context/PROJECT_CONTEXT_V4.md
+OK   path exists artifacts/01_discovery/PRODUCT_VISION_V4.md
+OK   path exists artifacts/01_discovery/PRODUCT_VISION_V5_ITERATION2.md
+OK   path exists artifacts/01_discovery/PRODUCT_VISION_V6_ITERATION3.md
+OK   path exists artifacts/02_requirements/REQUIREMENTS_V5.md
+OK   path exists artifacts/05_architecture/ARCHITECTURE_V5.md
+OK   path exists artifacts/06_implementation/IMPLEMENTATION_INDEX.md
+OK   path exists artifacts/07_qa/TEST_EXECUTION_REPORT_V3.md
+OK   path exists artifacts/07_qa/TEST_ANALYSIS_REPORT_V3.md
+OK   path exists artifacts/07_qa/BUG_FIX_REPORT_V3.md
+OK   path exists artifacts/07_qa/test_execution_summary_v3.json
+OK   path exists artifacts/08_deployment/DEPLOYMENT.md
+OK   path exists artifacts/08_deployment/DEPLOYMENT_VALIDATION_V5.md
+OK   path exists artifacts/08_deployment/evidence/p08_iter3_release_live_checks.txt
+OK   path exists artifacts/08_deployment/evidence/p08_iter3_release_smoke_production.txt
+OK   path exists artifacts/08_deployment/evidence/p08_iter3_release_github_history.txt
+OK   path exists artifacts/08_deployment/evidence/p08_iter3_release_revision_check.txt
+OK   path exists artifacts/09_documentation/DOCUMENTATION_REPORT.md
+OK   path exists artifacts/09_documentation/DOCUMENTATION_VALIDATION_V5.md
+OK   path exists artifacts/10_evaluation/evidence/p10_iter3r_live_checks.txt
+OK   path exists artifacts/10_evaluation/evidence/p10_iter3r_build.txt
+OK   path exists artifacts/10_evaluation/evidence/p10_iter3r_npm_test.txt
+OK   path exists artifacts/10_evaluation/evidence/p10_iter3r_qa_node.txt
+OK   path exists artifacts/10_evaluation/evidence/p10_iter3r_project_playwright.txt
+OK   path exists artifacts/10_evaluation/evidence/p10_iter3r_qa_browser_iteration3.txt
+OK   path exists artifacts/10_evaluation/evidence/p10_iter3r_qa_browser_iteration2.txt
+OK   path exists README.md
+OK   path exists docs/REQUIREMENTS_COVERAGE.md
+OK   path exists docs/KNOWN_LIMITATIONS.md
+OK   report evidence file exists p10_iter3r_build.txt
+OK   report evidence file exists p10_iter3r_live_checks.txt
+OK   report evidence file exists p10_iter3r_npm_test.txt
+OK   report evidence file exists p10_iter3r_project_playwright.txt
+OK   report evidence file exists p10_iter3r_qa_browser_iteration2.txt
+OK   report evidence file exists p10_iter3r_qa_browser_iteration3.txt
+OK   report evidence file exists p10_iter3r_qa_node.txt
+## 7. nothing invented
+OK   no accuracy percentage claimed for the model
+OK   JSON has no zero standing for unknown model accuracy
+OK   report says no order was placed on the hosted site
+## 8. git state
+ M artifacts/10_evaluation/MVP_EVALUATION.md
+ M artifacts/10_evaluation/eval_metrics.json
+?? artifacts/10_evaluation/MVP_EVALUATION_V4.md
+?? artifacts/10_evaluation/eval_metrics_v4.json
+?? artifacts/10_evaluation/evidence/p10_iter3r_build.txt
+?? artifacts/10_evaluation/evidence/p10_iter3r_live_checks.txt
+?? artifacts/10_evaluation/evidence/p10_iter3r_marker.txt
+?? artifacts/10_evaluation/evidence/p10_iter3r_npm_test.txt
+?? artifacts/10_evaluation/evidence/p10_iter3r_project_playwright.txt
+?? artifacts/10_evaluation/evidence/p10_iter3r_qa_browser_iteration2.txt
+?? artifacts/10_evaluation/evidence/p10_iter3r_qa_browser_iteration3.txt
+?? artifacts/10_evaluation/evidence/p10_iter3r_qa_node.txt
+?? artifacts/10_evaluation/evidence/p10_iter3r_validation_checks.txt
+
+
+SUMMARY: 176 OK, 0 FAIL
