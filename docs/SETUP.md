@@ -27,7 +27,7 @@ Los nombres siguientes aparecen en `.env.example`, configuración y/o código:
 | APP_ORIGIN | Sí para solicitudes mutantes | Origen del cliente permitido por el control de origen. |
 | DATABASE_URL | No para iniciar; sí para acceso a datos | Conexión PostgreSQL de runtime. |
 | DATABASE_URL_UNPOOLED | Para migraciones | Conexión directa usada por el migrador. |
-| FEATURES | No | Interruptores de pedidos, separados por comas: `stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`. Vacío desactiva todos; un nombre desconocido detiene la aplicación al arrancar. Decisión del equipo (PRIOR-013, 2026-12-01): los cinco activos en producción; véase «Despliegue y verificación» para el orden de los pasos. |
+| FEATURES | No | Interruptores de pedidos, separados por comas: `stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`. Sin definir: en producción quedan los cinco activos (PRIOR-013, 2026-12-01) y fuera de producción ninguno. Con una lista, solo esos; vacío (`FEATURES=`) desactiva todos y sirve de interruptor de emergencia. Un nombre desconocido detiene la aplicación al arrancar. |
 | SESSION_IDLE_MINUTES | No | Límite de inactividad; valor de ejemplo/default 60. |
 | SESSION_ABSOLUTE_HOURS | No | Duración absoluta; valor de ejemplo/default 12. |
 | PORT | No | Puerto del servidor local; ejemplo 3000. |
@@ -90,17 +90,15 @@ P08 de la iteración 3 (2026-12-01) verificó el despliegue. El detalle completo
 
 - **Dónde:** Vercel (cliente estático y una función para la API Express) y PostgreSQL en Neon. El dominio de producción es https://vetcare-mvp.vercel.app. Las URL únicas de cada despliegue están protegidas por la autenticación de Vercel; el dominio público no. El modelo de las fotos lo descarga el navegador desde Hugging Face, no desde Vercel.
 - **Cómo:** la integración Git de Vercel construye y despliega cada push (producción para `main`, vista previa para las demás ramas) con la configuración de `vercel.json` (`builds` y `routes`). No se usa Docker. GitHub Actions ejecuta la integración continua (`.github/workflows/ci.yml`: instalación, build, pruebas del proyecto, de navegador y de QA de Node) y, tras cada despliegue de producción exitoso, el smoke test (`.github/workflows/post-deploy-smoke.yml`).
-- **Variables de Vercel (por entorno):** `APP_ORIGIN` (obligatoria; debe ser exactamente el origen público), `DATABASE_URL` (la inyecta la integración de Neon), `FEATURES` y opcionalmente las dos variables de sesión. `DATABASE_URL_UNPOOLED` solo se usa para migraciones desde una máquina controlada; no la guarde en GitHub ni en el build de Vercel.
+- **Variables de Vercel (por entorno):** `APP_ORIGIN` (obligatoria; debe ser exactamente el origen público), `DATABASE_URL` (la inyecta la integración de Neon), opcionalmente `FEATURES` (no hace falta definirla: en producción, sin definir, los pedidos quedan activos) y opcionalmente las dos variables de sesión. `DATABASE_URL_UNPOOLED` solo se usa para migraciones desde una máquina controlada; no la guarde en GitHub ni en el build de Vercel.
 - **Migraciones:** no forman parte del despliegue; se aplican a mano, antes de la publicación que las necesite, con `npm run migrate:status` y `npm run migrate`. La iteración 3 no agrega ninguna.
 
 **Estado verificado.** Producción corre `e8afed4` de `main` (2026-12-02 00:02 UTC): CI y despliegue exitosos, smoke test del pipeline en verde y cliente idéntico al build de ese commit. **Los pedidos están apagados**: `FEATURES` no incluye sus interruptores y las rutas responden 404 (observado el 2026-12-02 03:22 UTC).
 
-**Activar los pedidos en producción (PRIOR-013), en este orden:**
-1. Publicar el código de este repositorio en `main`. El código desplegado hoy **no arranca** si `FEATURES` tiene un interruptor de pedidos. El smoke test del primer despliegue fallará en SMOKE-10; es esperado.
-2. En Vercel, poner `FEATURES=stock,orders,order_status,order_cancel_owner,order_cancel_provider` en el entorno Production.
-3. Volver a desplegar Production (Vercel aplica las variables solo a despliegues nuevos). El smoke test debe pasar sus 11 comprobaciones.
-
-Para volver atrás, vacíe `FEATURES` **antes** de revertir a una versión anterior a este cambio. Los pasos 1 a 3 no estaban aplicados cuando se escribió esta guía.
+**Activar los pedidos en producción (PRIOR-013).** Con el código de este repositorio basta publicarlo en `main`: sin `FEATURES` definida, producción arranca con los cinco interruptores activos (2026-12-02; antes había que definirla en Vercel). El smoke test del despliegue debe pasar sus 11 comprobaciones.
+- No defina `FEATURES` en Vercel salvo que quiera una lista distinta o apagar los pedidos (`FEATURES=` vacía).
+- El código anterior a este cambio (`e8afed4`) **no arranca** si `FEATURES` tiene un interruptor de pedidos. Para volver a una versión anterior, deje `FEATURES` sin definir.
+- Hasta que este cambio llegue a `main` y se despliegue, los pasos anteriores no estaban aplicados cuando se escribió esta guía.
 
 Aún pendiente:
 - la comprobación de CI no es obligatoria para publicar en `main` (riesgo aceptado por el equipo);

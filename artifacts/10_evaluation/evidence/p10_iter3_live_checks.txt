@@ -1,0 +1,64 @@
+# P10 iteration 3 live checks (read-only) 2026-12-02T04:07:32Z
+## branch heads
+main   "sha": "e8afed403fb894b6942b0bc2c22288813702aaf0",
+dev   "sha": "70c101a219c5b49fef3444d2efa3be51d0895a23",
+## local
+70c101a
+dev
+## production deployments (latest 4)
+    "id": 8212262423,	    "created_at": "2026-12-02T00:02:01Z",	      "id": 35613825,
+    "sha": "e8afed403fb894b6942b0bc2c22288813702aaf0",	    "id": 8211856867,	    "created_at": "2026-12-01T23:39:18Z",
+      "id": 35613825,	    "sha": "a34ac5baa5984f0129ffd33accb88ac073f4b367",	    "id": 8204742595,
+    "created_at": "2026-12-01T18:26:47Z",	      "id": 35613825,	    "sha": "d0d0866dcc931ce11615888966f2da47b894e31c",
+    "id": 8161918726,	    "created_at": "2026-11-30T09:32:11Z",	      "id": 35613825,
+    "sha": "d38623342b3ae382ec33128b5df0a164f18cdf62",		
+## branch protection main
+{
+  "message": "Requires authentication",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "401"
+}
+## check runs on e8afed4
+      "name": "smoke",	      "conclusion": "success",
+        "name": "GitHub Actions",	      "name": "build-and-test",
+      "conclusion": "success",	        "name": "GitHub Actions",
+## workflow runs (main, latest 5)
+      "name": "Post-deploy smoke test",	      "head_sha": "e8afed403fb894b6942b0bc2c22288813702aaf0",	      "event": "deployment_status",	      "conclusion": "success",
+          "name": "Casaviejas",	          "name": "GitHub",	        "name": "ai-mvp-pipeline",	        "name": "ai-mvp-pipeline",
+      "name": "CI",	      "head_sha": "e8afed403fb894b6942b0bc2c22288813702aaf0",	      "event": "push",	      "conclusion": "success",
+          "name": "Casaviejas",	          "name": "GitHub",	        "name": "ai-mvp-pipeline",	        "name": "ai-mvp-pipeline",
+      "name": "Post-deploy smoke test",	      "head_sha": "a34ac5baa5984f0129ffd33accb88ac073f4b367",	      "event": "deployment_status",	      "conclusion": "success",
+          "name": "Casaviejas",	          "name": "GitHub",	        "name": "ai-mvp-pipeline",	        "name": "ai-mvp-pipeline",
+      "name": "CI",	      "head_sha": "a34ac5baa5984f0129ffd33accb88ac073f4b367",	      "event": "push",	      "conclusion": "failure",
+          "name": "Casaviejas",	          "name": "GitHub",	        "name": "ai-mvp-pipeline",	        "name": "ai-mvp-pipeline",
+      "name": "Post-deploy smoke test",	      "head_sha": "d0d0866dcc931ce11615888966f2da47b894e31c",	      "event": "deployment_status",	      "conclusion": "failure",
+          "name": "David Santiago Guerrero",	          "name": "GitHub",	        "name": "ai-mvp-pipeline",	        "name": "ai-mvp-pipeline",
+## served client
+assets/index-lyHl6AeS.css
+assets/index-z5Mpbjwl.js
+## smoke (current script, no APP_ORIGIN, ordering expectation unset)
+PASS SMOKE-01 GET /api/health answers {"status":"ok"} (the function runs and /api is routed)
+PASS SMOKE-02 GET /api/health/db reaches PostgreSQL through DATABASE_URL
+PASS SMOKE-03 GET /api/session answers state "none" without a cookie and is not cacheable
+PASS SMOKE-04 a protected route without a session answers UNAUTHENTICATED (guards are live)
+PASS SMOKE-05 a state-changing request from a foreign origin is refused (CR-021)
+SKIP SMOKE-06 sign-in with unknown credentials answers INVALID_CREDENTIALS (Argon2 and database path; needs APP_ORIGIN)
+SKIP SMOKE-10 the ordering switch "orders" is on: GET /api/owner/orders and /api/provider/orders answer UNAUTHENTICATED, not NOT_FOUND (needs SMOKE_EXPECT_ORDERING=1)
+SKIP SMOKE-11 the switches stock, order_status, order_cancel_owner and order_cancel_provider are on (needs SMOKE_EXPECT_ORDERING=1 and APP_ORIGIN)
+PASS SMOKE-07 GET / serves the client entry page from public/
+PASS SMOKE-08 a client deep link returns the entry page (SPA rewrite, P05-ASM-012)
+PASS SMOKE-09 an unknown /api path stays a JSON NOT_FOUND and is not rewritten to the client
+8 passed, 0 failed, 3 skipped (not verified) against https://vetcare-mvp.vercel.app
+exit 0
+## ordering/photo-related routes without session
+/api/owner/orders -> {"code":"NOT_FOUND"} [404]
+/api/provider/orders -> {"code":"NOT_FOUND"} [404]
+/api/products/x/order-context -> {"code":"NOT_FOUND"} [404]
+/api/search -> {"code":"UNAUTHENTICATED"} [401]
+/api/owner/pets -> {"code":"UNAUTHENTICATED"} [401]
+/api/assistant/messages -> {"code":"NOT_FOUND"} [404]
+## session features
+{"state":"none","features":[]}
+## wasm asset served?
+## npm audit (omit dev) on working lockfile
+found 0 vulnerabilities

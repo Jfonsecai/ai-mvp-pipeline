@@ -1,75 +1,78 @@
 {
   "evaluation_version": "2.0",
-  "evaluation_issue": 3,
-  "iteration": 2,
+  "evaluation_issue": 4,
+  "iteration": 3,
   "overall_verdict": "NEEDS_ITERATION",
-  "verdict_reason": "Release step pending: the verified build is not deployed and Production carries a known high-severity dependency vulnerability (EVAL-012, EVAL-013). Scope of iteration 2 is complete.",
-  "evaluation_date": "2026-11-30T08:15:51Z",
+  "verdict_reason": "Release step pending: product ordering, the core of iteration 3, is verified in the repository but not available in Production (the five ordering switches are off; the decided PRIOR-013 is not applied). Production also lacks five code files and the lockfile fix. No new development is needed.",
+  "evaluation_date": "2026-12-02T04:07:32Z",
   "evaluated_revision": {
-    "repository": "12b2e56",
-    "repository_note": "dev; same application code as 4820855 verified by P07 and P09",
-    "production": "9251e2c"
+    "repository": "70c101a",
+    "repository_note": "dev; same application code as fa9bc71 (70c101a changed documents and a comment in .env.example)",
+    "production": "e8afed4"
   },
   "mvp_maturity": "PARTIALLY_VERIFIED",
   "requirements": {
-    "unit": "MVP capabilities P01-MVP-001 to P01-MVP-014 without the retired P01-MVP-004",
-    "total": 13,
-    "verified": 12,
-    "partially_verified": 0,
+    "unit": "MVP capabilities P01-MVP-001 to P01-MVP-017 without the retired P01-MVP-004; ordering counted once (P01-MVP-009, brought back by P01-MVP-018)",
+    "total": 16,
+    "verified": 14,
+    "partially_verified": 2,
     "not_verified": 0,
-    "not_implemented": 1,
-    "not_implemented_ids": ["P01-MVP-009"],
-    "not_implemented_note": "Product ordering, explicitly deferred by TD-29 (P01-OOS-016)",
+    "not_implemented": 0,
+    "partially_verified_ids": ["P01-MVP-015", "P01-MVP-016"],
+    "partially_verified_note": "Behavior verified with a scripted classifier; real recognition quality is team-reported only.",
     "production": {
-      "verified": 10,
-      "partially_verified": 2,
-      "partially_verified_ids": ["P01-MVP-001", "P01-MVP-012"],
+      "verified": 12,
+      "partially_verified": 3,
+      "partially_verified_ids": ["P01-MVP-015", "P01-MVP-016", "P01-MVP-017"],
       "not_verified": 0,
-      "not_implemented": 1
+      "not_implemented": 0,
+      "not_active": 1,
+      "not_active_ids": ["P01-MVP-009"],
+      "not_active_note": "Code deployed; ordering switches off; routes answer 404 (observed 2026-12-02T04:07Z)."
     },
-    "acceptance_criteria_iteration_2": {
-      "in_scope": 75,
-      "with_passing_evidence": 75,
-      "data_level_only": ["AC-085"]
+    "acceptance_criteria_iteration_3": {
+      "in_scope": 44,
+      "with_passing_evidence": 44,
+      "depend_on_real_model": ["AC-161", "AC-163", "AC-167", "AC-169", "AC-173", "AC-174", "AC-175", "AC-177", "AC-181"]
     }
   },
   "testing": {
     "execution_status": "VERIFIED",
-    "tests_passed": 598,
+    "tests_passed": 813,
     "tests_failed": 0,
     "tests_skipped": 0,
-    "project_suite": { "passed": 321, "failed": 0, "skipped": 0, "source": "P09 execution 2026-11-30" },
-    "qa_suite": { "passed": 241, "failed": 0, "skipped": 0, "todo": 0, "source": "P09 execution 2026-11-30" },
-    "project_browser_suite": { "passed": 14, "failed": 0, "source": "P09 execution 2026-11-30" },
-    "qa_browser_suite": { "passed": 22, "failed": 0, "source": "P07 execution 2026-11-30" },
-    "deployed_revision": {
-      "project_suite": { "passed": 301, "failed": 0 },
-      "qa_suite_of_that_revision": { "passed": 143, "failed": 0 },
-      "current_qa_suite_against_it": { "passed": 235, "failed": 6, "failure_cause": "behavior changed on dev after 9251e2c (CR-P06-002, DEF-103 rule, V4 phrase reading)" },
-      "ci_run": "42907160509 success"
+    "total_note": "813 = 322 QA node + 414 project + 41 QA browser iteration 3 + 22 QA browser iteration 2 + 14 project browser (P07 round 3).",
+    "rerun_by_evaluation": {
+      "date": "2026-12-01",
+      "project_suite": { "passed": 414, "failed": 0, "skipped": 0, "source": "evidence/p10_iter3_npm_test.txt" },
+      "qa_suite": { "passed": 322, "failed": 0, "skipped": 0, "todo": 0, "source": "evidence/p10_iter3_qa_node.txt" },
+      "browser_suites": "Not re-run by the evaluation; run by P08 (QA 22 and 41) and P09 (14) on the same application code."
     },
-    "coverage_percent": 99.16,
-    "coverage_note": "Line coverage of src/** from both node suites, P07 round 3; branch 95.38, function 97.87; client not measured",
-    "mutation_check": { "mutants": 6, "detected": 6 },
+    "coverage_percent": 99.22,
+    "coverage_note": "Line coverage of src/** from both node suites, P07 round 3; branch 95.69, function 98.01; client not measured",
+    "mutation_check": { "mutants": 17, "detected": 14, "survivors": 3, "survivor_note": "2 equivalent redundant guards in the ordering cancel; 1 unspecified tie rule in the visible check (OBS-202)." },
     "unresolved_blocker_defects": 0,
     "unresolved_critical_defects": 0,
-    "defects_iteration_2": { "found": 3, "resolved_in_repository": 3, "deployed_fix_pending": ["DEF-103"] },
-    "speech_testing_note": "Browser speech APIs replaced by deterministic fakes; real recognition and voices are team-reported only"
+    "defects_iteration_3": { "found": 4, "resolved_in_repository": 4, "deployed_fix_pending": ["DEF-201", "DEF-202", "DEF-203", "DEF-204"] },
+    "model_testing_note": "The photo tests use a scripted classifier. The real CLIP model was not run by the pipeline; the team reports a good result without a record."
   },
   "deployment": {
     "status": "READY_WITH_ASSUMPTIONS",
     "operational_verification": "PARTIALLY_VERIFIED",
     "p08_validation": "PASS_WITH_WARNINGS",
-    "deployed_revision": "9251e2c",
-    "deployed_at": "2026-11-10T21:40:40Z",
+    "deployed_revision": "e8afed4",
+    "deployed_at": "2026-12-02T00:02:01Z",
     "production_url": "https://vetcare-mvp.vercel.app",
     "deployed_equals_verified_build": false,
-    "smoke_checks": { "passed": 9, "failed": 0, "skipped": 0, "run_by_evaluator": "2026-11-30T08:15:51Z" },
-    "iteration_2_routes_live": true,
-    "client_assets_match_rebuild": true,
+    "ordering_switches_on": false,
+    "session_features_observed": [],
+    "team_statement_deployed_with_ordering": "NOT_CONFIRMED",
+    "smoke_checks": { "passed": 8, "failed": 0, "skipped": 3, "skipped_ids": ["SMOKE-06", "SMOKE-10", "SMOKE-11"], "run_by_evaluator": "2026-12-02T04:07:32Z", "note": "SMOKE-10 and SMOKE-11 need SMOKE_EXPECT_ORDERING=1 and would fail until the ordering switches are on." },
+    "ci_on_deployed_commit": "success (build-and-test and smoke)",
     "ci_check_required_on_main": false,
-    "known_vulnerabilities_in_production": { "high": 1, "moderate": 1, "packages": ["body-parser 2.3.0", "qs 6.16.0"], "fixed_on_dev": true },
-    "migration_002_on_neon": "TEAM_REPORTED",
+    "failed_ci_commit_reached_production": "a34ac5b",
+    "known_vulnerabilities_in_production": { "critical": 1, "high": 2, "packages": ["cross-spawn 7.0.6", "react-router 7.18.4", "react-router-dom 7.18.4"], "fixed_in_repository": true, "exploitability": "assessed from usage by P08, not tested" },
+    "migration_003_on_neon": "TEAM_REPORTED",
     "signed_in_production_use": "TEAM_REPORTED_PASSED_NO_RECORD"
   },
   "documentation": {
@@ -78,71 +81,85 @@
     "p09_validation": "PASS_WITH_WARNINGS",
     "major_gaps": 0,
     "gap_notes": [
-      "Documentation describes the repository code; Production differences are stated as notes that must be removed when dev is released",
+      "Documentation describes the repository code and states that ordering is off in Production; those notes must be removed after the release",
       "Docker demo stack not executed; FRONTEND_AUDIT.md dated 2026-11-19 not re-audited"
     ]
   },
   "success_criteria": {
-    "unit": "P01-SUCCESS-001 to P01-SUCCESS-011",
-    "total": 11,
-    "met": 7,
-    "partially_met": 3,
-    "not_met": 1,
+    "unit": "P01-SUCCESS-001 to P01-SUCCESS-015",
+    "total": 15,
+    "met": 10,
+    "partially_met": 5,
+    "not_met": 0,
     "unmeasured": 0,
-    "met_ids": ["P01-SUCCESS-001", "P01-SUCCESS-002", "P01-SUCCESS-003", "P01-SUCCESS-004", "P01-SUCCESS-005", "P01-SUCCESS-006", "P01-SUCCESS-011"],
-    "partially_met_ids": ["P01-SUCCESS-007", "P01-SUCCESS-009", "P01-SUCCESS-010"],
-    "not_met_ids": ["P01-SUCCESS-008"],
-    "note": "P01-SUCCESS-008 (ordering) is not met because ordering is deferred by TD-29. The partially met criteria are verified in behavior; their real-user part (real voice, a recorded end-to-end walk) is team-reported only."
+    "met_ids": ["P01-SUCCESS-001", "P01-SUCCESS-002", "P01-SUCCESS-003", "P01-SUCCESS-004", "P01-SUCCESS-005", "P01-SUCCESS-006", "P01-SUCCESS-008", "P01-SUCCESS-011", "P01-SUCCESS-014", "P01-SUCCESS-015"],
+    "partially_met_ids": ["P01-SUCCESS-007", "P01-SUCCESS-009", "P01-SUCCESS-010", "P01-SUCCESS-012", "P01-SUCCESS-013"],
+    "production": {
+      "met": 7,
+      "partially_met": 7,
+      "not_met": 1,
+      "unmeasured": 0,
+      "met_ids": ["P01-SUCCESS-001", "P01-SUCCESS-002", "P01-SUCCESS-003", "P01-SUCCESS-004", "P01-SUCCESS-005", "P01-SUCCESS-006", "P01-SUCCESS-011"],
+      "partially_met_ids": ["P01-SUCCESS-007", "P01-SUCCESS-009", "P01-SUCCESS-010", "P01-SUCCESS-012", "P01-SUCCESS-013", "P01-SUCCESS-014", "P01-SUCCESS-015"],
+      "not_met_ids": ["P01-SUCCESS-008"]
+    },
+    "note": "Counts are for the repository; the production block shows what users get today. P01-SUCCESS-008 (ordering) is met in the repository and not met in Production because the switches are off. The partially met criteria are verified in behavior; their real-user, real-voice or real-model part is team-reported only."
   },
   "user_and_business_outcomes": {
     "status": "DATA_UNAVAILABLE",
     "notes": [
       "No real-user adoption, usage or business data exists.",
-      "Suggested after launch: completed bookings, voice search and assistant usage versus typed search, assistant fallback rate, returning users."
+      "Suggested after launch: orders placed and completed, photo versus typed and voice searches, acceptance or edit rate of the photo suggestion, fallback rate when the model cannot load, returning users."
     ]
   },
   "findings": {
     "blocker": 0,
-    "high": 2,
-    "medium": 2,
-    "low": 6,
+    "high": 1,
+    "medium": 5,
+    "low": 7,
     "open_ids": {
-      "high": ["EVAL-012", "EVAL-013"],
-      "medium": ["EVAL-007", "EVAL-014"],
-      "low": ["EVAL-008", "EVAL-015", "EVAL-016", "EVAL-011", "EVAL-017", "EVAL-006"]
+      "high": ["EVAL-018"],
+      "medium": ["EVAL-012", "EVAL-013", "EVAL-007", "EVAL-014", "EVAL-019"],
+      "low": ["EVAL-008", "EVAL-015", "EVAL-016", "EVAL-011", "EVAL-017", "EVAL-020", "EVAL-006"]
     },
-    "resolved_or_closed_since_previous_issue": ["EVAL-002 (closed as deferred, TD-29)", "EVAL-003", "EVAL-004", "EVAL-005", "EVAL-009"]
+    "new_since_previous_issue": ["EVAL-018", "EVAL-019", "EVAL-020"],
+    "re_scoped_since_previous_issue": ["EVAL-012 (HIGH to MEDIUM)", "EVAL-013 (HIGH to MEDIUM)", "EVAL-014 (extended)"],
+    "resolved_or_closed_since_previous_issue": ["EVAL-002 (ordering implemented; its Production side is EVAL-018)", "EVAL-013 old scope (body-parser and qs resolved in Production)"]
   },
   "limitations": [
     "The evaluator did not sign in to Production; signed-in Production behavior rests on P08's code comparison and on team statements.",
-    "Real speech recognition and voices, Firefox, Safari, devices and a screen reader are team-reported without records.",
-    "The Vercel and Neon dashboards were not inspected (migration state, variables, rollback, Node version).",
+    "The three browser suites were not re-run by the evaluation; they ran in P08 and P09 on the same application code.",
+    "The photo tests use a scripted classifier; the real model, devices, browsers, a screen reader, the hosted model download and migration 003 on Neon are team-reported without records.",
+    "The Vercel and Neon dashboards were not inspected (FEATURES, migration state, rollback, Node version).",
     "GitHub job logs and Vercel build logs are not public.",
+    "The team statement that ordering is already deployed could not be confirmed; a deployment outside the vetcare-mvp.vercel.app domain would not be visible to the evaluation.",
     "No real-user or business metrics exist.",
-    "P07 to P10 were produced by the same AI session; conclusions rely on external evidence (GitHub API, live HTTP, executions, git comparisons)."
+    "P07 to P10 were produced by the same AI session; conclusions rely on external evidence (GitHub API, live HTTP, the evaluator's own test runs, git comparisons)."
   ],
   "evidence_sources": [
     "artifacts/00_context/PROJECT_CONTEXT_V4.md",
     "artifacts/01_discovery/PRODUCT_VISION_V4.md",
     "artifacts/01_discovery/PRODUCT_VISION_V5_ITERATION2.md",
-    "artifacts/02_requirements/REQUIREMENTS_V4.md",
-    "artifacts/03_planning/CHANGE_REQUEST_CR-P06-002.md",
+    "artifacts/01_discovery/PRODUCT_VISION_V6_ITERATION3.md",
+    "artifacts/02_requirements/REQUIREMENTS_V5.md",
     "artifacts/05_architecture/ARCHITECTURE_V3.md",
     "artifacts/05_architecture/ARCHITECTURE_V4.md",
+    "artifacts/05_architecture/ARCHITECTURE_V5.md",
     "artifacts/06_implementation/IMPLEMENTATION_INDEX.md",
-    "artifacts/07_qa/TEST_EXECUTION_REPORT_V2.md",
-    "artifacts/07_qa/TEST_ANALYSIS_REPORT_V2.md",
-    "artifacts/07_qa/BUG_FIX_REPORT_V2.md",
-    "artifacts/07_qa/test_execution_summary_v2.json",
+    "artifacts/07_qa/TEST_EXECUTION_REPORT_V3.md",
+    "artifacts/07_qa/TEST_ANALYSIS_REPORT_V3.md",
+    "artifacts/07_qa/BUG_FIX_REPORT_V3.md",
+    "artifacts/07_qa/test_execution_summary_v3.json",
     "artifacts/08_deployment/DEPLOYMENT.md",
-    "artifacts/08_deployment/DEPLOYMENT_VALIDATION_V3.md",
-    "artifacts/08_deployment/evidence/p08_iter2_local_reproduction.txt",
-    "artifacts/08_deployment/evidence/p08_iter2_qa_suite_on_deployed_revision.tap",
-    "artifacts/08_deployment/evidence/p08_iter2_npm_audit_deployed.txt",
+    "artifacts/08_deployment/DEPLOYMENT_VALIDATION_V4.md",
+    "artifacts/08_deployment/evidence/p08_iter3_npm_audit.txt",
+    "artifacts/08_deployment/evidence/p08_iter3_post_release_check.txt",
+    "artifacts/08_deployment/evidence/p08_iter3_github_history.txt",
     "artifacts/09_documentation/DOCUMENTATION_REPORT.md",
-    "artifacts/09_documentation/DOCUMENTATION_VALIDATION_V3.md",
-    "artifacts/09_documentation/evidence/p09_iter2_checks.txt",
-    "artifacts/10_evaluation/evidence/p10_iter2_live_checks.txt",
+    "artifacts/09_documentation/DOCUMENTATION_VALIDATION_V4.md",
+    "artifacts/10_evaluation/evidence/p10_iter3_live_checks.txt",
+    "artifacts/10_evaluation/evidence/p10_iter3_npm_test.txt",
+    "artifacts/10_evaluation/evidence/p10_iter3_qa_node.txt",
     "README.md",
     "docs/REQUIREMENTS_COVERAGE.md",
     "docs/KNOWN_LIMITATIONS.md"
