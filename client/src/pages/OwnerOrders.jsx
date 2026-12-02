@@ -12,7 +12,7 @@ function OrderCard({ order, canCancel, onCancel }) {
   return <li className="order-list-item">
     <article className="owner-order-card" aria-labelledby={`order-${order.id}`}>
       <header className="owner-order-card-header">
-        <div><h3 id={`order-${order.id}`}>{order.product.name}</h3><p>Pedido del {date.format(new Date(order.placedAt))}</p></div>
+        <div><h3 id={`order-${order.id}`} tabIndex={-1}>{order.product.name}</h3><p>Pedido del {date.format(new Date(order.placedAt))}</p></div>
         <span className={`owner-order-status owner-order-status-${order.status}`}>{statusLabels[order.status] ?? order.status}</span>
       </header>
       <dl className="owner-order-details">
@@ -27,7 +27,7 @@ function OrderCard({ order, canCancel, onCancel }) {
           {order.provider.contactPhone && <a className="button-link button-link-secondary" href={whatsappHref(order.provider.contactPhone)} target="_blank" rel="noopener noreferrer" aria-label={`Contactar a ${order.provider.name} por WhatsApp`}>WhatsApp <span aria-hidden="true">↗</span></a>}
         </div>
         {canCancel && order.status === 'confirmed' && <>
-        <button className="button-secondary" type="button" onClick={() => onCancel(order)} aria-label={`Cancelar pedido: ${order.product.name}`}>Cancelar pedido</button>
+        <button className="button-secondary" type="button" data-cancel-order={order.id} onClick={() => onCancel(order)} aria-label={`Cancelar pedido: ${order.product.name}`}>Cancelar pedido</button>
         </>}
       </div>
     </article>
@@ -43,6 +43,10 @@ export default function OwnerOrders({ features = [] }) {
   const [cancelDialogError, setCancelDialogError] = useState('');
   const [cancelError, setCancelError] = useState('');
   const [cancelToastVisible, setCancelToastVisible] = useState(false);
+  // COMP-UX-022: when the dialog closes, focus returns to the button that opened it; if that button is gone
+  // (the order moved on), it goes to the order's title so keyboard and screen-reader users keep their place.
+  const [focusOrderId, setFocusOrderId] = useState(null);
+  const focusAfterReload = useRef(null);
   const canCancel = features.includes('order_cancel_owner');
   const location = useLocation();
   const navigate = useNavigate();
@@ -60,10 +64,29 @@ export default function OwnerOrders({ features = [] }) {
     let active = true;
     setState('loading');
     apiFetch('/api/owner/orders')
-      .then((result) => { if (active) { setOrders(result.orders); setState('ready'); } })
+      .then((result) => {
+        if (!active) return;
+        setOrders(result.orders);
+        setState('ready');
+        if (focusAfterReload.current) { setFocusOrderId(focusAfterReload.current); focusAfterReload.current = null; }
+      })
       .catch(() => { if (active) setState('error'); });
     return () => { active = false; };
   }, [attempt]);
+
+  useEffect(() => {
+    if (!focusOrderId || confirmOrder || state === 'loading') return;
+    const id = focusOrderId;
+    const target = document.querySelector(`[data-cancel-order="${id}"]`) ?? document.getElementById(`order-${id}`);
+    target?.focus();
+    setFocusOrderId(null);
+  }, [focusOrderId, confirmOrder, state]);
+
+  function dismissDialog() {
+    if (cancelBusy) return;
+    if (confirmOrder) setFocusOrderId(confirmOrder.id);
+    setConfirmOrder(null);
+  }
 
   async function cancelOrder() {
     if (!confirmOrder) return;
@@ -73,11 +96,13 @@ export default function OwnerOrders({ features = [] }) {
     try {
       const updated = await apiFetch(`/api/owner/orders/${encodeURIComponent(confirmOrder.id)}/cancel`, { method: 'POST' });
       setOrders((current) => current.map((item) => item.id === updated.id ? updated : item));
+      setFocusOrderId(confirmOrder.id);
       setConfirmOrder(null);
       setCancelToastVisible(true);
       window.setTimeout(() => setCancelToastVisible(false), 3500);
     } catch (error) {
       if (error instanceof ApiError && error.code === 'ORDER_STATUS_CHANGED') {
+        focusAfterReload.current = confirmOrder.id; // the reload below unmounts the list, so focus waits for it
         setConfirmOrder(null);
         setCancelError('Este pedido cambió de estado. Actualizamos la información.');
         setAttempt((value) => value + 1);
@@ -123,7 +148,7 @@ export default function OwnerOrders({ features = [] }) {
             : <p className="owner-orders-empty-group">No tienes pedidos finalizados.</p>}
         </section>
       </>}
-      {confirmOrder && <ConfirmCancelOrderDialog order={confirmOrder} busy={cancelBusy} error={cancelDialogError} onConfirm={() => void cancelOrder()} onCancel={() => { if (!cancelBusy) setConfirmOrder(null); }} />}
+      {confirmOrder && <ConfirmCancelOrderDialog order={confirmOrder} busy={cancelBusy} error={cancelDialogError} onConfirm={() => void cancelOrder()} onCancel={dismissDialog} />}
     </section>
   </main>;
 }
