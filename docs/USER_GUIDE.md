@@ -2,7 +2,7 @@
 
 La interfaz está en español. Las rutas se contrastaron con `client/src/App.jsx`.
 
-Esta guía describe el código de este repositorio. Producción (`https://vetcare-mvp.vercel.app`) corre `e8afed4`, casi idéntico, pero **con los pedidos apagados**: los pasos marcados **«Pedidos»** no aparecen allí hasta que el equipo los active (véase [limitaciones](KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio)). Los pasos de foto dependen de que el navegador pueda ejecutar el modelo.
+Esta guía describe el código de este repositorio, que es el mismo que corre en producción (`https://vetcare-mvp.vercel.app`, commit `4088139`). **Los pedidos están activos en producción** (observado el 2026-12-02); los pasos marcados **«Pedidos»** aparecen allí, pero un recorrido completo con sesión no se probó en el sitio publicado (véase [limitaciones](KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio)). Los pasos de foto dependen de que el navegador pueda ejecutar el modelo.
 
 ## Dueño de mascota
 
@@ -20,7 +20,7 @@ Esta guía describe el código de este repositorio. Producción (`https://vetcar
    - Si retira la última mascota, tendrá que agregar otra para poder agendar.
 7. **Revisar una foto.** Si el navegador puede ejecutar el modelo, «Mis mascotas» muestra «Revisar una foto» (`/owner/pets/photo-check`). Suba una foto de la zona que le preocupa. El resultado es uno de tres: «Parece haber algo visible que conviene revisar.», «No identificamos nada visible…» o «No vemos bien a tu mascota en la foto. Toma una foto más clara de la zona.». Siempre aparece «Esto no es un diagnóstico. Ante cualquier duda, consulta a un veterinario.» y el botón «Buscar un veterinario». No use el resultado para descartar una consulta.
 8. **Escuchar.** En el perfil de un proveedor y en cada cita de «Mis citas», el botón «Escuchar» lee un resumen en voz alta. Solo aparece si el navegador puede leer en voz alta. «Detener», o salir de la pantalla, corta la lectura.
-9. **Pedidos (con `orders` activo; no disponible hoy en producción).**
+9. **Pedidos (con `orders` activo; activo en producción).**
    - **Pedir:** en los resultados de búsqueda, «Pedir producto» (solo en productos disponibles) abre un formulario con la cantidad (1 a 99) y la dirección de entrega, y muestra el total. El pago se acuerda directamente con el proveedor; VetCare no procesa pagos. «Hacer pedido» registra el pedido, que queda «Confirmado», y lleva a «Mis pedidos».
    - **Consultar:** `/owner/orders` o la pestaña «Mis pedidos» muestra producto, cantidad, proveedor, dirección, total y estado, agrupados en «En curso» y «Finalizados».
    - **Cancelar (con `order_cancel_owner`):** «Cancelar pedido» en un pedido «Confirmado», con un diálogo de confirmación. No se puede cancelar un pedido ya despachado; el foco vuelve al botón que abrió el diálogo.
@@ -45,7 +45,7 @@ Esta guía describe el código de este repositorio. Producción (`https://vetcar
      - Un servicio eliminado desaparece del catálogo, del perfil público y de las búsquedas, y ya no se puede reservar. Sus citas próximas se cancelan y siguen visibles como «Cancelada».
      - Un producto eliminado desaparece de esas mismas listas; los pedidos que ya existían no cambian.
 5. **Citas.** En `/provider/appointments` consulte sus citas y cancele o reprograme las futuras que sean elegibles. La reprogramación usa `/provider/appointments/:appointmentId/reschedule`.
-6. **Pedidos (con `orders` activo; no disponible hoy en producción).** En `/provider/orders` (pestaña «Pedidos», después de «Citas») vea los pedidos de sus productos agrupados en «En curso» y «Finalizados», con el nombre del dueño y la dirección de entrega.
+6. **Pedidos (con `orders` activo; activo en producción).** En `/provider/orders` (pestaña «Pedidos», después de «Citas») vea los pedidos de sus productos agrupados en «En curso» y «Finalizados», con el nombre del dueño y la dirección de entrega.
    - **Avanzar el estado (con `order_status`):** «Marcar como despachado» y luego «Marcar como entregado»; no se puede retroceder ni saltar un estado.
    - **Cancelar (con `order_cancel_provider`):** «Cancelar pedido» en un pedido «Confirmado», con confirmación. El dueño lo verá como «Cancelado». No se puede cancelar después del despacho.
 

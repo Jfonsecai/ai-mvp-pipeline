@@ -1,0 +1,22 @@
+# P09 re-read of Production (read-only GET/HEAD and unauthenticated GitHub API), 2026-12-02T07:27:23Z
+## latest Production deployment
+8218650280 4088139 2026-12-02T06:39:30Z
+8212262423 e8afed4 2026-12-02T00:02:01Z
+## main head
+4088139
+## /api/session
+{"state":"none","features":["stock","orders","order_status","order_cancel_owner","order_cancel_provider"]}
+GET /api/owner/orders -> 401
+GET /api/provider/orders -> 401
+## served client
+assets/index-DW5yKpFY.js
+sha256 served main bundle: 9aa8bdbe8b6ca6058f8f6b514e166da665826364196bef499566665a040412e9
+sha256 recorded by P08 for the clean rebuild: 9aa8bdbe8b6ca6058f8f6b514e166da665826364196bef499566665a040412e9
+## strings in the served bundle
+Hacer pedido: 1
+Confirmar pedido: 0
+Mis pedidos: 4
+Revisar una foto: 3
+## headers
+HTTP/1.1 200 OK
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload

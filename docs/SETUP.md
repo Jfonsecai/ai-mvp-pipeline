@@ -69,14 +69,14 @@ Ambos comandos requieren `DATABASE_URL_UNPOOLED`. El primero informa migraciones
 
 ## Build
 
-`npm run build` construye el cliente en `public/`, un directorio ignorado por git. P09 lo ejecutó con éxito el 2026-12-01 sobre este repositorio. Genera un archivo WebAssembly de 26,86 MB (`ort-wasm-simd-threaded.asyncify-*.wasm`) que el navegador carga solo al usar una función de foto.
+`npm run build` construye el cliente en `public/`, un directorio ignorado por git. P09 lo ejecutó con éxito el 2026-12-02 sobre este repositorio. Genera un archivo WebAssembly de 26,86 MB (`ort-wasm-simd-threaded.asyncify-*.wasm`) que el navegador carga solo al usar una función de foto.
 
-Los comandos de esta guía que P09 ejecutó el 2026-12-01, contra una base PostgreSQL desechable (`artifacts/09_documentation/evidence/p09_iter3_checks.txt`):
+Los comandos de esta guía que P09 ejecutó el 2026-12-02, contra una base PostgreSQL desechable (`artifacts/09_documentation/evidence/p09_iter3r_checks.txt`):
 - `npm run migrate:status` y `npm run migrate` sobre una base nueva: aplica `001`, `002` y `003`, y una segunda ejecución no aplica nada;
 - `npm run migrate` con `VERCEL` definida: se niega a correr;
 - `npm run build`;
 - `npm test`, la suite de QA de Node y `npm run test:e2e`;
-- la API en modo producción con los cinco interruptores (`NODE_ENV=production PORT=3311 FEATURES=… node scripts/dev-server.js`): `/api/health` y `/api/health/db` responden 200 y `/api/session` lista los interruptores activos.
+- la API en modo producción (`NODE_ENV=production PORT=3311 node scripts/dev-server.js`, con `APP_ORIGIN` y la base): `/api/health` y `/api/health/db` responden 200; con `FEATURES` sin definir `/api/session` lista los cinco interruptores y `/api/owner/orders` responde 401; con `FEATURES=` vacía la lista queda vacía y esa ruta responde 404; con `FEATURES=orders,stock` la lista tiene solo esos dos.
 
 **No verificado en P09:** `docker compose up --build` (no se ejecutó; descargaría imágenes) y `npm run dev:client` interactivo; el cliente de desarrollo se verifica a través de las pruebas de navegador, que arrancan el mismo servidor de Vite.
 
@@ -86,25 +86,26 @@ Los comandos de esta guía que P09 ejecutó el 2026-12-01, contra una base Postg
 
 ## Despliegue y verificación
 
-P08 de la iteración 3 (2026-12-01) verificó el despliegue. El detalle completo, el procedimiento y la solución de problemas están en [DEPLOYMENT](../artifacts/08_deployment/DEPLOYMENT.md):
+P08 de la iteración 3 (2026-12-01, repetido el 2026-12-02 después del despliegue) verificó el despliegue. El detalle completo, el procedimiento y la solución de problemas están en [DEPLOYMENT](../artifacts/08_deployment/DEPLOYMENT.md):
 
 - **Dónde:** Vercel (cliente estático y una función para la API Express) y PostgreSQL en Neon. El dominio de producción es https://vetcare-mvp.vercel.app. Las URL únicas de cada despliegue están protegidas por la autenticación de Vercel; el dominio público no. El modelo de las fotos lo descarga el navegador desde Hugging Face, no desde Vercel.
 - **Cómo:** la integración Git de Vercel construye y despliega cada push (producción para `main`, vista previa para las demás ramas) con la configuración de `vercel.json` (`builds` y `routes`). No se usa Docker. GitHub Actions ejecuta la integración continua (`.github/workflows/ci.yml`: instalación, build, pruebas del proyecto, de navegador y de QA de Node) y, tras cada despliegue de producción exitoso, el smoke test (`.github/workflows/post-deploy-smoke.yml`).
 - **Variables de Vercel (por entorno):** `APP_ORIGIN` (obligatoria; debe ser exactamente el origen público), `DATABASE_URL` (la inyecta la integración de Neon), opcionalmente `FEATURES` (no hace falta definirla: en producción, sin definir, los pedidos quedan activos) y opcionalmente las dos variables de sesión. `DATABASE_URL_UNPOOLED` solo se usa para migraciones desde una máquina controlada; no la guarde en GitHub ni en el build de Vercel.
 - **Migraciones:** no forman parte del despliegue; se aplican a mano, antes de la publicación que las necesite, con `npm run migrate:status` y `npm run migrate`. La iteración 3 no agrega ninguna.
 
-**Estado verificado.** Producción corre `e8afed4` de `main` (2026-12-02 00:02 UTC): CI y despliegue exitosos, smoke test del pipeline en verde y cliente idéntico al build de ese commit. **Los pedidos están apagados**: `FEATURES` no incluye sus interruptores y las rutas responden 404 (observado el 2026-12-02 03:22 UTC).
+**Estado verificado.** Producción corre `4088139` de `main` (pull request #32, 2026-12-02 06:39 UTC): CI y despliegue exitosos, smoke test del pipeline en verde (11 de 11), cliente idéntico, por hash, a una reconstrucción limpia del commit. **Los pedidos están activos**: `GET /api/session` lista los cinco interruptores y las rutas de pedidos responden 401 sin sesión (observado el 2026-12-02 07:07 y 07:14 UTC).
 
-**Activar los pedidos en producción (PRIOR-013).** Con el código de este repositorio basta publicarlo en `main`: sin `FEATURES` definida, producción arranca con los cinco interruptores activos (2026-12-02; antes había que definirla en Vercel). El smoke test del despliegue debe pasar sus 11 comprobaciones.
-- No defina `FEATURES` en Vercel salvo que quiera una lista distinta o apagar los pedidos (`FEATURES=` vacía).
-- El código anterior a este cambio (`e8afed4`) **no arranca** si `FEATURES` tiene un interruptor de pedidos. Para volver a una versión anterior, deje `FEATURES` sin definir.
-- Hasta que este cambio llegue a `main` y se despliegue, los pasos anteriores no estaban aplicados cuando se escribió esta guía.
+**Activar o apagar los pedidos en producción (PRIOR-013, ya aplicado).** Basta publicar el código en `main`: sin `FEATURES` definida, producción arranca con los cinco interruptores activos. Así quedó el 2026-12-02 sin tocar Vercel.
+- No defina `FEATURES` en Vercel salvo que quiera una lista distinta o apagar los pedidos: con `FEATURES=` vacía se apagan todos (interruptor de emergencia; el equipo reporta que Vercel acepta el valor vacío, sin evidencia) y hace falta volver a desplegar. Mientras algún interruptor esté apagado, el smoke test del despliegue falla en SMOKE-10 o SMOKE-11 por diseño.
+- El código anterior al cambio (`e8afed4` y las versiones previas) **no arranca** si `FEATURES` contiene `orders`, `order_status`, `order_cancel_owner` u `order_cancel_provider`. Para volver a una versión anterior, deje `FEATURES` sin definir o vacía.
+- Después de cada merge a `main`, confirme que hubo despliegue (lista de despliegues de GitHub, o `GET /api/session`): el merge del pull request #31 no generó ninguno y no se conoce la causa (P08-RISK-015).
 
 Aún pendiente:
 - la comprobación de CI no es obligatoria para publicar en `main` (riesgo aceptado por el equipo);
 - no se ha probado una reversión;
 - no se verifican los entornos de vista previa;
-- la migración `003` en Neon, la descarga del modelo en el sitio publicado y las pruebas manuales constan solo por reporte del equipo.
+- un pedido completo con sesión en el sitio publicado no se probó (crearía datos en producción);
+- la migración `003` en Neon, el valor de `FEATURES` en Vercel, la descarga del modelo en el sitio publicado y las pruebas manuales constan solo por reporte del equipo.
 
 Para ejecutar el smoke test a mano (solo lee; no crea cuentas ni datos):
 

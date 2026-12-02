@@ -2,27 +2,27 @@
 
 ## Producción frente a este repositorio
 
-Producción (`https://vetcare-mvp.vercel.app`) corre el commit `e8afed4` de `main` (pull request #30, desplegado el 2026-12-02 a las 00:02 UTC). Es la rama `dev` de la iteración 3 hasta ese punto: el cliente servido es idéntico al build de ese commit (P08, `artifacts/08_deployment/evidence/p08_iter3_deployed_revision_check.txt`).
+Producción (`https://vetcare-mvp.vercel.app`) corre el commit `4088139` de `main` (pull request #32, desplegado el 2026-12-02 a las 06:39 UTC). Es el mismo código y la misma configuración que este repositorio: la diferencia entre ambos son solo documentos y artefactos. El cliente servido es idéntico, por hash (SHA-256), a una reconstrucción limpia del commit (P08, `artifacts/08_deployment/evidence/p08_iter3_release_revision_check.txt`).
 
-**Lo que un usuario no tiene hoy en producción**
+**Estado de los pedidos en producción**
 
-| Diferencia | Efecto |
+| Punto | Estado |
 |---|---|
-| **Pedidos apagados** | Los cinco interruptores (`stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`) están apagados en producción. Se observó el 2026-12-02 a las 03:22 UTC: `GET /api/owner/orders` y `GET /api/provider/orders` responden 404. Por eso no aparecen «Mis pedidos», «Pedidos», «Pedir producto» ni el control de disponibilidad. El equipo decidió el 2026-12-01 (PRIOR-013) activar los cinco; **no está aplicado**, y el equipo dijo que ya estaba desplegado, pero esa afirmación no se pudo confirmar (`DEPLOYMENT.md`, anexo del 2026-12-02) |
-| Cuatro correcciones de P07 (DEF-201 a DEF-204) | En producción el botón del formulario de pedido dice «Confirmar pedido» (el texto aprobado es «Hacer pedido»), el aviso de pago dice «El pago se coordina directamente con el proveedor.» sin la frase «VetCare no procesa pagos», el mensaje de cantidad inválida empieza por «Ingresa», «Pedir producto» se ofrece también en productos «No disponible» y el botón de foto del formulario de mascota puede desbordar horizontalmente a 375 px |
-| Foco al cerrar el diálogo de cancelar un pedido (US-031) | En producción el foco no vuelve al elemento que abrió el diálogo |
-| Bloqueo en el código | El código de producción (`e8afed4`) **falla al arrancar** si `FEATURES` incluye un interruptor de pedidos; el de este repositorio lo acepta y, sin `FEATURES`, activa los cinco en producción. Véase [DEPLOYMENT](../artifacts/08_deployment/DEPLOYMENT.md) §8.4 (su secuencia de tres pasos se simplificó el 2026-12-02: basta publicar el código) |
-| Dependencias | Producción usa el lockfile anterior; `npm audit` del 2026-12-01 reportó 3 avisos (cross-spawn crítica, react-router alta ×2) que `npm audit fix` corrigió solo en este repositorio |
+| **Pedidos activos** | Los cinco interruptores (`stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`) están activos. Observado el 2026-12-02 a las 07:07 y 07:14 UTC: `GET /api/session` los lista, y `GET /api/owner/orders` y `GET /api/provider/orders` responden 401 sin sesión (con el interruptor apagado responderían 404). No hizo falta definir `FEATURES` en Vercel: sin definir, en producción los cinco quedan activos |
+| Smoke test | 11 de 11 en el pipeline (run `46826362874`) y dos veces a mano |
+| **No verificado en el sitio publicado** | Un pedido completo con sesión (crearía una cuenta y un pedido en la base de producción), la descarga del modelo de fotos, y el valor de `FEATURES` y la migración `003` en Vercel y Neon (el equipo reporta que están correctos, sin evidencia) |
+| Correcciones de P07 (DEF-201 a DEF-204) y foco al cerrar el diálogo de cancelar (US-031) | Están en producción: el botón del formulario dice «Hacer pedido» y no queda «Confirmar pedido» en el cliente publicado. El foco del diálogo de cancelar y el desborde del botón de foto a 375 px no se verificaron en el sitio publicado; sus pruebas de navegador pasan sobre el mismo código |
+| Bloqueo en el código | El código anterior (`e8afed4`) **falla al arrancar** si `FEATURES` incluye `orders`, `order_status`, `order_cancel_owner` u `order_cancel_provider`. Sin `FEATURES` definida, el de producción actual activa los cinco. Véase [DEPLOYMENT](../artifacts/08_deployment/DEPLOYMENT.md) §8.4 y §10 |
+| Dependencias | El lockfile corregido (cross-spawn 7.1.2, react-router 7.18.7) está en producción; `npm audit --omit=dev` da 0 avisos el 2026-12-02. Nada en el pipeline vuelve a auditar |
+| **Un merge sin despliegue** | El pull request #31 (`9bada51`, 2026-12-02 05:31 UTC) no generó ningún despliegue de producción; no se conoce la causa (P08-RISK-015, VAL-212). Un merge o una CI en verde no prueban que haya despliegue |
 
-Todo lo demás es igual: la diferencia entre `e8afed4` y este repositorio está en 5 archivos de código y configuración (`OwnerOrders.jsx`, `OrderProduct.jsx`, `OwnerSearch.jsx`, `global.css`, `src/shared/config.js`) más el lockfile, pruebas y documentación.
+Las rutas de la API son 43 en este repositorio (iteración 2: 35) y en producción.
 
-Las rutas de la API son 43 en este repositorio (iteración 2: 35); en producción están registradas las mismas, aunque las de pedidos responden 404 mientras sus interruptores estén apagados.
-
-Evidencia: `artifacts/08_deployment/DEPLOYMENT.md` §1, §9 y §14; `DEPLOYMENT_VALIDATION_V4.md` (VAL-201, VAL-202, VAL-203).
+Evidencia: `artifacts/08_deployment/DEPLOYMENT.md` v5.0 (§1, §8.3, §9, §14); `DEPLOYMENT_VALIDATION_V5.md`.
 
 ## Capacidades no disponibles
 
-- **Pedidos de productos (US-027 a US-033):** están implementados en este repositorio y con pruebas (P07 ronda 3); en producción están apagados (véase arriba). Compose los habilita todos.
+- **Pedidos de productos (US-027 a US-033):** están implementados, con pruebas (P07 ronda 3) y activos en producción (véase arriba); el recorrido completo con sesión no se probó en el sitio publicado. Compose los habilita todos.
 - **Fuera del alcance de la iteración 1:** pagos, notificaciones, reseñas y calificaciones, seguimiento en tiempo real, verificación de proveedores, otras ciudades, cuentas administrativas y gestión de personal o capacidad de las clínicas. El formulario de pedido indica que VetCare no procesa pagos.
 - **Fuera del alcance de la iteración 2:**
   - el asistente es solo de consulta: no agenda, no cancela, no reprograma y no hace pedidos (P01-OOS-011);
@@ -94,20 +94,21 @@ Evidencia: `artifacts/08_deployment/DEPLOYMENT.md` §1, §9 y §14; `DEPLOYMENT_
 
 ## Despliegue y verificación
 
-P08 de la iteración 3 (2026-12-01, READY_WITH_ASSUMPTIONS; validación PASS_WITH_WARNINGS) verificó el despliegue de `e8afed4`:
+P08 de la iteración 3 (repetido el 2026-12-02 después del despliegue; READY_WITH_ASSUMPTIONS, validación PASS_WITH_WARNINGS) verificó el despliegue de `4088139`:
 - CI en verde y despliegue de producción exitoso;
-- comprobaciones de humo en el pipeline en verde;
-- el cliente servido es idéntico al build de ese commit;
-- los pedidos están apagados (404 en sus rutas).
+- smoke test en el pipeline y a mano, 11 de 11, con los cinco interruptores de pedidos activos;
+- el cliente servido es idéntico, por hash, a una reconstrucción limpia del commit.
 
 Limitaciones vigentes:
 
-- **Los pedidos no están activos en producción.** Con el código de este repositorio basta publicarlo en `main`: sin `FEATURES`, producción arranca con los cinco activos. No defina `FEATURES` en Vercel (salvo para apagarlos con `FEATURES=` vacía). Si se pone `FEATURES` con interruptores de pedidos y se revierte a `e8afed4`, la aplicación no arranca (P08-RISK-011). El primer smoke test debería pasar sus 11 comprobaciones en ese mismo despliegue (P08-RISK-012 queda sin efecto).
-- **La integración continua no bloquea la publicación.** `build-and-test` no es obligatoria en `main` y Vercel despliega en paralelo (P08-RISK-002). El equipo indicó el 2026-12-02 que no se va a atender; queda como riesgo aceptado.
-- **Comprobaciones reportadas por el equipo, sin registro en el repositorio:** la migración `003` aplicada en Neon, la descarga del modelo en el sitio publicado, las pruebas manuales de la iteración 3 (modelo real, dispositivos y navegadores, lector de pantalla) y las de la iteración 2 (P08-LIMIT-008, P08-ASSUMPTION-005).
+- **Los pedidos se activan por defecto en producción.** Sin `FEATURES`, producción arranca con los cinco activos; con una lista, solo los nombrados; con `FEATURES=` vacía, ninguno (el equipo reporta que Vercel acepta el valor vacío; no se observó). Si se pone `FEATURES` con interruptores de pedidos y se revierte a `e8afed4`, la aplicación no arranca (P08-RISK-011).
+- **La integración continua no bloquea la publicación.** `build-and-test` no es obligatoria en `main` y Vercel despliega en paralelo (P08-RISK-002): el despliegue del 2026-12-02 estaba en línea y verificado unos dos minutos antes de que terminara la CI. El equipo indicó el 2026-12-02 que no se va a atender; queda como riesgo aceptado.
+- **Un merge a `main` puede no desplegarse.** Ocurrió con `9bada51`; la causa es desconocida (P08-RISK-015).
+- **Sin probar en el sitio publicado:** un pedido completo con sesión (dueño y proveedor) y la descarga del modelo.
+- **Comprobaciones reportadas por el equipo, sin registro en el repositorio:** la migración `003` aplicada en Neon, el valor de `FEATURES` en Vercel y que Vercel acepta `FEATURES=` vacía, la descarga del modelo en el sitio publicado, las pruebas manuales de la iteración 3 (modelo real, dispositivos y navegadores, lector de pantalla) y las de la iteración 2 (P08-LIMIT-008, P08-ASSUMPTION-005).
 - **El smoke test no cubre las rutas de la iteración 2** y sus comprobaciones de pedidos (SMOKE-10 y SMOKE-11) solo verifican que los interruptores estén activos y protegidos; no recorren un pedido completo (P08-LIMIT-010).
 - **Pruebas que no corren en CI:** las dos suites de navegador de QA (22 + 41 pruebas) (P08-LIMIT-009).
 - **Reversión no probada:** la reversión de Vercel y la restauración de Neon no se ejercitaron, y las migraciones no tienen paso atrás (P08 §10).
 - **Vista previa sin verificar:** el smoke test solo se ejecuta contra producción (P08-LIMIT-002).
 - **Rendimiento sin medir:** el cliente incluye un archivo de 26,86 MB y el modelo pesa unos 154 MB; Vercel sirve los archivos con `max-age=0, must-revalidate` (P08-RISK-013).
-- **Datos sin registrar:** no consta en ningún registro `NODE_ENV` en la función, el locale de la base de Neon, la versión de Node en Vercel ni el valor de `FEATURES` en Vercel.
+- **Datos sin registrar:** no consta en ningún registro `NODE_ENV` en la función, el locale de la base de Neon ni la versión de Node en Vercel. El valor de `FEATURES` en Vercel consta solo por reporte del equipo.

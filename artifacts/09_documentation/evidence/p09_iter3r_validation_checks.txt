@@ -1,0 +1,153 @@
+# P09 iteration 3 re-run validation checks, 2026-12-02T07:31:35Z
+## 1. routes registered in code (router.* calls in src/, excluding src/modules/README.md)
+src\http\health.js: 2
+src\modules\assistant\assistant.js: 1
+src\modules\catalog\offerings.js: 7
+src\modules\identity\sign-up.js: 5
+src\modules\ordering\ordering.js: 7
+src\modules\pets\owner-pet.js: 4
+src\modules\provider\profile.js: 2
+src\modules\provider\working-hours.js: 2
+src\modules\scheduling\booking.js: 10
+src\modules\search\offerings.js: 2
+src\modules\search\provider-profile.js: 1
+total: 43
+## 2. docs/API.md table rows and methods
+rows: 37 method mentions in the method column: 43
+## 3. README headings
+1:# VetCare
+5:## Propósito y problema
+11:## Funcionalidades implementadas
+34:## Tecnología
+45:## Requisitos previos
+53:## Inicio rápido
+69:## Configuración
+81:## Uso
+88:## Estructura del proyecto
+102:## Pruebas
+122:## Índice de documentación
+138:## Limitaciones y alcance
+151:## Estado del proyecto
+162:## Trazabilidad del pipeline
+177:## Equipo y licencia
+## 4. report headings
+3:## 1. Document Metadata
+27:## 2. Documentation Summary
+42:## 3. Documentation Inventory
+59:## 4. Implementation Evidence Summary
+74:## 5. Capability Coverage
+86:## 6. Verification Log
+113:## 7. Discrepancies
+132:## 8. Known Limitations
+145:## 9. Documentation Gaps
+153:## 10. Documentation Assumptions
+161:## 11. Open Questions
+169:## 12. Documentation Risks
+178:## 13. Scope Summary
+199:## 14. Traceability Summary
+203:## 15. Documentation Status
+212:## Generation Metadata
+## 5. secret scan (README, docs, report)
+matches: 0
+## 6. credentials-like strings kept on purpose
+docs/DEMO_DATA.md:23:| Dueña de mascota | `demo.dueno@vetcare.local` | `VetCareDemo2026!` |
+docs/DEMO_DATA.md:24:| Clínica | `demo.clinica@vetcare.local` | `VetCareDemo2026!` |
+docs/DEMO_DATA.md:25:| Veterinaria independiente | `demo.veterinaria@vetcare.local` | `VetCareDemo2026!` |
+## 7. npm scripts mentioned vs package.json
+OK  build
+MISSING dev
+OK  dev:api
+OK  dev:client
+OK  migrate
+OK  migrate:status
+OK  test:e2e
+## 8. repository paths in backticks
+MISSING in docs\TESTING.md: e2e/fake-transformers.js
+MISSING in docs\TESTING.md: contract/api-contract-iteration3.test.js
+MISSING in docs\TESTING.md: integration/ordering.integration.test.js
+MISSING in docs\TESTING.md: unit/photo-recognition.unit.test.js
+MISSING in docs\TESTING.md: e2e/vite.qa-iteration3.config.js
+MISSING in docs\TESTING.md: security/iteration3-ordering-access.test.js
+MISSING in artifacts/09_documentation/DOCUMENTATION_REPORT.md: migrations/001
+MISSING in artifacts/09_documentation/DOCUMENTATION_REPORT.md: catalog/offerings.js
+MISSING in artifacts/09_documentation/DOCUMENTATION_REPORT.md: artifacts/00
+MISSING in artifacts/09_documentation/DOCUMENTATION_REPORT.md: ordering/ordering.js
+missing paths: 10
+## 9. relative markdown links
+broken links: 0
+## 10. stale production statements left in README and docs
+docs\API.md:5: **Interruptores.** Las rutas de pedidos y la de disponibilidad requieren que su interruptor esté activo (en producción, sin `FEATURES`, los cinco lo están; con `FEATURES`
+docs\KNOWN_LIMITATIONS.md:11: | **Pedidos activos** | Los cinco interruptores (`stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`) están activos. Observado el 2026-12-02 
+docs\KNOWN_LIMITATIONS.md:15: | Bloqueo en el código | El código anterior (`e8afed4`) **falla al arrancar** si `FEATURES` incluye `orders`, `order_status`, `order_cancel_owner` u `order_cancel_provide
+docs\KNOWN_LIMITATIONS.md:104: - **Los pedidos se activan por defecto en producción.** Sin `FEATURES`, producción arranca con los cinco activos; con una lista, solo los nombrados; con `FEATURES=` vacía
+docs\SETUP.md:99: - No defina `FEATURES` en Vercel salvo que quiera una lista distinta o apagar los pedidos: con `FEATURES=` vacía se apagan todos (interruptor de emergencia; el equipo rep
+docs\SETUP.md:100: - El código anterior al cambio (`e8afed4` y las versiones previas) **no arranca** si `FEATURES` contiene `orders`, `order_status`, `order_cancel_owner` u `order_cancel_pr
+docs\TESTING.md:80: **Producción.** P08 corrió el smoke test contra producción después del despliegue de `4088139` (2026-12-02): SMOKE-01 a SMOKE-11 pasan, 11 de 11, con `APP_ORIGIN`, `SMOKE
+## 11. git state
+c3df8ec Merge branch 'dev' of https://github.com/Jfonsecai/ai-mvp-pipeline into dev
+M README.md
+ M artifacts/09_documentation/DOCUMENTATION_REPORT.md
+ M docs/API.md
+ M docs/ARCHITECTURE.md
+ M docs/DATA_MODEL.md
+ M docs/FRONTEND.md
+ M docs/KNOWN_LIMITATIONS.md
+ M docs/REQUIREMENTS_COVERAGE.md
+ M docs/SETUP.md
+ M docs/TESTING.md
+ M docs/USER_GUIDE.md
+untracked:
+?? artifacts/09_documentation/DOCUMENTATION_REPORT_V3.md
+?? artifacts/09_documentation/DOCUMENTATION_VALIDATION_V5.md
+?? artifacts/09_documentation/evidence/p09_iter3r_build.txt
+?? artifacts/09_documentation/evidence/p09_iter3r_checks.txt
+?? artifacts/09_documentation/evidence/p09_iter3r_marker.txt
+?? artifacts/09_documentation/evidence/p09_iter3r_npm_test.txt
+?? artifacts/09_documentation/evidence/p09_iter3r_production_reread.txt
+?? artifacts/09_documentation/evidence/p09_iter3r_project_playwright.txt
+?? artifacts/09_documentation/evidence/p09_iter3r_qa_browser_iteration2.txt
+?? artifacts/09_documentation/evidence/p09_iter3r_qa_browser_iteration3.txt
+?? artifacts/09_documentation/evidence/p09_iter3r_qa_node.txt
+?? artifacts/09_documentation/evidence/p09_iter3r_validation_checks.txt
+## 11b. files changed outside README.md, docs/ and artifacts/ (tracked)
+none
+## 12. client <Route> count in client/src/App.jsx
+29
+## 13. env vars in docs vs code or .env.example
+OK APP_ORIGIN
+OK BASE_URL
+OK DATABASE_URL
+OK DATABASE_URL_UNPOOLED
+OK FEATURES
+OK NODE_ENV
+OK SESSION_ABSOLUTE_HOURS
+OK SESSION_IDLE_MINUTES
+OK SMOKE_BASE_URL
+OK SMOKE_CHECKS
+OK SMOKE_EXPECT_ORDERING
+OK SMOKE_REQUIRE_ALL
+OK TEST_DATABASE_URL
+OK VERCEL
+## 14. feature names
+// Ordering release slices (ADR-017).
+export const FEATURES = Object.freeze([
+  'stock',
+  'orders',
+  'order_status',
+  'order_cancel_owner',
+  'order_cancel_provider',
+]);
+## 15. photo constants
+12:const MODEL_ID = 'Xenova/clip-vit-base-patch32';
+13:const MAX_FILE_BYTES = 10 * 1024 * 1024;
+14:const MAX_IMAGE_SIDE = 512;
+1:export const SEARCH_MIN_SCORE = 0.35;
+2:export const BREED_MIN_SCORE = 0.25;
+3:export const CHECK_MIN_SCORE = 0.40;
+## 16. production default in code
+45:  const features = env.FEATURES === undefined && nodeEnv === 'production'
+## 17. Notes on the MISSING lines above (checked by hand, 2026-12-02)
+- "MISSING dev" in section 7: `npm run dev --workspace client` is a script of client/package.json ("dev": "vite"), not of the root.
+- The six TESTING.md paths are written relative to artifacts/07_qa/test_suites/ and all six exist there.
+- The four report paths (migrations/001, catalog/offerings.js, ordering/ordering.js, artifacts/00) are shorthand for migrations/001_initial_schema.sql, src/modules/catalog/offerings.js, src/modules/ordering/ordering.js and the artifacts/00_context folder.
+- Section 10 (stale phrases): the remaining lines are the rollback hazard of e8afed4 and the guard-order sentence "interruptor apagado -> 404"; none claims that ordering is off in Production.

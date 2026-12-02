@@ -58,22 +58,26 @@ La suite del proyecto reescribe las capturas de `artifacts/06_implementation/evi
 
 ## Resultados conocidos
 
-Ejecución de P09, 2026-12-01 (UTC 2026-12-02), sobre este repositorio (`dev` `fa9bc71` más los cambios de documentación de P08 y P09, que no tocan el código). PostgreSQL 16 desechable, Node 22.19.0, `TEST_DATABASE_URL` exportada (`artifacts/09_documentation/evidence/p09_iter3_*.txt`):
+Ejecución de P09, 2026-12-02, sobre este repositorio (`dev` `c3df8ec`, cuyo código y configuración son idénticos a los del commit desplegado `4088139`; solo difieren documentos y artefactos). PostgreSQL 16.15 desechable, Node 22.19.0, `TEST_DATABASE_URL` exportada (`artifacts/09_documentation/evidence/p09_iter3r_*.txt`):
 
 | Suite | Resultado |
 |---|---|
 | `npm test` | 414 de 414 aprobadas, 0 omitidas |
 | Suite de QA de Node | 322 de 322 aprobadas, 0 omitidas, 0 pendientes |
 | Suite de navegador del proyecto (`npm run test:e2e`) | 14 de 14 aprobadas |
+| Suite de navegador de QA, iteración 2 (`playwright.qa.config.js`) | 22 de 22 aprobadas |
+| Suite de navegador de QA, iteración 3 (`playwright.qa-iteration3.config.js`) | 41 de 41 aprobadas |
 | `npm run build` | PASÓ (incluye un archivo WebAssembly de 26,86 MB) |
 
-Las dos suites de navegador de QA (22 y 41 pruebas) no se volvieron a correr en P09. Las corrió P08 el mismo día sobre el mismo código, después de actualizar el lockfile: 22/22 y 41/41 (`artifacts/08_deployment/evidence/p08_iter3_qa_browser_iteration2.txt` y `_iteration3.txt`). Total de P07 ronda 3 y de P08: 813 pruebas, 0 fallos (322 + 414 + 41 + 22 + 14).
+Total: 813 pruebas, 0 fallos, el mismo de P07 ronda 3 y de P08. Las dos suites de navegador de QA las corrió esta etapa; P08 las había corrido el mismo día sobre el mismo código (`artifacts/08_deployment/evidence/p08_iter3_release_qa_browser_iteration*.txt`).
+
+**Un detalle al compilar.** `npm run build` debe correr sin `NODE_ENV=development` en el entorno: si el shell exportó las variables de `.env`, Vite empaqueta React en modo desarrollo y el archivo principal sale de unos 724 kB en vez de 434 kB. `public/` no se versiona y CI y Vercel no definen esa variable.
 
 **P07 de la iteración 3 (2026-12-01).** Veredicto final PASS_WITH_WARNINGS (`artifacts/07_qa/TEST_ANALYSIS_REPORT_V3.md`). Cobertura de `src/**` con ambas suites de Node: 99,22 % de líneas, 95,69 % de ramas y 98,01 % de funciones; el cliente no se midió. Una comprobación con mutantes (9 de pedidos, 8 de reglas de foto) detectó todos menos tres supervivientes explicados (`artifacts/07_qa/evidence/p07_iter3_mutation_check.txt`). La primera ronda falló 5 pruebas de navegador por cuatro defectos menores (DEF-201 a DEF-204), corregidos en P07.3.
 
 **Qué no cubren estas pruebas.** Las de foto usan un clasificador simulado: demuestran el comportamiento de la aplicación alrededor del modelo, no el reconocimiento. El equipo reporta (2026-12-01) que el modelo real, dispositivos y navegadores y un lector de pantalla se probaron con resultado satisfactorio, sin evidencia en el repositorio. No se midió rendimiento.
 
-**Producción.** P08 de la iteración 3 corrió el smoke test contra producción (`e8afed4`): SMOKE-01 a 05 y 07 a 09 pasan; SMOKE-10 falla porque los pedidos están apagados (`artifacts/08_deployment/evidence/p08_iter3_smoke_production_readonly.txt`). Las comprobaciones SMOKE-10 y SMOKE-11 se verificaron localmente en modo producción con los cinco interruptores y con ninguno.
+**Producción.** P08 corrió el smoke test contra producción después del despliegue de `4088139` (2026-12-02): SMOKE-01 a SMOKE-11 pasan, 11 de 11, con `APP_ORIGIN`, `SMOKE_REQUIRE_ALL=1` y `SMOKE_EXPECT_ORDERING=1` (`artifacts/08_deployment/evidence/p08_iter3_release_smoke_production.txt`); el workflow de GitHub lo corrió también en verde (run `46826362874`). Antes del despliegue, SMOKE-10 fallaba con 404 porque los pedidos estaban apagados, lo que muestra que la comprobación distingue ambos estados. El smoke test no recorre un pedido completo con sesión.
 
 ### Resultados anteriores
 

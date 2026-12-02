@@ -48,7 +48,7 @@ El migrador crea además `schema_migration` para registrar las migraciones aplic
 
 ## Verificación
 
-El 2026-12-01, P09 aplicó las tres migraciones sobre una base PostgreSQL nueva (`artifacts/09_documentation/evidence/p09_iter3_checks.txt`). Resultado:
+El 2026-12-02, P09 aplicó las tres migraciones sobre una base PostgreSQL nueva (`artifacts/09_documentation/evidence/p09_iter3r_checks.txt`). Resultado:
 - `migrate:status` listó las tres como pendientes; `migrate` aplicó las tres y una segunda ejecución respondió «Nothing to apply»;
 - quedaron las 8 tablas de producto más `schema_migration` (`account`, `appointment`, `offering`, `pet`, `product_order`, `provider_profile`, `session`, `working_hours`);
 - `pet` y `offering` tienen la columna `removed_at`; `account` tiene la restricción `account_email_uq`;
