@@ -1,0 +1,131 @@
+Running 41 tests using 1 worker
+  ok  1 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:42:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-301 AC-069: search, «Pedir producto», quantity and total, confirm → «Mis pedidos» with the toast and a «Confirmado» card (1.9s)
+  x   2 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:64:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-302 SCR-UX-015 MSG-PAY-OUTSIDE: under the total, the order form says the payment is agreed with the provider and that VetCare processes no payments (6.1s)
+  ok  3 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:71:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-303 AC-070 AC-110 EDGE-018 EDGE-029: no address, or a quantity outside 1–99 or not whole, is not placed; the total shows «—» (1.9s)
+  ok  4 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:88:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-304 AC-071 BR-021: the order form does not ask for a pet and the order is placed (1.5s)
+  ok  5 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:98:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-305 SCR-UX-016: no orders yet shows the empty state with a way back to the search (927ms)
+  x   6 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:106:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-306 SCR-UX-015 C: the primary button is «Hacer pedido» (6.1s)
+  x   7 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:112:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-307 MSG-QTY: a quantity outside 1–99 shows «Escribe una cantidad entre 1 y 99.» (6.6s)
+  ok  8 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:121:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-308 EDGE-021 AC-089 MSG-UNAVAILABLE: a product removed while the form is open shows «Este producto ya no está disponible.» (1.7s)
+  ok  9 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:133:3 › US-028 US-029 US-030 the provider works the orders › TEST-E2E-310 AC-072 AC-092 AC-093: the provider sees the order, dispatches and delivers it; the owner sees each status and no controls (3.0s)
+  ok 10 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:160:3 › US-028 US-029 US-030 the provider works the orders › TEST-E2E-311 AC-073 AC-091: another provider and another owner see none of these orders (1.8s)
+  ok 11 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:177:3 › US-028 US-029 US-030 the provider works the orders › TEST-E2E-312 AC-085 EDGE-019: after the provider removes the product, both parties still see the order with its name and status (1.7s)
+  ok 12 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:188:3 › US-028 US-029 US-030 the provider works the orders › TEST-E2E-313 COMP-UX-020 EDGE-022: a provider card that is stale (the owner cancelled meanwhile) shows the status-changed alert and reloads (1.1s)
+  ok 13 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:200:3 › US-031 US-032 cancelling › TEST-E2E-320 AC-096 COMP-UX-022: the owner cancels through the dialog; Escape and «No, volver» change nothing and return the focus; the provider then sees «Cancelado» (2.7s)
+  ok 14 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:232:3 › US-031 US-032 cancelling › TEST-E2E-321 AC-097 EDGE-022: a stale owner card cancelled after dispatch shows the status-changed alert, reloads and offers no cancel (1.3s)
+  ok 15 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:244:3 › US-031 US-032 cancelling › TEST-E2E-322 AC-098: the provider cancels through the dialog and the owner sees «Cancelado»; no action remains on the card (1.8s)
+  ok 16 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:260:3 › US-031 US-032 cancelling › TEST-E2E-323 AC-099: a dispatched order has no «Cancelar pedido» for the provider, only «Marcar como entregado» (961ms)
+  ok 17 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:271:3 › US-033 stock › TEST-E2E-330 AC-100 AC-101 AC-111: a published product is available; the provider switches it off and on; owners still see it but cannot order it while it is off (3.2s)
+  x  18 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:293:3 › US-033 stock › TEST-E2E-331 SCR-UX-004 AC-100: a «No disponible» product has no «Pedir» action in the search results (6.9s)
+  ok 19 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:304:3 › navigation and layout › TEST-E2E-340: with the ordering switches on, the owner has «Mis pedidos» and the provider has «Pedidos» (1.9s)
+  ok 20 artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:312:3 › navigation and layout › TEST-E2E-341 NFR (375 px): the order form, «Mis pedidos», the cancel dialog and «Pedidos» fit a phone without horizontal scrolling (2.2s)
+  ok 21 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:51:3 › US-034 search by photo (SCR-UX-004) › TEST-E2E-350 AC-167 AC-168 AC-172: a food photo fills the search with «alimento», shows the note and lists the product; the photo is not kept (1.4s)
+  ok 22 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:71:3 › US-034 search by photo (SCR-UX-004) › TEST-E2E-350b AC-167 AC-173 AC-174 AC-175 AC-176: the photo sets the search text and, only when it knows the species, the species filter (1.8s)
+  ok 23 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:104:3 › US-034 search by photo (SCR-UX-004) › TEST-E2E-351 AC-169: a photo that is not a product leaves the search text and the species filter as they were and says to try another or to type (1.3s)
+  ok 24 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:117:3 › US-034 search by photo (SCR-UX-004) › TEST-E2E-352: a file that is not JPG/PNG/WebP, an empty file and a file over 10 MB are refused without analysing (2.4s)
+  ok 25 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:134:3 › US-034 search by photo (SCR-UX-004) › TEST-E2E-353 AC-171: «Cancelar» during the analysis discards it; the search is left empty and a late answer changes nothing (3.4s)
+  ok 26 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:147:3 › US-034 search by photo (SCR-UX-004) › TEST-E2E-354 AC-170 (model cannot load): if the model cannot be loaded the owner is told, the photo button goes away and typing still searches (1.2s)
+  ok 27 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:159:3 › US-034 search by photo (SCR-UX-004) › TEST-E2E-355 AC-165 AC-170: a browser without WebAssembly shows no photo button and the search by text works (1.1s)
+  ok 28 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:170:3 › US-034 search by photo (SCR-UX-004) › TEST-E2E-356 AC-172 AC-166 NFR-009 (privacy, ADR-023): the photo never leaves the browser — no request carries an image, and the image the model sees is at most 512 px (1.3s)
+  ok 29 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:196:3 › US-035 breed suggestion in the pet form › TEST-E2E-357 AC-164: without a species the photo button asks to choose dog or cat first and opens nothing (944ms)
+  ok 30 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:204:3 › US-035 breed suggestion in the pet form › TEST-E2E-358 AC-161 AC-162: with a dog and a recognisable photo the breed is filled with the suggestion note and can be edited (1.2s)
+  ok 31 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:220:3 › US-035 breed suggestion in the pet form › TEST-E2E-359 AC-163: a photo of the other species, a non-animal or a low score leaves the breed empty and says to write it (1.3s)
+  ok 32 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:236:3 › US-035 breed suggestion in the pet form › TEST-E2E-360: changing the species discards the photo, the note and the suggestion; a wrong file type is refused (1.3s)
+  ok 33 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:249:3 › US-035 breed suggestion in the pet form › TEST-E2E-361 AC-162 AC-166: a suggested breed is saved with the pet like a typed one (1.2s)
+  ok 34 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:275:3 › US-036 «Revisar una foto» (SCR-UX-018) › TEST-E2E-362 AC-177 AC-178 AC-179: a visible issue says there is something to review, always with the not-a-diagnosis note and a way to find a vet (952ms)
+  ok 35 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:289:3 › US-036 «Revisar una foto» (SCR-UX-018) › TEST-E2E-368 AC-182: «Revisar una foto» is not offered to a provider or to a visitor (1.6s)
+  ok 36 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:303:3 › US-036 «Revisar una foto» (SCR-UX-018) › TEST-E2E-363 AC-180: «nothing visible» never says the pet is fine: it advises to see a vet if there are changes (974ms)
+  ok 37 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:313:3 › US-036 «Revisar una foto» (SCR-UX-018) › TEST-E2E-364 AC-181: a photo with no clear animal asks for a clearer photo; «Revisar otra foto» starts over (998ms)
+  ok 38 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:324:3 › US-036 «Revisar una foto» (SCR-UX-018) › TEST-E2E-365: a wrong file, a model that cannot load and «Cancelar» during the analysis are handled; no result is shown (3.7s)
+  ok 39 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:336:3 › US-036 «Revisar una foto» (SCR-UX-018) › TEST-E2E-366: if the model cannot be loaded the owner is told and no result is shown (994ms)
+  x  40 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:344:3 › US-036 «Revisar una foto» (SCR-UX-018) › TEST-E2E-367 NFR (375 px): «Revisar una foto» fits a phone without horizontal scrolling, with and without a result (1.3s)
+  ok 41 artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:355:3 › US-036 «Revisar una foto» (SCR-UX-018) › TEST-E2E-369 NFR (375 px): the pet form with the photo button, the preview and the suggestion fits a phone without horizontal scrolling (1.3s)
+  1) artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:64:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-302 SCR-UX-015 MSG-PAY-OUTSIDE: under the total, the order form says the payment is agreed with the provider and that VetCare processes no payments 
+    Error: expect(locator).toBeVisible() failed
+    Locator: getByText('El pago se acuerda directamente con el proveedor; VetCare no procesa pagos.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" getByText('El pago se acuerda directamente con el proveedor; VetCare no procesa pagos.') with timeout 5000ms
+      - waiting for getByText('El pago se acuerda directamente con el proveedor; VetCare no procesa pagos.')
+      66 |     await page.goto(`/owner/products/${w.product.id}/order`);
+      67 |     await expect(page.getByRole('heading', { level: 1, name: 'Pedir producto' })).toBeVisible();
+    > 68 |     await expect(page.getByText('El pago se acuerda directamente con el proveedor; VetCare no procesa pagos.')).toBeVisible();
+         |                                                                                                                 ^
+      69 |   });
+      70 |
+      71 |   test('TEST-E2E-303 AC-070 AC-110 EDGE-018 EDGE-029: no address, or a quantity outside 1–99 or not whole, is not placed; the total shows «—»', async ({ browser, page }) => {
+        at C:\Users\Torre\Desktop\cosas\Univalle_shit\Semestre 8\Integrador 2\ai-mvp-pipeline\artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:68:113
+  2) artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:106:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-306 SCR-UX-015 C: the primary button is «Hacer pedido» 
+    Error: expect(locator).toBeVisible() failed
+    Locator: getByRole('button', { name: 'Hacer pedido' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: 'Hacer pedido' }) with timeout 5000ms
+      - waiting for getByRole('button', { name: 'Hacer pedido' })
+      107 |     const w = await world(browser, page);
+      108 |     await page.goto(`/owner/products/${w.product.id}/order`);
+    > 109 |     await expect(page.getByRole('button', { name: 'Hacer pedido' })).toBeVisible();
+          |                                                                      ^
+      110 |   });
+      111 |
+      112 |   test('TEST-E2E-307 MSG-QTY: a quantity outside 1–99 shows «Escribe una cantidad entre 1 y 99.»', async ({ browser, page }) => {
+        at C:\Users\Torre\Desktop\cosas\Univalle_shit\Semestre 8\Integrador 2\ai-mvp-pipeline\artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:109:70
+  3) artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:112:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-307 MSG-QTY: a quantity outside 1–99 shows «Escribe una cantidad entre 1 y 99.» 
+    Error: expect(locator).toBeVisible() failed
+    Locator: getByText('Escribe una cantidad entre 1 y 99.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    Call log:
+      - Expect "toBeVisible" getByText('Escribe una cantidad entre 1 y 99.') with timeout 5000ms
+      - waiting for getByText('Escribe una cantidad entre 1 y 99.')
+      116 |     await page.getByLabel('Dirección de entrega').fill('Calle 1');
+      117 |     await submitButton(page).click();
+    > 118 |     await expect(page.getByText('Escribe una cantidad entre 1 y 99.')).toBeVisible();
+          |                                                                        ^
+      119 |   });
+      120 |
+      121 |   test('TEST-E2E-308 EDGE-021 AC-089 MSG-UNAVAILABLE: a product removed while the form is open shows «Este producto ya no está disponible.»', async ({ browser, page }) => {
+        at C:\Users\Torre\Desktop\cosas\Univalle_shit\Semestre 8\Integrador 2\ai-mvp-pipeline\artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:118:72
+  4) artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:293:3 › US-033 stock › TEST-E2E-331 SCR-UX-004 AC-100: a «No disponible» product has no «Pedir» action in the search results 
+    Error: expect(locator).toHaveCount(expected) failed
+    Locator:  locator('li.search-result').filter({ hasText: 'Collar gmbbrn' }).getByRole('link', { name: /Pedir/ })
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+    Call log:
+      - Expect "toHaveCount" locator('li.search-result').filter({ hasText: 'Collar gmbbrn' }).getByRole('link', { name: /Pedir/ }) with timeout 5000ms
+      - waiting for locator('li.search-result').filter({ hasText: 'Collar gmbbrn' }).getByRole('link', { name: /Pedir/ })
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+      297 |     const result = page.locator('li.search-result', { hasText: w.productName });
+      298 |     await expect(result).toContainText('No disponible');
+    > 299 |     await expect(result.getByRole('link', { name: /Pedir/ })).toHaveCount(0);
+          |                                                               ^
+      300 |   });
+      301 | });
+      302 |
+        at C:\Users\Torre\Desktop\cosas\Univalle_shit\Semestre 8\Integrador 2\ai-mvp-pipeline\artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:299:63
+  5) artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:344:3 › US-036 «Revisar una foto» (SCR-UX-018) › TEST-E2E-367 NFR (375 px): «Revisar una foto» fits a phone without horizontal scrolling, with and without a result 
+    Error: expect(received).toBeLessThanOrEqual(expected)
+    Expected: <= 1
+    Received:    341
+      347 |     await page.setViewportSize({ width: 375, height: 812 });
+      348 |     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    > 349 |     expect(await overflow()).toBeLessThanOrEqual(1);
+          |                              ^
+      350 |     await chooser(page).setInputFiles(await png(page, 1200, 800));
+      351 |     await expect(page.getByText('Parece haber algo visible que conviene revisar.')).toBeVisible();
+      352 |     expect(await overflow()).toBeLessThanOrEqual(1);
+        at C:\Users\Torre\Desktop\cosas\Univalle_shit\Semestre 8\Integrador 2\ai-mvp-pipeline\artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:349:30
+  5 failed
+    artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:64:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-302 SCR-UX-015 MSG-PAY-OUTSIDE: under the total, the order form says the payment is agreed with the provider and that VetCare processes no payments 
+    artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:106:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-306 SCR-UX-015 C: the primary button is «Hacer pedido» 
+    artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:112:3 › US-027 ordering from the search to «Mis pedidos» › TEST-E2E-307 MSG-QTY: a quantity outside 1–99 shows «Escribe una cantidad entre 1 y 99.» 
+    artifacts\07_qa\test_suites\e2e\ordering.iteration3.spec.js:293:3 › US-033 stock › TEST-E2E-331 SCR-UX-004 AC-100: a «No disponible» product has no «Pedir» action in the search results 
+    artifacts\07_qa\test_suites\e2e\photo.iteration3.spec.js:344:3 › US-036 «Revisar una foto» (SCR-UX-018) › TEST-E2E-367 NFR (375 px): «Revisar una foto» fits a phone without horizontal scrolling, with and without a result 
+  36 passed (1.6m)

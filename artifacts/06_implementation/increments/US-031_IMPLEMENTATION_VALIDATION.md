@@ -103,3 +103,15 @@ No failed or blocking finding is open. To re-verify F-01 after any change to `Ow
 ## 14. Addendum — files touched by this validation
 
 `client/src/pages/OwnerOrders.jsx` (focus handling: `focusOrderId` state, `focusAfterReload` ref, `dismissDialog`, `data-cancel-order` attribute, `tabIndex={-1}` on the card title; +29/−4 lines); `tests/ordering-cancel-owner.database.test.js` (new). No other product file changed. Nothing committed.
+
+## 15. Addendum — decisions on the warnings (2026-12-01, user)
+
+The decisions below were given by the user in chat after this report was issued. The findings above are kept as written.
+
+| Warning | Decision | Basis | State |
+|---|---|---|---|
+| W-02 No screen-reader / real-keyboard pass | **Considered passed** | The user states that the real tests were done. This validation did not run them and has no evidence file for them; the closure rests on that statement | CLOSED (user-reported) |
+| W-03 `order_cancel_owner` off in production | Unchanged: planned P08 decision. Note: the lock is in code, not only in configuration (`src/shared/config.js` refuses to start with `NODE_ENV=production` and any ordering switch on; `tests/ordering.test.js` checks it), so P08 must change that guard as well as set `FEATURES` on Vercel | `config.js`, `compose.yaml` | OPEN (planned, P08) |
+| W-01 Owner card wording differs from COMP-UX-020 | **Left as is** | The user decided not to change it | ACCEPTED (no change) |
+
+Final status stays **PASS_WITH_WARNINGS**: the only open item is the planned P08 switch decision; W-01 is an accepted deviation, not a required correction.

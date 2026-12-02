@@ -1,0 +1,319 @@
+{
+  "verdict": "PASS_WITH_WARNINGS",
+  "round": 3,
+  "iteration": 3,
+  "date": "2026-12-01",
+  "previous_summary": "artifacts/07_qa/test_execution_summary_v2.json (iteration 2, PASS_WITH_WARNINGS)",
+  "tests": {
+    "total": 813,
+    "passed": 813,
+    "failed": 0,
+    "skipped": 0,
+    "not_executed": 0,
+    "todo": 0
+  },
+  "breakdown": {
+    "qa_suite_node": {
+      "total": 322,
+      "passed": 322,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "iteration_1_tests": 143,
+      "iteration_2_tests": 98,
+      "iteration_3_tests": 81,
+      "iteration_3_note": "77 written in P07.1 (ordering integration 26, security 17, contract 10, photo unit 24) + 4 boundary tests added in P07.3 (TEST-PH-150 to PH-153)"
+    },
+    "project_suite_node": {
+      "total": 414,
+      "passed": 414,
+      "failed": 0,
+      "skipped": 0
+    },
+    "qa_suite_browser_iteration_3": {
+      "total": 41,
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "note": "ordering 20 + photo 21; the model is a scripted classifier"
+    },
+    "qa_suite_browser_iteration_2": {
+      "total": 22,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "project_suite_browser": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "total_note": "813 = 322 + 414 + 41 + 22 + 14."
+  },
+  "coverage": {
+    "available": true,
+    "scope": "src/** (server); client not measured",
+    "line_percent": 99.22,
+    "branch_percent": 95.69,
+    "function_percent": 98.01,
+    "tool": "node --experimental-test-coverage",
+    "threshold": null,
+    "note": "Both node suites together (736 tests), evidence/p07_iter3_final_coverage_combined.txt. src/modules/ordering/ordering.js: 100 % lines, 99.03 % branches, 100 % functions."
+  },
+  "mutation_check": {
+    "ordering": {
+      "mutants": 9,
+      "detected": 7,
+      "equivalent_survivors": 2,
+      "note": "The two survivors remove only one of two redundant guards of a cancel (pre-check or conditional UPDATE); removing both is detected."
+    },
+    "photo_rules": {
+      "mutants": 8,
+      "detected": 7,
+      "survivors": 1,
+      "note": "Round 1 had 4 survivors (thresholds not pinned) → TEST-PH-150 to PH-153 added. The remaining survivor is an unspecified tie rule (OBS-202)."
+    },
+    "evidence": "artifacts/07_qa/evidence/p07_iter3_mutation_check.txt"
+  },
+  "acceptance_criteria": {
+    "in_scope": 44,
+    "with_passing_evidence": 44,
+    "partial": [],
+    "depend_on_real_model": [
+      "AC-161",
+      "AC-163",
+      "AC-167",
+      "AC-169",
+      "AC-173",
+      "AC-174",
+      "AC-175",
+      "AC-177",
+      "AC-181"
+    ],
+    "note": "Passing evidence for the photo criteria is about the application's behavior around a scripted classifier; the nine criteria listed also depend on the real model's recognition, which was not run (TD-43)."
+  },
+  "findings": [
+    {
+      "id": "DEF-201",
+      "severity": "MINOR",
+      "type": "implementation_defect",
+      "title": "The order form omits «VetCare no procesa pagos» (MSG-PAY-OUTSIDE)",
+      "status": "RESOLVED",
+      "root_cause": "CONFIRMED: paragraph written with its own wording at P06 of US-027 (warning W-03)",
+      "related": [
+        "US-027",
+        "SCR-UX-015",
+        "BR-019"
+      ],
+      "affected_files": [
+        "client/src/pages/OrderProduct.jsx"
+      ],
+      "evidence": [
+        "TEST-E2E-302"
+      ],
+      "handoff": "P07.3",
+      "resolution": "P07.3: text of MSG-PAY-OUTSIDE"
+    },
+    {
+      "id": "DEF-202",
+      "severity": "MINOR",
+      "type": "implementation_defect",
+      "title": "Order form button «Confirmar pedido» (spec «Hacer pedido») and quantity message «Ingresa…» (MSG-QTY «Escribe…»)",
+      "status": "RESOLVED",
+      "root_cause": "CONFIRMED: strings chosen at implementation, not aligned with the approved catalog (warning W-03)",
+      "related": [
+        "US-027",
+        "SCR-UX-015",
+        "MSG-QTY",
+        "AC-110"
+      ],
+      "affected_files": [
+        "client/src/pages/OrderProduct.jsx"
+      ],
+      "evidence": [
+        "TEST-E2E-306",
+        "TEST-E2E-307"
+      ],
+      "handoff": "P07.3",
+      "resolution": "P07.3: button «Hacer pedido»; message «Escribe una cantidad entre 1 y 99.»"
+    },
+    {
+      "id": "DEF-203",
+      "severity": "MINOR",
+      "type": "implementation_defect",
+      "title": "«Pedir producto» is offered on a «No disponible» product in the search results",
+      "status": "RESOLVED",
+      "root_cause": "CONFIRMED: OwnerSearch.jsx never read result.available when showing the link (warning W-02)",
+      "related": [
+        "US-033",
+        "US-027",
+        "AC-100",
+        "COMP-UX-007"
+      ],
+      "affected_files": [
+        "client/src/pages/OwnerSearch.jsx"
+      ],
+      "evidence": [
+        "TEST-E2E-331",
+        "TEST-E2E-330"
+      ],
+      "handoff": "P07.3",
+      "resolution": "P07.3: the link requires result.available; the API already refused the order (409)"
+    },
+    {
+      "id": "DEF-204",
+      "severity": "MINOR",
+      "type": "implementation_defect",
+      "title": "«Revisar una foto» scrolls sideways by 341 px at 375 px",
+      "status": "RESOLVED",
+      "root_cause": "CONFIRMED: .form-card input:not([type=\"radio\"]) (0,2,1) outranks .visually-hidden (0,1,0), so the hidden file input is 100 % wide and, with no positioned ancestor, widens the page",
+      "related": [
+        "US-046",
+        "US-043",
+        "US-044"
+      ],
+      "affected_files": [
+        "client/src/design-system/global.css"
+      ],
+      "evidence": [
+        "TEST-E2E-367",
+        "TEST-E2E-369"
+      ],
+      "handoff": "P07.3",
+      "resolution": "P07.3: .photo-input is positioned and its hidden file input keeps its 1 px size"
+    },
+    {
+      "id": "TEST-201",
+      "severity": "n/a",
+      "type": "test_defect",
+      "title": "getByLabel('Raza') matches the field and the button «Sugerir la raza con una foto»",
+      "status": "RESOLVED",
+      "affected_files": [
+        "artifacts/07_qa/test_suites/e2e/management.e2e.spec.js"
+      ],
+      "evidence": [
+        "TEST-E2E-001 (iteration 2) failed once, 21/22, after the photo button was added"
+      ],
+      "resolution": "exact label match"
+    },
+    {
+      "id": "TEST-202",
+      "severity": "n/a",
+      "type": "test_gap",
+      "title": "The photo thresholds were not pinned: 4 mutants survived",
+      "status": "RESOLVED",
+      "affected_files": [
+        "artifacts/07_qa/test_suites/unit/photo-recognition.unit.test.js"
+      ],
+      "evidence": [
+        "artifacts/07_qa/evidence/p07_iter3_mutation_check.txt"
+      ],
+      "resolution": "TEST-PH-150 to PH-153"
+    },
+    {
+      "id": "OBS-201",
+      "severity": "INFO",
+      "type": "known_carried",
+      "title": "SCR-UX-015 has no «Precio unitario» row, no sections «Tu pedido» / «Entrega», no address placeholder; the back link is always «Volver a buscar» (US-027 validation W-03)",
+      "status": "CLOSED_BY_TEAM",
+      "resolution": "Team accepted as is, 2026-12-01"
+    },
+    {
+      "id": "OBS-202",
+      "severity": "INFO",
+      "type": "requirement_gap",
+      "title": "A tie between the issue and healthy groups in the visible check resolves to «nothing visible»; the requirements do not define a tie",
+      "status": "CLOSED_BY_TEAM",
+      "resolution": "Team accepted as is, 2026-12-01"
+    },
+    {
+      "id": "INFO-101",
+      "severity": "INFO",
+      "type": "test_tooling",
+      "title": "The project's reschedule browser tests overwrite tracked P06 screenshots in artifacts/06_implementation/evidence/US-023 on every run (restored with git checkout)",
+      "status": "OPEN"
+    }
+  ],
+  "limitations": [
+    "The real CLIP model and real devices/browsers were not run by the AI session; they are team-reported (PASS) without evidence in the repository. The AI session used a scripted classifier in headless Chromium",
+    "The confidence thresholds (0.35, 0.25, 0.40) are the tunable values of ARCHITECTURE_V5, not measured",
+    "No screen-reader pass by the AI session; the team reported one for US-031 (recorded as team-reported)",
+    "Hosted runtime not exercised; the ordering switches are locked off in production (src/shared/config.js, TEST-SEC-303) until the P08 decision, and TEST-SEC-303 must change with that lock",
+    "Client code coverage was not measured",
+    "No performance measurement; the build ships a 26.9 MB WebAssembly asset loaded on demand",
+    "P07.1, P07.2 and P07.3 ran in the same AI session; no separate human review"
+  ],
+  "evidence": [
+    "artifacts/07_qa/evidence/p07_iter3_environment.txt",
+    "artifacts/07_qa/evidence/p07_iter3_qa_node_baseline.txt",
+    "artifacts/07_qa/evidence/p07_iter3_project_npm_test_baseline.txt",
+    "artifacts/07_qa/evidence/p07_iter3_project_playwright_baseline.txt",
+    "artifacts/07_qa/evidence/p07_iter3_browser_baseline.txt",
+    "artifacts/07_qa/evidence/p07_iter3_coverage_combined_baseline.txt",
+    "artifacts/07_qa/evidence/p07_iter3_client_build_baseline.txt",
+    "artifacts/07_qa/evidence/p07_iter3_mutation_check.txt",
+    "artifacts/07_qa/evidence/p07_iter3_final_browser_run.txt",
+    "artifacts/07_qa/evidence/p07_iter3_after_fix_qa_iteration2_browser.txt",
+    "artifacts/07_qa/evidence/p07_iter3_after_fix_project_playwright.txt",
+    "artifacts/07_qa/evidence/p07_iter3_after_fix_coverage_combined.txt",
+    "artifacts/07_qa/evidence/p07_iter3_final_coverage_combined.txt",
+    "artifacts/07_qa/evidence/p07_iter3_after_fix_client_build.txt"
+  ],
+  "history": [
+    {
+      "round": 1,
+      "verdict": "FAIL",
+      "tests": {
+        "total": 787,
+        "passed": 782,
+        "failed": 5
+      },
+      "note": "787 = QA node 318 + project node 414 + QA browser iteration 3 41 + project browser 14. The iteration-2 QA browser suite (22 tests) was not run in round 1; its first run came after the fixes (21/22, then 22/22 after TEST-201).",
+      "open_defects": [
+        "DEF-201",
+        "DEF-202",
+        "DEF-203",
+        "DEF-204"
+      ]
+    },
+    {
+      "round": 2,
+      "verdict": "PASS_WITH_WARNINGS",
+      "tests": {
+        "total": 813,
+        "passed": 813,
+        "failed": 0,
+        "todo": 0
+      },
+      "open_defects": []
+    },
+    {
+      "round": 3,
+      "verdict": "PASS_WITH_WARNINGS",
+      "tests": {
+        "total": 813,
+        "passed": 813,
+        "failed": 0,
+        "todo": 0
+      },
+      "open_defects": [],
+      "note": "team-reported model and device tests recorded; OBS-201 and OBS-202 closed by the team"
+    }
+  ],
+  "team_reported_tests": {
+    "date": "2026-12-01",
+    "source": "statements by the team in the P06/P07 session; not executed or observed by the AI session; no logs, photos, device/browser versions or build provided",
+    "result": "PASS (reported)",
+    "areas": [
+      "screen reader and keyboard pass of the cancel dialog (US-031)",
+      "real CLIP model on real photos (TD-43): «muy bueno»",
+      "devices and browsers: «bien»"
+    ],
+    "build_tested": "not stated by the team"
+  },
+  "deployment": {
+    "status": "iteration-3 features not deployed; the ordering switches are locked off in production",
+    "note": "P08 decides the production lock and the hosting of the model assets"
+  }
+}

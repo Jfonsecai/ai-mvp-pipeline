@@ -1,0 +1,29 @@
+# Deployed client of Production, 2026-12-01/02 (read-only GET/HEAD)
+assets/index-lyHl6AeS.css
+assets/index-z5Mpbjwl.js
+main bundle bytes: 432993
+Revisar una foto: 1
+Hacer pedido: 0
+Confirmar pedido: 1
+VetCare no procesa: 1
+Pedir producto: 1
+Cancelar pedido: 1
+Mis pedidos: 1
+Xenova/clip-vit-base-patch32: 1
+# wasm asset HEAD
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=0, must-revalidate
+Content-Length: 26861777
+Content-Type: application/wasm
+build exit 0
+index-lyHl6AeS.css
+index-z5Mpbjwl.js
+# e8afed4 rebuilt locally (clean npm ci + npm run build in a throwaway worktree): index-lyHl6AeS.css, index-z5Mpbjwl.js = identical to Production's (see above)
+# response headers of the entry page
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=0, must-revalidate
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+# vercel.json headers:
+# CSP/meta in client: 
+# HF host in the code
+client/src/photo/recognizer.js:134:        env.useBrowserCache = true;

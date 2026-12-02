@@ -1,0 +1,5 @@
+P07 iteration 3 environment, 2026-12-01
+node v22.19.0
+playwright Version 1.65.0
+os: Windows 10 Pro 10.0.19045
+browser: Playwright Chromium headless; model: replaced by e2e/fake-transformers.js (real CLIP model not downloaded)

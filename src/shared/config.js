@@ -37,11 +37,9 @@ export function loadConfig(env) {
     throw new Error('APP_ORIGIN is required (state-changing requests are accepted only from it, CR-021).');
   }
 
+  // Release switches (ADR-017). PRIOR-013 was decided at P08 of iteration 3 (2026-12-01): the five ordering
+  // switches may be on in production. They stay off unless FEATURES names them, so the default is unchanged.
   const features = parseFeatures(env.FEATURES);
-  const orderingFeatures = ['orders', 'order_status', 'order_cancel_owner', 'order_cancel_provider'];
-  if (nodeEnv === 'production' && features.some((feature) => orderingFeatures.includes(feature))) {
-    throw new Error('Ordering feature switches must remain disabled in production until the P08 decision.');
-  }
 
   return Object.freeze({
     nodeEnv,

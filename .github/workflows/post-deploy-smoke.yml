@@ -59,3 +59,5 @@ jobs:
           BASE_URL: ${{ inputs.base_url || vars.SMOKE_BASE_URL || github.event.deployment_status.environment_url }}
           APP_ORIGIN: ${{ vars.APP_ORIGIN }}
           SMOKE_REQUIRE_ALL: "1"
+          # PRIOR-013: the five ordering switches are on in Production; SMOKE-10/11 fail if one is off.
+          SMOKE_EXPECT_ORDERING: "1"

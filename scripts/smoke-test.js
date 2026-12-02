@@ -9,6 +9,8 @@
 //                 unknown credentials must answer INVALID_CREDENTIALS (exercises Argon2 and the database).
 //   SMOKE_REQUIRE_ALL  optional. "1" makes a SKIPPED check a failure. The post-deploy workflow sets it, so a
 //                 deployment is never reported verified while a check (for example SMOKE-06) did not run.
+//   SMOKE_EXPECT_ORDERING  optional. "1" adds SMOKE-10 and SMOKE-11: the five ordering switches (ADR-017, PRIOR-013)
+//                 must be ON in the deployment. The post-deploy workflow sets it. Without it those checks are SKIPPED.
 //   SMOKE_CHECKS  optional. "api", "static" or "all" (default). Local runs against the API server alone
 //                 use "api"; the static client and the deep-link rewrite exist only on the deployment.
 //
@@ -88,6 +90,32 @@ await check('SMOKE-06', 'api', 'sign-in with unknown credentials answers INVALID
     body: JSON.stringify({ email: 'smoke-test@example.invalid', password: 'not-a-real-password' }),
   });
   expect(r.status === 401 && r.json?.code === 'INVALID_CREDENTIALS', `status ${r.status}, code ${r.json?.code}`);
+});
+
+// PRIOR-013 (decided at P08, 2026-12-01): the ordering switches are on in Production. The guard checks the
+// switch BEFORE the session (src/http/middleware.js), so with no session an operation answers 401 UNAUTHENTICATED
+// when its switch is on and 404 NOT_FOUND when it is off. That tells the two apart without creating any data.
+const NIL = '00000000-0000-4000-8000-000000000000';
+await check('SMOKE-10', 'api', 'the ordering switch "orders" is on: GET /api/owner/orders and /api/provider/orders answer UNAUTHENTICATED, not NOT_FOUND (needs SMOKE_EXPECT_ORDERING=1)', async () => {
+  if (process.env.SMOKE_EXPECT_ORDERING !== '1') return 'SKIP';
+  for (const path of ['/api/owner/orders', '/api/provider/orders']) {
+    const r = await call(path);
+    expect(r.status === 401 && r.json?.code === 'UNAUTHENTICATED', `${path}: status ${r.status}, code ${r.json?.code} (404 means the switch is off in FEATURES)`);
+  }
+});
+
+await check('SMOKE-11', 'api', 'the switches stock, order_status, order_cancel_owner and order_cancel_provider are on (needs SMOKE_EXPECT_ORDERING=1 and APP_ORIGIN)', async () => {
+  if (process.env.SMOKE_EXPECT_ORDERING !== '1' || process.env.APP_ORIGIN !== new URL(baseUrl).origin) return 'SKIP';
+  const operations = [
+    ['stock', 'PUT', `/api/provider/products/${NIL}/availability`],
+    ['order_status', 'PUT', `/api/provider/orders/${NIL}/status`],
+    ['order_cancel_owner', 'POST', `/api/owner/orders/${NIL}/cancel`],
+    ['order_cancel_provider', 'POST', `/api/provider/orders/${NIL}/cancel`],
+  ];
+  for (const [feature, method, path] of operations) {
+    const r = await call(path, { method, headers: { origin: process.env.APP_ORIGIN, 'content-type': 'application/json' }, body: '{}' });
+    expect(r.status === 401 && r.json?.code === 'UNAUTHENTICATED', `${feature}: ${method} status ${r.status}, code ${r.json?.code} (404 means the switch is off in FEATURES)`);
+  }
 });
 
 await check('SMOKE-07', 'static', 'GET / serves the client entry page from public/', async () => {

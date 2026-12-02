@@ -46,9 +46,9 @@ services:
       NODE_ENV: development
       APP_ORIGIN: http://localhost:5173
       DATABASE_URL: postgresql://vetcare:vetcare_demo_only@database:5432/vetcare_demo
-      # Enable local ordering, stock, and owner/provider cancellation (US-027, US-029, US-031, US-032).
-      # order_status remains disabled until the P08 decision.
-      FEATURES: orders,stock,order_cancel_owner,order_cancel_provider
+      # Ordering, stock, status updates and owner/provider cancellation (US-027 to US-033). The same five
+      # switches are on in Production (PRIOR-013, decided at P08 on 2026-12-01).
+      FEATURES: orders,stock,order_status,order_cancel_owner,order_cancel_provider
       PORT: 3000
     command: ["node", "scripts/dev-server.js"]
     ports:
