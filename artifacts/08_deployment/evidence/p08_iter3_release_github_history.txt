@@ -1,0 +1,67 @@
+# GitHub history for the release of 2026-12-02 (read-only REST API, unauthenticated), read at 2026-12-02T07:07:03Z
+## heads
+e6d7e286dbab78def7d062b45f55ba8431040513	refs/heads/dev
+40881394c8f5934c132f47c3118d639be41b5ac0	refs/heads/main
+## main commits
+4088139 2026-12-02T06:39:09Z Merge pull request #32 from Jfonsecai/dev
+e6d7e28 2026-12-02T06:07:51Z Merge branch 'main' into dev
+609fc60 2026-12-02T06:06:22Z Merge branch 'dev' of https://github.com/Jfonsecai/ai-mvp-pipeline into dev
+559444b 2026-12-02T06:05:35Z Fix FEATURES
+9bada51 2026-12-02T05:31:15Z Merge pull request #31 from Jfonsecai/dev
+41a48a8 2026-12-02T05:11:42Z Merge branch 'main' into dev
+## deployments
+8218650280 4088139 Production 2026-12-02T06:39:30Z
+8218132660 e6d7e28 Preview 2026-12-02T06:08:07Z
+8218115819 609fc60 Preview 2026-12-02T06:07:05Z
+8217265323 41a48a8 Preview 2026-12-02T05:11:57Z
+8216265843 70c101a Preview 2026-12-02T04:06:02Z
+8215526789 fa9bc71 Preview 2026-12-02T03:19:24Z
+8213259077 08622d7 Preview 2026-12-02T01:00:33Z
+8212262423 e8afed4 Production 2026-12-02T00:02:01Z
+8212114124 7302a37 Preview 2026-12-01T23:53:43Z
+8212100825 e26afcd Preview 2026-12-01T23:52:57Z
+## statuses of deployment 8218650280
+2026-12-02T06:39:31Z success https://vetcare-kejbd66yv-jfonsecais-projects.vercel.app
+## statuses of deployment 8212262423
+2026-12-02T00:02:01Z success https://vetcare-bfay5g3m7-jfonsecais-projects.vercel.app
+## workflow runs
+46826362874 2026-12-02T06:39:33Z Post-deploy smoke test deployment_status main 4088139 success
+46826320229 2026-12-02T06:39:13Z CI push main 4088139 success
+46822275064 2026-12-02T06:08:09Z Post-deploy smoke test deployment_status dev e6d7e28 skipped
+46822247922 2026-12-02T06:07:56Z CI pull_request dev e6d7e28 success
+46822224596 2026-12-02T06:07:45Z CI pull_request dev 609fc60 cancelled
+46822141912 2026-12-02T06:07:07Z Post-deploy smoke test deployment_status dev 609fc60 skipped
+46817716883 2026-12-02T05:31:20Z CI push main 9bada51 success
+46815338474 2026-12-02T05:11:59Z Post-deploy smoke test deployment_status dev 41a48a8 skipped
+46815310531 2026-12-02T05:11:46Z CI pull_request dev 41a48a8 success
+46814745274 2026-12-02T05:07:10Z CI pull_request dev 70c101a success
+## jobs of run 46826320229
+build-and-test success 2026-12-02T06:39:16Z 2026-12-02T06:41:37Z
+   1 Set up job success
+   2 Initialize containers success
+   3 Checkout success
+   4 Set up Node.js (version from .nvmrc) success
+   5 Install dependencies (lockfile only) success
+   6 Require the test database success
+   7 Build (client bundle into public/) success
+   8 Tests (project suite) success
+   9 Install Playwright Chromium success
+   10 Tests (browser E2E) success
+   11 Tests (P07 QA suite) success
+   20 Post Set up Node.js (version from .nvmrc) success
+   21 Post Checkout success
+   22 Stop containers success
+   23 Complete job success
+## jobs of run 46826362874
+smoke success 2026-12-02T06:39:37Z 2026-12-02T06:39:45Z
+   1 Set up job success
+   2 Checkout the deployed revision success
+   3 Set up Node.js (version from .nvmrc) success
+   4 Smoke test the deployed application success
+   7 Post Set up Node.js (version from .nvmrc) success
+   8 Post Checkout the deployed revision success
+   9 Complete job success
+## pull request 32
+32 closed true Dev head e6d7e28 merged_at 2026-12-02T06:39:10Z merge_commit 4088139
+## branch protection (main)
+{"protected":true,"protection":{"enabled":false,"required_status_checks":{"enforcement_level":"off","contexts":[],"checks":[]}}}

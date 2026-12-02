@@ -4,7 +4,7 @@
 
 VetCare es un marketplace web para conectar a dueños de mascotas con clínicas veterinarias y veterinarios independientes. Desde la aplicación se pueden descubrir servicios por especie, consultar perfiles, reservar citas presenciales o a domicilio y administrar las citas. Los proveedores pueden mantener su perfil y horario, publicar servicios y productos y consultar las citas reservadas. La interfaz está en español y presenta precios en pesos colombianos (COP).
 
-Este documento describe las pantallas y rutas implementadas en el cliente de este repositorio. Producción (`e8afed4`) sirve un cliente casi idéntico, con los pedidos apagados y sin las correcciones de P07 de la iteración 3; véase [limitaciones](KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio). Con los interruptores de pedidos activos, el dueño puede pedir un producto, consultar y cancelar sus pedidos, y el proveedor puede consultarlos, avanzar su estado y cancelarlos. Pagos, notificaciones, calificaciones y administración no tienen un flujo implementado. Las mascotas se pueden consultar, agregar, editar y eliminar desde la aplicación.
+Este documento describe las pantallas y rutas implementadas en el cliente de este repositorio. Producción (`4088139`) sirve el mismo cliente (verificado por hash el 2026-12-02), con los pedidos activos; véase [limitaciones](KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio). Con los interruptores de pedidos activos (lo están en producción), el dueño puede pedir un producto, consultar y cancelar sus pedidos, y el proveedor puede consultarlos, avanzar su estado y cancelarlos. Pagos, notificaciones, calificaciones y administración no tienen un flujo implementado. Las mascotas se pueden consultar, agregar, editar y eliminar desde la aplicación.
 
 ## Tecnologías y estructura
 
@@ -104,7 +104,7 @@ Las horas mostradas para reservas se expresan en hora de Bogotá. Las etiquetas,
 - Los proveedores pueden publicar, editar y eliminar ofertas, y con `stock` marcar un producto como disponible o no disponible. Con los interruptores de pedidos activos, los dueños pueden pedir productos, consultarlos y cancelar los confirmados; el proveedor consulta sus pedidos en «Pedidos», puede cancelar los confirmados con `order_cancel_provider` y, con `order_status`, avanzar sus estados.
 - Las mascotas se registran durante el alta del dueño y luego se pueden agregar, editar y eliminar; la raza puede sugerirse desde una foto.
 - El diagnóstico `/estado-tecnico` comprueba infraestructura y no forma parte de la navegación de producto.
-- Pagos, notificaciones, reseñas/calificaciones, seguimiento en tiempo real y panel administrativo no están disponibles como flujos del frontend. Los pedidos están apagados en producción.
+- Pagos, notificaciones, reseñas/calificaciones, seguimiento en tiempo real y panel administrativo no están disponibles como flujos del frontend. Los pedidos están activos en producción.
 
 ## Archivos de referencia
 

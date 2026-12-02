@@ -1,0 +1,64 @@
+# P09 iteration 3 re-run checks after the release, 2026-12-02T07:23:47Z
+## revision
+c3df8ec Merge branch 'dev' of https://github.com/Jfonsecai/ai-mvp-pipeline into dev
+code and config differences between the deployed commit 4088139 and HEAD (outside artifacts/, docs/ and README.md):
+(empty = none)
+## npm run migrate:status (fresh db)
+pending  001_initial_schema.sql
+pending  002_iteration2_removal.sql
+pending  003_global_account_email.sql
+## npm run migrate (first)
+applied 001_initial_schema.sql
+applied 002_iteration2_removal.sql
+applied 003_global_account_email.sql
+Applied 3 migration(s).
+## npm run migrate (second)
+skip    001_initial_schema.sql (already applied)
+skip    002_iteration2_removal.sql (already applied)
+skip    003_global_account_email.sql (already applied)
+Nothing to apply.
+## migrate with VERCEL set
+Refusing to run migrations inside a Vercel build or function (ARCHITECTURE 5.5).
+## tables
+account, appointment, offering, pet, product_order, provider_profile, schema_migration, session, working_hours
+## constraints on account
+account_account_type_check
+account_email_check
+account_email_uq
+account_id_type_uq
+account_name_check
+account_pkey
+## product_order columns
+id uuid
+owner_id uuid
+owner_type text
+product_id uuid
+product_kind text
+provider_id uuid
+quantity smallint
+unit_price_cop integer
+total_cop bigint
+delivery_address text
+status text
+placed_at timestamp with time zone
+status_changed_at timestamp with time zone
+## offering columns
+id provider_id provider_type kind name price_cop species modality available created_at removed_at
+## pet columns
+id owner_id owner_type name species breed age_years weight_kg height_cm created_at removed_at
+## API in production mode, FEATURES unset (PORT=3311)
+{"status":"ok"}
+{"status":"ok","database":"ok"}
+{"state":"none","features":["stock","orders","order_status","order_cancel_owner","order_cancel_provider"]}
+GET /api/owner/orders -> 401
+## API in production mode, FEATURES empty (PORT=3311)
+{"status":"ok"}
+{"status":"ok","database":"ok"}
+{"state":"none","features":[]}
+GET /api/owner/orders -> 404
+## API in production mode, FEATURES list (PORT=3311)
+{"status":"ok"}
+{"status":"ok","database":"ok"}
+{"state":"none","features":["orders","stock"]}
+GET /api/owner/orders -> 401
+## scratch database dropped

@@ -1,0 +1,33 @@
+# client build of the working tree (same tree as 4088139), 2026-12-02T07:12:50Z, NODE_ENV unset as in CI
+# note: a first build in this run, started from a shell that had exported NODE_ENV=development from .env, produced index-D2-pHwY4.js (724 kB, React development build). That is a property of the shell, not of the repository; CI and Vercel do not set it.
+
+> vetcare@0.1.0 build
+> npm run build --workspace client
+
+
+> vetcare-client@0.1.0 build
+> vite build
+
+[36mvite v8.3.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 85 modules transformed.
+rendering chunks...
+computing gzip size...
+../public/index.html                                                 0.52 kB │ gzip:     0.32 kB
+../public/assets/ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm  26,861.77 kB │ gzip: 6,762.79 kB
+../public/assets/index-DdA9F50j.css                                 88.83 kB │ gzip:    15.46 kB
+../public/assets/index-DW5yKpFY.js                                 433.79 kB │ gzip:   122.69 kB
+../public/assets/transformers.web-BRo1KQtd.js                      543.71 kB │ gzip:   156.69 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 2.02s[39m
+build exit 0
+total 27280
+-rw-r--r-- 1 Torre 197121   433799 Dec  2 02:12 index-DW5yKpFY.js
+-rw-r--r-- 1 Torre 197121    88838 Dec  2 02:12 index-DdA9F50j.css
+-rw-r--r-- 1 Torre 197121 26861777 Dec  2 02:12 ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm
+-rw-r--r-- 1 Torre 197121   543710 Dec  2 02:12 transformers.web-BRo1KQtd.js

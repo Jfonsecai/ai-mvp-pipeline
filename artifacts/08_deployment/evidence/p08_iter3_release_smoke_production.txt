@@ -1,0 +1,14 @@
+# smoke test by hand against Production after the release, 2026-12-02T07:08:09Z; same variables as post-deploy-smoke.yml (BASE_URL, APP_ORIGIN, SMOKE_REQUIRE_ALL=1, SMOKE_EXPECT_ORDERING=1); SMOKE-06 sends one sign-in with unknown credentials, nothing is created
+PASS SMOKE-01 GET /api/health answers {"status":"ok"} (the function runs and /api is routed)
+PASS SMOKE-02 GET /api/health/db reaches PostgreSQL through DATABASE_URL
+PASS SMOKE-03 GET /api/session answers state "none" without a cookie and is not cacheable
+PASS SMOKE-04 a protected route without a session answers UNAUTHENTICATED (guards are live)
+PASS SMOKE-05 a state-changing request from a foreign origin is refused (CR-021)
+PASS SMOKE-06 sign-in with unknown credentials answers INVALID_CREDENTIALS (Argon2 and database path; needs APP_ORIGIN)
+PASS SMOKE-10 the ordering switch "orders" is on: GET /api/owner/orders and /api/provider/orders answer UNAUTHENTICATED, not NOT_FOUND (needs SMOKE_EXPECT_ORDERING=1)
+PASS SMOKE-11 the switches stock, order_status, order_cancel_owner and order_cancel_provider are on (needs SMOKE_EXPECT_ORDERING=1 and APP_ORIGIN)
+PASS SMOKE-07 GET / serves the client entry page from public/
+PASS SMOKE-08 a client deep link returns the entry page (SPA rewrite, P05-ASM-012)
+PASS SMOKE-09 an unknown /api path stays a JSON NOT_FOUND and is not rewritten to the client
+11 passed, 0 failed, 0 skipped (not verified) against https://vetcare-mvp.vercel.app
+exit 0

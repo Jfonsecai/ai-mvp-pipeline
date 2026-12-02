@@ -1,6 +1,6 @@
 # Arquitectura implementada
 
-VetCare es un monolito modular con cliente web React, API Express y persistencia PostgreSQL. Esta descripción sale del código y de la configuración de este repositorio (rama `dev`). Producción corre `e8afed4`, casi idéntico a este repositorio; las diferencias están en la sección «Despliegue».
+VetCare es un monolito modular con cliente web React, API Express y persistencia PostgreSQL. Esta descripción sale del código y de la configuración de este repositorio (rama `dev`). Producción corre `4088139`, el mismo código que este repositorio; el estado verificado está en la sección «Despliegue».
 
 ## Componentes
 
@@ -53,7 +53,7 @@ Las rutas de producto y las rutas operativas están listadas por separado en [AP
 
 En producción el cliente estático y la API se sirven desde un mismo origen en Vercel, y la API usa PostgreSQL en Neon. `vercel.json` declara dos compilaciones (`builds`): el cliente (`@vercel/static-build`, que ejecuta `npm run build` y publica `public/`) y la función `src/index.js` (`@vercel/node`); sus rutas (`routes`) envían `/api/*` a la función, sirven los archivos estáticos y devuelven `/index.html` para el resto. Esta configuración difiere de lo que supuso ARCHITECTURE_V2 §5.5 (detección automática del punto de entrada y `rewrites`; supuestos P05-ASM-012 y P05-ASM-019); la corrección está registrada en [ARCHITECTURE_V3](../artifacts/05_architecture/ARCHITECTURE_V3.md) §1.4 (cambio P05-CHG-001) y la discrepancia P09-DISC-006 quedó resuelta. Detalle y evidencia en [DEPLOYMENT](../artifacts/08_deployment/DEPLOYMENT.md).
 
-**Versión en producción.** Producción corre `e8afed4` (desplegado el 2026-12-02 00:02 UTC; verificado por P08 en la iteración 3). Tiene los mismos módulos, la misma configuración de Vercel y las mismas 43 rutas de API. Difiere de este repositorio en cinco archivos de código: `src/shared/config.js` (el de producción rechaza al arrancar cualquier interruptor de pedidos), `OrderProduct.jsx`, `OwnerSearch.jsx`, `OwnerOrders.jsx` y `global.css`; además del lockfile. Los interruptores de pedidos están apagados en producción. Lista completa en [limitaciones](KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio).
+**Versión en producción.** Producción corre `4088139` (pull request #32, desplegado el 2026-12-02 06:39 UTC; verificado por P08 después del despliegue). Es el mismo código y la misma configuración que este repositorio: los mismos módulos, la misma configuración de Vercel y las mismas 43 rutas de API, y el cliente servido es idéntico, por hash, a una reconstrucción limpia del commit. Los cinco interruptores de pedidos están activos: en producción, un `FEATURES` sin definir los activa (`src/shared/config.js`). Lista de puntos abiertos en [limitaciones](KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio).
 
 ## Servicios externos
 

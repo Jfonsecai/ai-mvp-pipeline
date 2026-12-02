@@ -1,0 +1,22 @@
+# clean rebuild of the deployed revision, 2026-12-02T07:08:06Z
+Preparing worktree (detached HEAD 4088139)
+## clean rebuild: git worktree of 4088139, ONNXRUNTIME_NODE_INSTALL=skip npm ci, npm run build
+HEAD 40881394c8f5934c132f47c3118d639be41b5ac0
+npm ci exit 0
+  run `npm fund` for details
+
+found 0 vulnerabilities
+build exit 0
+## files built from a clean install of 4088139
+total 27280
+-rw-r--r-- 1 Torre 197121   433799 Dec  2 02:09 index-DW5yKpFY.js
+-rw-r--r-- 1 Torre 197121    88838 Dec  2 02:09 index-DdA9F50j.css
+-rw-r--r-- 1 Torre 197121 26861777 Dec  2 02:09 ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm
+-rw-r--r-- 1 Torre 197121   543710 Dec  2 02:09 transformers.web-BRo1KQtd.js
+## what Production serves (entry page)
+assets/index-DW5yKpFY.js
+assets/index-DdA9F50j.css
+## comparison
+IDENTICAL index-DW5yKpFY.js sha256 9aa8bdbe8b6ca6058f8f6b514e166da665826364196bef499566665a040412e9
+IDENTICAL index-DdA9F50j.css sha256 e38004f9488db3d124b30f679c2e55ef6d2c7218a13b94f5b20ca5d9db9127e5
+IDENTICAL ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm sha256 49871f5a4409519797e127440868a6d1923339d9185907f301a5b2a1d90af082

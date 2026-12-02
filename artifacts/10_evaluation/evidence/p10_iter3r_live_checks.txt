@@ -1,0 +1,68 @@
+# P10 iteration 3 re-run live checks after the release (read-only), 2026-12-02T07:50:22Z
+## local
+686d6b3 P09 re-iteration
+dev
+code and config differences between the deployed commit 4088139 and HEAD (outside artifacts/, docs/, README.md):
+(empty = none)
+## branch heads
+main     "sha": "40881394c8f5934c132f47c3118d639be41b5ac0",
+dev     "sha": "686d6b3044ed89f9cbfde5fdf7325eb3577cf17d",
+## production deployments (latest 4: id, created_at, sha)
+8218650280 2026-12-02T06:39:30Z 40881394c8f5934c132f47c3118d639be41b5ac0 Production
+8212262423 2026-12-02T00:02:01Z e8afed403fb894b6942b0bc2c22288813702aaf0 Production
+8211856867 2026-12-01T23:39:18Z a34ac5baa5984f0129ffd33accb88ac073f4b367 Production
+8204742595 2026-12-01T18:26:47Z d0d0866dcc931ce11615888966f2da47b894e31c Production
+## deployment statuses of the latest
+success 2026-12-02T06:39:31Z
+## deployments for the merge 9bada51 ([] = none)
+[]
+## check runs on 4088139 (name, conclusion, started, completed)
+smoke success 2026-12-02T06:39:37Z 2026-12-02T06:39:45Z
+build-and-test success 2026-12-02T06:39:16Z 2026-12-02T06:41:37Z
+## workflow runs on main (latest 6: name, event, sha7, conclusion, created, updated)
+46826362874 Post-deploy smoke test deployment_status 4088139 success 2026-12-02T06:39:33Z 2026-12-02T06:39:46Z
+46826320229 CI push 4088139 success 2026-12-02T06:39:13Z 2026-12-02T06:41:38Z
+46817716883 CI push 9bada51 success 2026-12-02T05:31:20Z 2026-12-02T05:36:52Z
+46775274342 Post-deploy smoke test deployment_status e8afed4 success 2026-12-02T00:02:04Z 2026-12-02T00:02:19Z
+46775228403 CI push e8afed4 success 2026-12-02T00:01:46Z 2026-12-02T00:04:37Z
+46771820672 Post-deploy smoke test deployment_status a34ac5b success 2026-12-01T23:39:21Z 2026-12-01T23:39:40Z
+## branch protection of main
+{"protected":true,"protection":{"enabled":false,"required_status_checks":{"enforcement_level":"off","contexts":[],"checks":[]}}}
+## /api/session without a cookie
+HTTP/1.1 200 OK
+Cache-Control: no-store
+{"state":"none","features":["stock","orders","order_status","order_cancel_owner","order_cancel_provider"]}
+## ordering routes without a session (switch on = 401, off = 404)
+GET /api/owner/orders -> 401
+GET /api/provider/orders -> 401
+GET /api/products/x/order-context -> 401
+## unknown path
+{"code":"NOT_FOUND"} [404]
+## served client
+assets/index-DW5yKpFY.js assets/index-DdA9F50j.css 
+main bundle: assets/index-DW5yKpFY.js bytes=433799 sha256=9aa8bdbe8b6ca6058f8f6b514e166da665826364196bef499566665a040412e9
+expected (P08 clean rebuild): index-DW5yKpFY.js sha256=9aa8bdbe8b6ca6058f8f6b514e166da665826364196bef499566665a040412e9
+Hacer pedido: 1
+Confirmar pedido: 0
+Revisar una foto: 3
+Mis pedidos: 4
+Xenova/clip-vit-base-patch32: 1
+## smoke test against Production (BASE_URL, APP_ORIGIN, require all, expect ordering)
+PASS SMOKE-01 GET /api/health answers {"status":"ok"} (the function runs and /api is routed)
+PASS SMOKE-02 GET /api/health/db reaches PostgreSQL through DATABASE_URL
+PASS SMOKE-03 GET /api/session answers state "none" without a cookie and is not cacheable
+PASS SMOKE-04 a protected route without a session answers UNAUTHENTICATED (guards are live)
+PASS SMOKE-05 a state-changing request from a foreign origin is refused (CR-021)
+PASS SMOKE-06 sign-in with unknown credentials answers INVALID_CREDENTIALS (Argon2 and database path; needs APP_ORIGIN)
+PASS SMOKE-10 the ordering switch "orders" is on: GET /api/owner/orders and /api/provider/orders answer UNAUTHENTICATED, not NOT_FOUND (needs SMOKE_EXPECT_ORDERING=1)
+PASS SMOKE-11 the switches stock, order_status, order_cancel_owner and order_cancel_provider are on (needs SMOKE_EXPECT_ORDERING=1 and APP_ORIGIN)
+PASS SMOKE-07 GET / serves the client entry page from public/
+PASS SMOKE-08 a client deep link returns the entry page (SPA rewrite, P05-ASM-012)
+PASS SMOKE-09 an unknown /api path stays a JSON NOT_FOUND and is not rewritten to the client
+11 passed, 0 failed, 0 skipped (not verified) against https://vetcare-mvp.vercel.app
+smoke exit 0
+## npm audit of the Production lockfile (4088139) and of HEAD
+-- 4088139
+found 0 vulnerabilities
+-- HEAD
+found 0 vulnerabilities
