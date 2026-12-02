@@ -183,14 +183,14 @@ test('ordering operations stay hidden when the orders switch is off', async () =
   assert.deepEqual(await response.json(), { code: 'NOT_FOUND' });
 });
 
-test('ordering switches cannot be enabled in production before P08', () => {
-  assert.throws(
-    () => loadConfig({ NODE_ENV: 'production', APP_ORIGIN: 'https://vetcare.example', FEATURES: 'orders' }),
-    /until the P08 decision/,
-  );
-  assert.throws(
-    () => loadConfig({ NODE_ENV: 'production', APP_ORIGIN: 'https://vetcare.example', FEATURES: 'order_cancel_provider' }),
-    /until the P08 decision/,
-  );
-  assert.doesNotThrow(() => loadConfig({ NODE_ENV: 'production', APP_ORIGIN: 'https://vetcare.example', FEATURES: '' }));
+// PRIOR-013 (decided at P08, 2026-12-01): the ordering switches may be on in production. The production
+// default is unchanged: with FEATURES empty every ordering slice stays off, and a typo is still refused.
+test('production accepts the ordering switches and keeps them off by default (PRIOR-013)', () => {
+  const production = { NODE_ENV: 'production', APP_ORIGIN: 'https://vetcare.example' };
+  const all = ['stock', 'orders', 'order_status', 'order_cancel_owner', 'order_cancel_provider'];
+  assert.deepEqual([...loadConfig({ ...production, FEATURES: all.join(',') }).features].sort(), [...all].sort());
+  assert.deepEqual([...loadConfig({ ...production, FEATURES: 'orders' }).features], ['orders']);
+  assert.deepEqual([...loadConfig({ ...production, FEATURES: '' }).features], []);
+  assert.deepEqual([...loadConfig(production).features], []);
+  assert.throws(() => loadConfig({ ...production, FEATURES: 'orders,order_cancel_ower' }), /unknown switch/);
 });

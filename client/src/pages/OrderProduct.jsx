@@ -28,7 +28,7 @@ export default function OrderProduct() {
     event.preventDefault();
     setError('');
     const count = Number(quantity);
-    if (!Number.isInteger(count) || count < 1 || count > 99) { setError('Ingresa una cantidad entre 1 y 99.'); return; }
+    if (!Number.isInteger(count) || count < 1 || count > 99) { setError('Escribe una cantidad entre 1 y 99.'); return; }
     if (!address.trim()) { setError('La dirección de entrega es obligatoria.'); return; }
     setSaving(true);
     try {
@@ -60,9 +60,9 @@ export default function OrderProduct() {
         <label className="field-label" htmlFor="delivery-address">Dirección de entrega</label>
         <input id="delivery-address" type="text" maxLength="300" autoComplete="street-address" required value={address} onChange={(event) => setAddress(event.target.value)} disabled={!context.product.available} />
         <p aria-live="polite"><strong>Total: {Number.isInteger(total) ? cop.format(total) : '—'}</strong></p>
-        <p>El pago se coordina directamente con el proveedor.</p>
+        <p>El pago se acuerda directamente con el proveedor; VetCare no procesa pagos.</p>
         {error && <div className="form-alert" role="alert">{error}</div>}
-        <button className="primary-button" type="submit" disabled={saving || !context.product.available}>{saving ? 'Registrando…' : 'Confirmar pedido'}</button>
+        <button className="primary-button" type="submit" disabled={saving || !context.product.available}>{saving ? 'Registrando…' : 'Hacer pedido'}</button>
       </form>
     </section>
   </main>;

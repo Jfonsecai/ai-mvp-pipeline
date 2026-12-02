@@ -8,17 +8,17 @@ npm test
 
 El comando de `package.json` usa el runner de pruebas integrado de Node (carga `.env`) y los archivos `tests/*.test.js`. Configure `TEST_DATABASE_URL` solo para una base de datos desechable: las pruebas DB crean y eliminan objetos de prueba allí. Si la variable no está definida, las pruebas que requieren base de datos se omiten y se reportan como omitidas, no aprobadas.
 
-Además existe una suite de QA generada en P07 (iteraciones 1 y 2), con pruebas unitarias, de integración, de contrato y de seguridad:
+Además existe una suite de QA generada en P07 (iteraciones 1, 2 y 3), con pruebas unitarias, de integración, de contrato y de seguridad:
 
 ```sh
 node --test "artifacts/07_qa/test_suites/**/*.test.js"
 ```
 
-Este comando **no** carga `.env`: sin `TEST_DATABASE_URL` exportada en el shell, los archivos que usan la base de datos no se ejecutan y solo corren 36 de las 241 pruebas (las unitarias), con código de salida 0. Una ejecución así no es una ejecución completa.
+Este comando **no** carga `.env`: sin `TEST_DATABASE_URL` exportada en el shell, los archivos que usan la base de datos no se ejecutan y solo corren las pruebas que no usan la base de datos (las unitarias y parte de las de contrato), con código de salida 0. Una ejecución así no es una ejecución completa.
 
 Las pruebas TEST-AS-018, TEST-AS-019 y TEST-AS-040 estuvieron marcadas como pendientes (`todo`) mientras se decidía DEF-103. El 2026-11-30 el equipo eligió la regla de BR-052 y ya se ejecutan como pruebas normales (`artifacts/07_qa/BUG_FIX_REPORT_V2.md`, ronda 3).
 
-Los archivos existentes cubren identidad/sesiones, perfil/horarios, catálogo, búsqueda, reservas, base de datos, HTTP, cliente y consistencia de contratos.
+Los archivos existentes cubren identidad/sesiones, perfil/horarios, catálogo, búsqueda, reservas, pedidos (creación, listas, estado y cancelaciones, con y sin base de datos), la búsqueda por foto, base de datos, HTTP, cliente y consistencia de contratos. La QA de la iteración 3 agrega `integration/ordering.integration.test.js`, `security/iteration3-ordering-access.test.js` (acceso por rol e interruptores), `contract/api-contract-iteration3.test.js` y `unit/photo-recognition.unit.test.js` (reglas y umbrales de la foto).
 
 ## Pruebas de navegador
 
@@ -40,15 +40,44 @@ npm run test:e2e
 
 La suite del proyecto (`tests/e2e`, 14 pruebas) recorre todas las vistas de dueño y proveedor en escritorio y móvil, comprueba el acceso por rol y verifica el inicio de sesión con credenciales inválidas y válidas, los horarios libres y ocupados, la selección por teclado, la confirmación, el mensaje de éxito, el foco de retorno y la persistencia del nuevo horario. Las capturas del flujo de US-023 se guardan en `artifacts/06_implementation/evidence/US-023/`; Playwright conserva además trazas y capturas de fallos bajo `test-results/`. GitHub Actions ejecuta esta suite con su PostgreSQL temporal. Para correrla en local sin chocar con `npm run dev`, use otros puertos (`VETCARE_E2E_WEB_PORT=5181 VETCARE_E2E_API_PORT=3301`). Cada ejecución reescribe las capturas de `artifacts/06_implementation/evidence/US-023/`, que están en git (P07 INFO-101).
 
-La suite de navegador de QA (P07, iteración 2; 22 pruebas) cubre mascotas, cancelar y reprogramar, mantenimiento del catálogo, búsqueda por proveedor, búsqueda por voz, el asistente y «Escuchar». Usa sus propios puertos (3301 y 5181) y su propio esquema, y crea sus datos por la API. El reconocimiento y la síntesis de voz del navegador se reemplazan por simulaciones, así que no prueba la calidad de la voz real. No corre en GitHub Actions:
+Hay dos suites de navegador de QA. Ninguna corre en GitHub Actions. Las dos reemplazan el reconocimiento y la síntesis de voz por simulaciones, así que no prueban la calidad de la voz real.
+
+- **Iteración 2 (22 pruebas):** mascotas, cancelar y reprogramar, mantenimiento del catálogo, búsqueda por proveedor, búsqueda por voz, el asistente y «Escuchar». Usa los puertos 3301 y 5181, su propio esquema, y crea sus datos por la API:
 
 ```sh
 npx playwright test --config artifacts/07_qa/test_suites/e2e/playwright.qa.config.js
 ```
 
+- **Iteración 3 (41 pruebas: 20 de pedidos y 21 de foto):** recorre el pedido desde la búsqueda hasta «Mis pedidos», las cancelaciones, la disponibilidad y las tres funciones de foto, incluido un teléfono de 375 px. Usa los puertos 5182 y 3302 y un archivo de Vite propio que **reemplaza el modelo por un clasificador simulado** (`e2e/fake-transformers.js`, `e2e/vite.qa-iteration3.config.js`); no prueba el reconocimiento real del modelo:
+
+```sh
+npx playwright test --config artifacts/07_qa/test_suites/e2e/playwright.qa-iteration3.config.js
+```
+
+La suite del proyecto reescribe las capturas de `artifacts/06_implementation/evidence/US-023/`; se restauran con `git checkout -- artifacts/06_implementation/evidence/US-023/`.
+
 ## Resultados conocidos
 
-Ejecución de P09, 2026-11-30, sobre este repositorio (`dev` `288aecc`, que ya incluye P08, más la documentación de P09). Se usó PostgreSQL 18 desechable con ICU `es-CO` y Chromium de Playwright 1.65.0; la suite de navegador corrió en los puertos 3301 y 5181:
+Ejecución de P09, 2026-12-01 (UTC 2026-12-02), sobre este repositorio (`dev` `fa9bc71` más los cambios de documentación de P08 y P09, que no tocan el código). PostgreSQL 16 desechable, Node 22.19.0, `TEST_DATABASE_URL` exportada (`artifacts/09_documentation/evidence/p09_iter3_*.txt`):
+
+| Suite | Resultado |
+|---|---|
+| `npm test` | 414 de 414 aprobadas, 0 omitidas |
+| Suite de QA de Node | 322 de 322 aprobadas, 0 omitidas, 0 pendientes |
+| Suite de navegador del proyecto (`npm run test:e2e`) | 14 de 14 aprobadas |
+| `npm run build` | PASÓ (incluye un archivo WebAssembly de 26,86 MB) |
+
+Las dos suites de navegador de QA (22 y 41 pruebas) no se volvieron a correr en P09. Las corrió P08 el mismo día sobre el mismo código, después de actualizar el lockfile: 22/22 y 41/41 (`artifacts/08_deployment/evidence/p08_iter3_qa_browser_iteration2.txt` y `_iteration3.txt`). Total de P07 ronda 3 y de P08: 813 pruebas, 0 fallos (322 + 414 + 41 + 22 + 14).
+
+**P07 de la iteración 3 (2026-12-01).** Veredicto final PASS_WITH_WARNINGS (`artifacts/07_qa/TEST_ANALYSIS_REPORT_V3.md`). Cobertura de `src/**` con ambas suites de Node: 99,22 % de líneas, 95,69 % de ramas y 98,01 % de funciones; el cliente no se midió. Una comprobación con mutantes (9 de pedidos, 8 de reglas de foto) detectó todos menos tres supervivientes explicados (`artifacts/07_qa/evidence/p07_iter3_mutation_check.txt`). La primera ronda falló 5 pruebas de navegador por cuatro defectos menores (DEF-201 a DEF-204), corregidos en P07.3.
+
+**Qué no cubren estas pruebas.** Las de foto usan un clasificador simulado: demuestran el comportamiento de la aplicación alrededor del modelo, no el reconocimiento. El equipo reporta (2026-12-01) que el modelo real, dispositivos y navegadores y un lector de pantalla se probaron con resultado satisfactorio, sin evidencia en el repositorio. No se midió rendimiento.
+
+**Producción.** P08 de la iteración 3 corrió el smoke test contra producción (`e8afed4`): SMOKE-01 a 05 y 07 a 09 pasan; SMOKE-10 falla porque los pedidos están apagados (`artifacts/08_deployment/evidence/p08_iter3_smoke_production_readonly.txt`). Las comprobaciones SMOKE-10 y SMOKE-11 se verificaron localmente en modo producción con los cinco interruptores y con ninguno.
+
+### Resultados anteriores
+
+Ejecución de P09 de la iteración 2, 2026-11-30, sobre `dev` `288aecc`, que ya incluye P08, más la documentación de P09). Se usó PostgreSQL 18 desechable con ICU `es-CO` y Chromium de Playwright 1.65.0; la suite de navegador corrió en los puertos 3301 y 5181:
 
 | Suite | Resultado |
 |---|---|

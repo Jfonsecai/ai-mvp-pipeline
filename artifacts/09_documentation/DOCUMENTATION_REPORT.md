@@ -2,29 +2,27 @@
 
 ## 1. Document Metadata
 
-- **Version:** 2.0 (iteration 2, 2026-11-30). Version 1.2 (iteration 1, 2026-10-14) is kept unchanged as `DOCUMENTATION_REPORT_V1.md`.
+- **Version:** 3.0 (iteration 3, 2026-12-01). Version 2.0 (iteration 2, 2026-11-30) is kept unchanged as `DOCUMENTATION_REPORT_V2.md`; version 1.2 as `DOCUMENTATION_REPORT_V1.md`.
 - **Stage:** P09 — Documentation
 - **Status:** READY_WITH_ASSUMPTIONS
 - **Generated From:**
   - repository source and configuration (`dev`);
-  - artifacts P00–P08 of both iterations;
+  - artifacts P00–P08 of the three iterations;
   - their validation reports;
-  - executions made by this stage on 2026-11-30 (`evidence/p09_iter2_checks.txt`).
-- **Validation Dependency:** every upstream stage is `PASS_WITH_WARNINGS`:
-  - P00 `CONTEXT_VALIDATION_V2.md`;
-  - P01 `PRODUCT_VISION_VALIDATION_V3.md`;
-  - P02 `REQUIREMENTS_VALIDATION_V4.md`;
-  - P03 `PRIORITIZATION_VALIDATION_V3.md`;
-  - P04 `UX_SPEC_VALIDATION_V4.md`;
-  - P05 `ARCHITECTURE_VALIDATION_V4.md`;
-  - P06: all 35 story validations in `IMPLEMENTATION_INDEX.md`;
-  - P07 `TEST_ANALYSIS_REPORT_V2.md`, round 3;
-  - P08 `DEPLOYMENT_VALIDATION_V3.md`.
-
-  No stage is `FAIL` or `BLOCKED`.
+  - executions made by this stage on 2026-12-01 (`evidence/p09_iter3_*.txt`) and, for the two QA browser suites, the P08 executions of the same day on the same code.
+- **Validation Dependency:** every upstream stage is `PASS_WITH_WARNINGS` or better; none is `FAIL` or `BLOCKED`:
+  - P00 `CONTEXT_VALIDATION_V2.md` (no iteration-3 context validation exists; the context was not changed for iteration 3: UNKNOWN, no evidence of invalidity);
+  - P01 `PRODUCT_VISION_VALIDATION_V4.md`;
+  - P02 `REQUIREMENTS_VALIDATION_V5.md`;
+  - P03 `PRIORITIZATION_VALIDATION_V4.md`;
+  - P04 `UX_SPEC_VALIDATION_V5.md`;
+  - P05 `ARCHITECTURE_VALIDATION_V5.md`;
+  - P06: the 11 iteration-3 story validations in `IMPLEMENTATION_INDEX.md` (all `PASS_WITH_WARNINGS`);
+  - P07 `TEST_ANALYSIS_REPORT_V3.md`, round 3;
+  - P08 `DEPLOYMENT_VALIDATION_V4.md` (with its addendum of 2026-12-02).
 - **Implementation Reference:**
-  - **Documented code:** `dev` at `288aecc` (2026-11-30, "P08 second iteration"; same code as `4820855`, it only adds the P08 documents), plus this stage's uncommitted documentation changes.
-  - **Production:** runs `9251e2c` (`main`, deployed 2026-11-10). The documentation states every user-visible difference.
+  - **Documented code:** `dev` at `fa9bc71` ("P07 and P08 third iteration"; includes the P07.3 fixes and the P08 code changes), plus this stage's and P08's uncommitted documentation changes.
+  - **Production:** runs `e8afed4` (`main`, deployed 2026-12-02T00:02Z), with the ordering switches off. The documentation states each difference.
 
 ## 2. Documentation Summary
 
@@ -33,206 +31,175 @@ Spanish documentation, in the language of the project's documentation, for three
 - the evaluators of the course;
 - users of the two roles (pet owner and provider).
 
-**What iteration 2 changed:**
-- README and the coverage now include iteration 2: voice search, the assistant, «Escuchar», and the completed management workflows.
-- DATA_MODEL documents migration `002`.
-- ARCHITECTURE documents the `pets` and `assistant` modules and the voice layer.
-- SETUP, TESTING and USER_GUIDE were brought up to date with P07, P08 and this stage's own executions.
-
-**Central decision of this version.** The documentation describes the code of the repository, as the P09 prompt requires, because it is what readers set up and run. Production runs an older revision by team decision (P08 VAL-103). So:
-- every place where a user would see something different in Production carries an «En producción» note;
-- `KNOWN_LIMITATIONS.md` has a dedicated section, «Producción frente a este repositorio».
+**What iteration 3 changed:**
+- README, coverage, user guide, frontend, architecture, API, data model, setup, testing and limitations now include the photo features (US-043 to US-046) and the ordering flow (US-027 to US-033), and the three migrations.
+- The "Production versus repository" section was rewritten: Production now runs iteration 3 (`e8afed4`), so the long list of iteration-2 differences no longer applies. The remaining differences are five code files, the lockfile and, above all, the **ordering switches, which are off**.
+- The sign-in description was corrected: there is no account-type selector since migration `003` (it was described in the iteration-2 documents).
+- No document was invented. `docs/FRONTEND_AUDIT.md` (an audit of 2026-11-19) was not changed.
 
 ## 3. Documentation Inventory
 
 | ID | File | Purpose | Primary Sources | Status |
 |---|---|---|---|---|
-| P09-DOC-001 | README.md | Entry point; the 15 sections required by the P09 prompt | P00/P01 (V4, V5), manifests, code, P07/P08, this stage's runs | COMPLETE |
-| P09-DOC-002 | docs/SETUP.md | Install, configure, run (also on other ports), migrations, build, deployment and smoke check | manifests, `.env.example`, scripts, `client/vite.config.js`, workflows, `vercel.json`, P08 v3.0 | COMPLETE |
-| P09-DOC-003 | docs/ARCHITECTURE.md | Implemented structure, external services, local Docker stack, deployed version | `src/`, `client/src/`, `src/modules/index.js`, migrations, ARCHITECTURE_V3/V4, P08 | COMPLETE |
-| P09-DOC-004 | docs/API.md | The 35 registered routes and their access rules | route registrations, guards, API_SPEC_V2 | COMPLETE |
-| P09-DOC-005 | docs/DATA_MODEL.md | Tables, logical removal (`002`), bookkeeping table | migrations `001`, `002`, `src/db/migrator.js`, modules | COMPLETE |
-| P09-DOC-006 | docs/USER_GUIDE.md | Owner and provider journeys, with Production notes | `client/src/App.jsx`, pages, voice components, API | COMPLETE |
-| P09-DOC-007 | docs/TESTING.md | Commands, suites, ports and results (P09, P08, P07 and history) | `package.json`, tests, QA suites, Playwright configs, executions | COMPLETE |
-| P09-DOC-008 | docs/REQUIREMENTS_COVERAGE.md | 13 MVP capabilities with status in the repository and in Production | P01 V4 and V5, REQUIREMENTS_V4 v4.3, code, P08 §9 | COMPLETE |
-| P09-DOC-009 | docs/KNOWN_LIMITATIONS.md | Production vs repository, deferred and excluded scope, voice limits, unspecified behavior, deployment limits | P01, P05–P08, code | COMPLETE |
-| P09-DOC-010 | docs/FRONTEND.md | Screens and routes of the client | `client/src/` | COMPLETE (written by the team on 2026-11-19; P09 added a version note) |
-| P09-DOC-011 | docs/FRONTEND_AUDIT.md | Frontend audit of the V4 redesign | UX_SPEC_V4, client | COMPLETE (team document, dated 2026-11-19; not re-audited) |
-| P09-DOC-012 | docs/DEMO_DATA.md | Local Docker demo stack and demo accounts | `compose.yaml`, `scripts/seed-demo.js` | COMPLETE (team document; commands not executed by P09) |
-
-P09-DOC-010 to P09-DOC-012 are **additional documents** outside the P09 set. The team created them with the V4 redesign, and they cover the client and the local demo, which the required set covers only briefly. P09 keeps them, links them from the README and records them here (P09 prompt §7).
+| P09-DOC-001 | `README.md` | Entry point | `package.json`, `client/package.json`, P01–P08 | COMPLETE |
+| P09-DOC-002 | `docs/SETUP.md` | Install, configure, run, migrate, deploy, activate ordering | `package.json`, `.env.example`, `scripts/`, `vercel.json`, P08 | COMPLETE |
+| P09-DOC-003 | `docs/ARCHITECTURE.md` | Structure as built, including `ordering/` and `client/src/photo/` | `src/`, `client/src/`, `compose.yaml`, ARCHITECTURE_V3–V5 | COMPLETE |
+| P09-DOC-004 | `docs/API.md` | 43 routes and the switch behavior | `src/modules/*`, `src/http/middleware.js` | COMPLETE |
+| P09-DOC-005 | `docs/DATA_MODEL.md` | Tables, migrations `001`–`003` | `migrations/`, `src/modules/ordering/ordering.js` | COMPLETE |
+| P09-DOC-006 | `docs/USER_GUIDE.md` | Both roles, photo and ordering flows | `client/src/App.jsx`, `client/src/pages/`, `client/src/photo/` | COMPLETE |
+| P09-DOC-007 | `docs/TESTING.md` | Suites, commands, results | `package.json`, test directories, P07, P08, this stage's runs | COMPLETE |
+| P09-DOC-008 | `docs/REQUIREMENTS_COVERAGE.md` | 16 capabilities with status and evidence | P01–P07, code | COMPLETE |
+| P09-DOC-009 | `docs/KNOWN_LIMITATIONS.md` | Limits, production state, photo caveats | P01, P07, P08, code | COMPLETE |
+| P09-DOC-010 | `docs/FRONTEND.md` | Screens and routes (additional, kept from earlier rounds) | `client/src/App.jsx`, `client/src/pages/` | COMPLETE |
+| P09-DOC-011 | `docs/DEMO_DATA.md` | Local Docker demo (additional) | `compose.yaml`, `scripts/seed-demo.js` | PARTIAL (compose not run in this stage: P09-LIMIT-201) |
+| P09-DOC-012 | `docs/FRONTEND_AUDIT.md` | Frontend audit of 2026-11-19 (additional, not changed in this stage) | — | NOT_APPLICABLE to this iteration's changes; historical |
 
 ## 4. Implementation Evidence Summary
 
 | Area | Evidence Examined | Notes |
 |---|---|---|
-| Stack and commands | `package.json`, `client/package.json`, lockfile, `.nvmrc` | Express ^5.3.0, pg, argon2; React ^19.3.0, react-router-dom ^7.18.4, Vite ^8.3.4; Node ≥22 |
-| Configuration | `.env.example`, `src/shared/config.js`, scripts, `client/vite.config.js`, `compose.yaml` | 8 application variables. Smoke, test and demo variables are documented separately |
-| Server | `src/application.js`, `src/modules/index.js` (9 routers), `src/modules/*` | A script compares the 35 registered routes with docs/API.md: identical |
-| Client | `client/src/App.jsx` (24 route entries), `pages/`, `voice/` | `/about` exists only on `dev`, not in Production |
-| Data | `migrations/001_initial_schema.sql`, `002_iteration2_removal.sql`, `src/db/migrator.js` | Executed on a fresh database: 8 product tables, `schema_migration`, and `removed_at` on `pet` and `offering` |
-| Tests | `tests/`, `tests/e2e/`, `artifacts/07_qa/test_suites/` | Executed: 321/321, 241/241, 14/14 |
-| Deployment | `vercel.json`, workflows, `DEPLOYMENT.md` v3.0, `DEPLOYMENT_VALIDATION_V3.md`, P08 evidence | Production = `9251e2c`. The differences from `dev` come from git comparison and P08's QA run on `9251e2c` (235/241) |
+| Stack | `package.json`, `client/package.json`, `package-lock.json`, `vercel.json`, `compose.yaml`, `Dockerfile` | Node 22, Express 5, `pg`, `argon2`; React 19, React Router 7, Vite; `@huggingface/transformers` 4.3.2 (client); Playwright; Vercel + Neon |
+| Scripts | `package.json` `scripts` | `dev:api`, `dev:client`, `build`, `test`, `test:e2e`, `migrate`, `migrate:status`; all exist and the last five were run |
+| API | every `router.*` call under `src/` | 43 routes, 7 in `ordering/ordering.js`, availability in `catalog/offerings.js`; feature guards read from `guard({ feature })` |
+| Switches | `src/shared/enums.js`, `features.js`, `config.js`, `src/http/middleware.js`, `/api/session` response | Five names; unknown name stops start-up; no production lock any more |
+| Data | `migrations/001`–`003`, schema created by `npm run migrate` on a scratch database | 8 product tables + `schema_migration`; `removed_at`; `account_email_uq` |
+| Client | `client/src/App.jsx`, `pages/`, `photo/`, `orders/`, `design-system/` | 29 `<Route>` elements in `App.jsx` (27 screens plus `/not-found` and the catch-all); photo module and ordering screens |
+| Photo | `recognizer.js`, `labels.js`, `usePhotoRecognition.js`, `PhotoBreedField.jsx`, `OwnerPhotoCheck.jsx`, `OwnerSearch.jsx` | Model id, limits (10 MB, 512 px), thresholds, messages |
+| Tests | `tests/`, `tests/e2e/`, `artifacts/07_qa/test_suites/`, run results | Section 6 |
+| Deployment | P08 `DEPLOYMENT.md` v4.0 and evidence; live re-read on 2026-12-02 03:22Z | Production state; ordering off |
+| Artifacts | `artifacts/00`–`08` with their validation reports | P09 does not modify them |
 
 ## 5. Capability Coverage
 
 | ID | Capability | Source | Implementation Status | Evidence | Documented In |
 |---|---|---|---|---|---|
-| P09-COV-001 | Search and filter by species (also by provider name) | P01-MVP-001; US-016/017; AC-038 v4.3 | IMPLEMENTED (Production: without the provider name) | `src/modules/search/offerings.js`; `tests/search-provider-name.database.test.js` | README, COVERAGE, USER_GUIDE, API |
-| P09-COV-002 | Booking, also at home | P01-MVP-002; US-019/020 | IMPLEMENTED | `scheduling/booking.js`, `slots.js`; `BookAppointment.jsx` | README, USER_GUIDE |
-| P09-COV-003 | Provider catalog: create, edit, remove | P01-MVP-003; US-010–015 | IMPLEMENTED | `catalog/offerings.js`; catalog pages | README, USER_GUIDE, API |
-| P09-COV-004 | Pet management | P01-MVP-005; US-001, US-004–007 | IMPLEMENTED (Production: without the two 2026-11-29 fixes) | `pets/owner-pet.js`; `OwnerPets.jsx` | README, USER_GUIDE |
-| P09-COV-005 | Accounts and authentication | P01-MVP-006; US-001–003, US-034 | IMPLEMENTED | `identity/`; `SignIn.jsx` | README, USER_GUIDE |
-| P09-COV-006 | Appointment management (list, cancel, reschedule; both roles) | P01-MVP-007; US-021–026 | IMPLEMENTED | `scheduling/`; `tests/e2e/reschedule-*` | README, USER_GUIDE, API |
-| P09-COV-007 | Provider profile | P01-MVP-008; US-008/018 | IMPLEMENTED | `provider/profile.js`, `search/provider-profile.js` | README, USER_GUIDE |
-| P09-COV-008 | Product ordering | P01-MVP-009; US-027–033 | NOT_IMPLEMENTED (deferred, P01-OOS-016) | Table `product_order` only | README, KNOWN_LIMITATIONS |
-| P09-COV-009 | Provider working hours | P01-MVP-010; US-009 | IMPLEMENTED | `provider/working-hours.js` | README, USER_GUIDE |
-| P09-COV-010 | Voice search | P01-MVP-011; US-035 | IMPLEMENTED (browser-dependent) | `voice/VoiceInputButton.jsx`, `speech.js`; `search/voice-phrase.js` | README, USER_GUIDE, KNOWN_LIMITATIONS |
-| P09-COV-011 | VetCare Assistant | P01-MVP-012; US-036–041 | IMPLEMENTED (Production: previous name rule and no provider-name search) | `src/modules/assistant/`; `OwnerAssistant.jsx` | README, USER_GUIDE, KNOWN_LIMITATIONS |
-| P09-COV-012 | Completion of the iteration-1 workflows | P01-MVP-013 | IMPLEMENTED | Covered by COV-003, -004 and -006 | COVERAGE |
-| P09-COV-013 | «Escuchar» (optional) | P01-MVP-014; US-042 | IMPLEMENTED (spoken wording differs from the UX templates, INFO-104) | `voice/ListenButton.jsx` | README, USER_GUIDE |
+| P09-COV-001 to -013 | The thirteen iteration 1 and 2 capabilities | P01-MVP-001 to -014 (P01-MVP-004 retired) | IMPLEMENTED (unchanged; -005 with the sign-in correction) | See `docs/REQUIREMENTS_COVERAGE.md`; 414 + 322 tests re-run, 14 browser tests re-run | README, coverage, guide |
+| P09-COV-008 | Product ordering and availability | P01-MVP-009, P01-MVP-018; US-027 to US-033 | IMPLEMENTED in the repository, behind five switches; **off in Production** | `src/modules/ordering/ordering.js`, `catalog/offerings.js`, client pages, tests, P07 round 3 | README, API, guide, limitations |
+| P09-COV-014 | Search by photo (products, pet food) | P01-MVP-015; US-044, US-045 | IMPLEMENTED (browser and model dependent) | `OwnerSearch.jsx`, `recognizer.js`, `labels.js`, `tests/photo-search.test.js`, QA photo tests (simulated model) | README, guide, limitations |
+| P09-COV-015 | Breed suggestion from a photo | P01-MVP-016; US-043 | IMPLEMENTED (browser and model dependent) | `PhotoBreedField.jsx`, `OwnerPets.jsx`, `OwnerSignUp.jsx` | same |
+| P09-COV-016 | Visible-issue check, minimal | P01-MVP-017; US-046 | IMPLEMENTED (indicative, non-diagnostic) | `OwnerPhotoCheck.jsx`, `labels.js` | same |
+
+No iteration-3 capability is NOT_IMPLEMENTED. Nine acceptance criteria depend on the real model (AC-161, 163, 167, 169, 173, 174, 175, 177, 181): status for them is **UNVERIFIED by execution**, because the automated tests use a scripted classifier and the real-model result is team-reported.
 
 ## 6. Verification Log
 
 | ID | Statement or Instruction | Location | Method | Level | Result |
 |---|---|---|---|---|---|
-| P09-VERIFY-101 | `npm run migrate:status`, `npm run migrate` (idempotent; refused with `VERCEL`) | README, SETUP, DATA_MODEL | Executed on a fresh throwaway database | VERIFIED_BY_EXECUTION | As documented |
-| P09-VERIFY-102 | `npm run build` | README, SETUP | Executed | VERIFIED_BY_EXECUTION | Passed |
-| P09-VERIFY-103 | `npm run dev:api` (also with `PORT`) | README, SETUP | Executed with `PORT=3301`; `/api/health` and `/api/health/db` returned 200 | VERIFIED_BY_EXECUTION | As documented |
-| P09-VERIFY-104 | `npm run dev:client` on 5173 | README, SETUP | Same Vite server started by the browser suite on another port; an attempt at `npm run dev:client -- --port 5181` opened 5173, which is how the «no sirve» note in SETUP was found | VERIFIED_BY_EXECUTION (Vite), VERIFIED_BY_INSPECTION (port 5173 fixed in `vite.config.js`) | Documented, including the other-port form |
-| P09-VERIFY-105 | `npm test`, QA suite, `npm run test:e2e` and their results | README, TESTING, COVERAGE | Executed | VERIFIED_BY_EXECUTION | 321/321, 241/241, 14/14 |
-| P09-VERIFY-106 | QA browser suite, 22/22 | TESTING | P07 execution (`artifacts/07_qa/evidence/p07_iter2_after_fix_e2e_qa.txt`); the client has not changed since | VERIFIED_BY_ARTIFACT | Not re-run in P09 |
-| P09-VERIFY-107 | API routes and access rules | API | Script comparison of `src/` registrations with the table (35 = 35), plus guard inspection | VERIFIED_BY_EXECUTION (comparison), VERIFIED_BY_INSPECTION (access) | Identical |
-| P09-VERIFY-108 | Variables | SETUP, README | `.env.example`, `config.js`, scripts | VERIFIED_BY_INSPECTION | Names only, no values |
-| P09-VERIFY-109 | Client routes and journeys | USER_GUIDE, FRONTEND | `App.jsx`, pages; the 14 browser tests run every view | VERIFIED_BY_INSPECTION and partly VERIFIED_BY_EXECUTION | Route parameter names corrected (`:offeringId`) |
-| P09-VERIFY-110 | Production statements (revision, features, differences) | README, KNOWN_LIMITATIONS, USER_GUIDE, ARCHITECTURE, SETUP, COVERAGE | P08 v3.0 evidence; `git` comparison of `origin/main` and `dev` (client routes, API routes, files, `ProviderPublicProfile.jsx`) | VERIFIED_BY_ARTIFACT and VERIFIED_BY_INSPECTION | One draft error corrected (P09-DISC-107) |
-| P09-VERIFY-111 | Links and repository paths in README and docs | all | Script (166 checked) | VERIFIED_BY_EXECUTION | 0 broken |
-| P09-VERIFY-112 | Docker demo commands and demo accounts | SETUP, DEMO_DATA, ARCHITECTURE | Inspection of `compose.yaml`, `Dockerfile`, `seed-demo.js`; **not executed** | VERIFIED_BY_INSPECTION | Marked as not executed in SETUP |
-| P09-VERIFY-113 | Team-reported tests: real voice, browsers, devices, screen reader, hosted app; migration `002` on Neon | README, KNOWN_LIMITATIONS, COVERAGE | Team statements recorded by P07 and P08 | UNVERIFIED (labeled «reporta el equipo, sin evidencia») | Visible in every place it appears |
+| P09-VERIFY-201 | `npm run migrate:status` / `npm run migrate` on a new database apply `001`–`003`; a second run applies nothing | SETUP, DATA_MODEL, README | Run on a scratch database (`p09_iter3_checks.txt`) | VERIFIED_BY_EXECUTION | PASS |
+| P09-VERIFY-202 | The migrator refuses to run when `VERCEL` is set | SETUP, DATA_MODEL | Run with `VERCEL=1` | VERIFIED_BY_EXECUTION | PASS |
+| P09-VERIFY-203 | The migrated schema has 8 product tables + `schema_migration`, `removed_at` on `pet` and `offering`, `account_email_uq` | DATA_MODEL | Catalog queries on the scratch database | VERIFIED_BY_EXECUTION | PASS |
+| P09-VERIFY-204 | `npm run build` succeeds and emits a 26,86 MB wasm asset | SETUP, README, LIMITATIONS | Run (`p09_iter3_build.txt`) | VERIFIED_BY_EXECUTION | PASS |
+| P09-VERIFY-205 | `npm test`: 414 of 414 | README, TESTING, COVERAGE | Run (`p09_iter3_npm_test.txt`) | VERIFIED_BY_EXECUTION | PASS |
+| P09-VERIFY-206 | QA node suite: 322 of 322 | same | Run (`p09_iter3_qa_node.txt`) | VERIFIED_BY_EXECUTION | PASS |
+| P09-VERIFY-207 | `npm run test:e2e`: 14 of 14 | same | Run (`p09_iter3_project_playwright.txt`) | VERIFIED_BY_EXECUTION | PASS |
+| P09-VERIFY-208 | QA browser suites 22 of 22 and 41 of 41 | TESTING, README | Cited from P08 executions of the same day on the same code | VERIFIED_BY_EXECUTION (by P08; cited) | PASS |
+| P09-VERIFY-209 | API in production mode with the five switches answers `/api/health` 200, `/api/health/db` 200 and `/api/session` lists the five features | SETUP | Run on port 3311 | VERIFIED_BY_EXECUTION | PASS |
+| P09-VERIFY-210 | 43 registered routes; ordering routes and guards | API | Inspection of every `router.*` call | VERIFIED_BY_INSPECTION | PASS |
+| P09-VERIFY-211 | Guard order: feature (404), session (401), role (404) | API, DEPLOYMENT | Inspection of `middleware.js`; P08 SMOKE-10/11 on both states | VERIFIED_BY_INSPECTION and EXECUTION | PASS |
+| P09-VERIFY-212 | Sign-in has no account-type selector and the API takes email and password only | USER_GUIDE, FRONTEND | `SignIn.jsx`, `sign-up.js`, API_SPEC_V2 `SignInRequest` | VERIFIED_BY_INSPECTION | PASS |
+| P09-VERIFY-213 | Photo limits and constants: JPEG/PNG/WebP, 10 MB, 512 px, model id, thresholds 0.35/0.25/0.40 | ARCHITECTURE, LIMITATIONS, FRONTEND | `recognizer.js`, `labels.js` | VERIFIED_BY_INSPECTION | PASS |
+| P09-VERIFY-214 | Screen routes, nav items and button texts of the guide (including «Hacer pedido», «Cancelar pedido», «Marcar como despachado», «Revisar una foto» and its three results) | USER_GUIDE, FRONTEND | `App.jsx`, `pages/`, `photo/` | VERIFIED_BY_INSPECTION | PASS |
+| P09-VERIFY-215 | Production = `e8afed4`; client identical to a clean rebuild; ordering routes 404 | README, LIMITATIONS, SETUP | GitHub API, HTTP, P08 rebuild comparison; re-read at 2026-12-02 03:22Z | VERIFIED_BY_EXECUTION (P08 evidence, re-read this round) | PASS |
+| P09-VERIFY-216 | Production differs from the repository by five code files | LIMITATIONS, ARCHITECTURE | `git diff --name-only e8afed4 HEAD` on `client/` and `src/` | VERIFIED_BY_EXECUTION | PASS |
+| P09-VERIFY-217 | Production sends no CSP | ARCHITECTURE, LIMITATIONS | Response headers (P08 evidence) | VERIFIED_BY_EXECUTION | PASS |
+| P09-VERIFY-218 | Docker Compose demo runs with the five switches | DEMO_DATA | Not run (would download images); file parsed and read | UNVERIFIED (marked in DEMO_DATA) | NOT RUN |
+| P09-VERIFY-219 | Real-model quality, devices, browsers, screen reader, model download on the hosted site, migration `003` on Neon | LIMITATIONS, README, COVERAGE | Team statements | UNVERIFIED (marked as team-reported) | NOT VERIFIED |
+| P09-VERIFY-220 | «Production already deployed with the ordering features» (team statement 2026-12-02) | LIMITATIONS, README, SETUP | Re-read of GitHub and Production | Contradicted by the observation | NOT CONFIRMED; documented as not applied |
 
 ## 7. Discrepancies
 
-Iteration-1 discrepancies P09-DISC-001 to P09-DISC-006 are in `DOCUMENTATION_REPORT_V1.md`. Their status now:
-- **DISC-001** (ordering) is still open as NOT_IMPLEMENTED and is now explicitly deferred (P01-OOS-016).
-- **DISC-002** (manual appointment changes) is closed: implemented in iteration 2.
-- **DISC-003 to DISC-005** (health endpoints, `/estado-tecnico`, `schema_migration`) are unchanged.
-- **DISC-006** stays resolved.
+Earlier discrepancies: iteration 1 (`DOCUMENTATION_REPORT_V1.md`) and iteration 2 (`DOCUMENTATION_REPORT_V2.md`, DISC-101 to -107). Their status now:
+- **DISC-001 / DISC-104 (ordering and its demo seed)** are closed: ordering is back in scope (P01-MVP-018) and implemented; the seed's orders are consistent.
+- **DISC-101 (Production older than the documented code)** is replaced by DISC-202: Production now runs iteration 3.
+- **DISC-102, -103, -105, -106** stay as they were, now without the «only on `dev`» qualifier (Production has them). **DISC-003 to -005** are unchanged.
 
 | ID | Type | Description | Artifact Source | Code Evidence | Documentation Treatment | Decision Required |
 |---|---|---|---|---|---|---|
-| P09-DISC-101 | DEVIATION (release state) | Production does not run the documented code. `dev` has changes that are not deployed: the V4 redesign, CR-P06-002, the DEF-103 rule, the pets fixes and the updated lockfile | P08 `DEPLOYMENT.md` v3.0 P08-LIMIT-007; VAL-103 | `git log origin/main..origin/dev`; P08 QA run on `9251e2c` (235/241) | KNOWN_LIMITATIONS first section; «En producción» notes in USER_GUIDE, README, COVERAGE, ARCHITECTURE, API, FRONTEND | Yes: when to release `dev` (team) |
-| P09-DISC-102 | UNSPECIFIED_BEHAVIOR | `/about` («Acerca de nosotros») has no requirement or UX screen | — (team decision 2026-11-29 to keep it) | `client/src/pages/AboutUs.jsx`; `App.jsx` | Listed under unspecified behavior; marked `dev`-only | No (decided) |
-| P09-DISC-103 | UNSPECIFIED_BEHAVIOR | Third-party resources in the browser (Google Fonts, Unsplash, WhatsApp, Gmail, Maps links) | ARCHITECTURE_V4 §19.2 (documented after the fact) | `identity.css`, `demo-images.js`, `ProviderPublicProfile.jsx` | ARCHITECTURE table; KNOWN_LIMITATIONS; `dev`-only | No (decided 2026-11-29) |
-| P09-DISC-104 | UNSPECIFIED_BEHAVIOR | The demo seed inserts `product_order` rows although ordering is deferred | P01-OOS-016 | `scripts/seed-demo.js` | KNOWN_LIMITATIONS, DEMO_DATA | No (decided 2026-11-29) |
-| P09-DISC-105 | PARTIALLY_IMPLEMENTED | Spoken wording of «Escuchar» differs from the UX templates; the required data is spoken | UX_SPEC_V3 templates; US-042 | `ListenButton.jsx` texts; P07 INFO-104 | COVERAGE, KNOWN_LIMITATIONS | Optional |
-| P09-DISC-106 | DEVIATION (known limit) | The assistant drops periods, so «Dr. Huesos» is not found | BR-052, AC-038 | `assistant/intents.js` `normalize`; `US-016_..._V2.md` W-01 | KNOWN_LIMITATIONS | Optional |
-| P09-DISC-107 | — (found and corrected during this stage) | The first draft of USER_GUIDE said Production shows the provider's contact data «as text». Production renders phone and e-mail as `tel:`/`mailto:` links | — | `origin/main:client/src/pages/ProviderPublicProfile.jsx` lines 89–91 | Corrected before this report | No |
+| P09-DISC-201 | ARTIFACT_CONFLICT | `REQUIREMENTS_V5.md` EPIC-001 says sign-in chooses the account type. `UX_SPEC_V4.md` (section «Decisión posterior») and `API_SPEC_V2.yaml` (`SignInRequest`: email and password) say there is no selector; the code has none, and migration `003` makes the email unique so the type is inferred | REQUIREMENTS_V5 EPIC-001 vs UX_SPEC_V4, API_SPEC_V2 | `SignIn.jsx`; `sign-up.js` sign-in; `migrations/003_global_account_email.sql` | Documents the code (no selector); coverage row P09-COV-005 | Optional: align the requirement text |
+| P09-DISC-202 | DEVIATION (release state) | The documented code is not what Production runs: five code files, the lockfile and, mainly, the five ordering switches off in Production. PRIOR-013 (all five on) was decided on 2026-12-01 but is not applied. The team said it was already deployed; the re-read of GitHub and Production at 2026-12-02 03:22Z did not confirm it | P08 `DEPLOYMENT.md` §1, §15, anexo; `DEPLOYMENT_VALIDATION_V4.md` VAL-201, VAL-202 | `git diff e8afed4 HEAD`; `GET /api/owner/orders` → 404 | README, LIMITATIONS, SETUP, API, guide label ordering as off in Production. Re-run P09 after the release | Yes (apply PRIOR-013, §8.4) |
+| P09-DISC-203 | DEVIATION | `.env.example` still says «Empty = none enabled (production default, ARCHITECTURE 15.1 item 5)»; ARCHITECTURE_V5 §15 says switches are off in Production until PRIOR-013, which is now decided (all five on). The code no longer enforces any lock. P09 does not edit `.env.example` | ARCHITECTURE_V5 §15; PRIORITIZATION_V4 PRIOR-013; P08 decision | `.env.example` lines 16–19; `src/shared/config.js` | SETUP and README describe `FEATURES` as the decision; the comment in `.env.example` is stale and noted here | RESOLVED 2026-12-01 by the user's request: the comment in `.env.example` was updated (default empty; production = all five, set after the release) |
+| P09-DISC-204 | ARTIFACT_CONFLICT | `test_execution_summary_v3.json` and P07 §8.5 say iteration-3 features are «not deployed» and the ordering switches «locked off in production». Since P08, iteration 3 is in Production (photo on, ordering off) and the lock has been removed | P07 round 3 `deployment` field vs P08 DEPLOYMENT v4.0 | `git log origin/main`; `src/shared/config.js` | The documentation follows P08 and the code. P07 files are historical and are not edited by P09 | No |
+| P09-DISC-205 | UNSPECIFIED_BEHAVIOR | The recognizer writes `[VetCare photo] first model load: N ms` to the browser console and exposes `getPhotoModelLoadDurationMs()` | ARCHITECTURE_V5 (no requirement for it) | `client/src/photo/recognizer.js` | Listed here; not in the user documents | No |
+| P09-DISC-206 | DEVIATION (accepted by the team) | The order form does not have the structure of SCR-UX-015 (no «Precio unitario» row, no «Tu pedido» / «Entrega» sections, no address placeholder; back link always «Volver a buscar») | UX_SPEC_V2 SCR-UX-015; P07 OBS-201 | `client/src/pages/OrderProduct.jsx` | USER_GUIDE and FRONTEND describe the real form | No (closed by the team 2026-12-01) |
+| P09-DISC-207 | PARTIALLY_IMPLEMENTED (requirement gap) | A tie between the «visible issue» and «healthy» groups yields «No identificamos nada visible»; the requirements define no tie rule | AC-177 to AC-183; P07 OBS-202 | `labels.js` `classifyVisibleCheckPredictions` | KNOWN_LIMITATIONS | No (closed by the team) |
 
 ## 8. Known Limitations
 
 | ID | Limitation | Origin | Documented In |
 |---|---|---|---|
-| P09-LIMIT-101 | Production runs `9251e2c`, older than the documented code (list of differences) | P08 P08-LIMIT-007 | KNOWN_LIMITATIONS, README |
-| P09-LIMIT-102 | Production dependencies with known vulnerabilities (body-parser high, qs moderate) | P08 P08-RISK-009 | KNOWN_LIMITATIONS, README |
-| P09-LIMIT-103 | Product ordering not implemented (deferred) | P01-MVP-009, P01-OOS-016 | KNOWN_LIMITATIONS, COVERAGE |
-| P09-LIMIT-104 | Voice depends on the browser (target: Chrome desktop and Android); Chrome's recognition audio is processed by the browser vendor | ADR-022, P01-ASSUMPTION-028 | KNOWN_LIMITATIONS, USER_GUIDE |
-| P09-LIMIT-105 | Automated voice tests use fakes. Real voice, Firefox, Safari, devices, screen reader and the hosted app are team-reported only | P07 §12, P08 P08-LIMIT-008 | KNOWN_LIMITATIONS, README, COVERAGE |
-| P09-LIMIT-106 | CI is not an enforced gate; rollback and Preview are not verified; the smoke test has no iteration-2 check; the QA browser suite is not in CI | P08 P08-RISK-002, LIMIT-002/009/010 | KNOWN_LIMITATIONS |
-| P09-LIMIT-107 | Iteration-2 exclusions (no actions by voice, no generative AI, no provider voice, nothing stored, Spanish only) | P01-OOS-011–015 | KNOWN_LIMITATIONS, README |
+| P09-LIMIT-201 | The Docker Compose demo (`compose.yaml` with five switches) was not run in this stage | This stage | DEMO_DATA, SETUP |
+| P09-LIMIT-202 | The two QA browser suites were not re-run by P09; P08 ran them the same day | This stage | TESTING |
+| P09-LIMIT-203 | Real-model quality, devices, browsers, screen reader, hosted ordering flow, the model download on the hosted site and migration `003` on Neon are team-reported or unobserved | P07 §12, P08 | LIMITATIONS, README |
+| P09-LIMIT-204 | Ordering is off in Production; the documented flows exist only in the repository and the demo | P08 | README, LIMITATIONS, SETUP |
+| P09-LIMIT-205 | No performance measurement of the model download, the wasm load or memory | P07, P08 | LIMITATIONS |
+| P09-LIMIT-206 | CI does not gate Production (accepted by the team); QA browser suites are not in CI | P08 | LIMITATIONS, TESTING |
+| P09-LIMIT-207 | Ground truth for the three previous items of iteration 2 (voice, assistant) is unchanged | Reports V1–V2 | LIMITATIONS |
 
 ## 9. Documentation Gaps
 
 | ID | Gap | Reason | Impact |
 |---|---|---|---|
-| P09-GAP-101 | The Docker demo stack (`docker compose up --build`) was not executed | Docker belongs to the user's machine and was not touched in this session | DEMO_DATA rests on inspection; SETUP says so |
-| P09-GAP-102 | `FRONTEND_AUDIT.md` (2026-11-19) was not re-audited | Out of the required set; team document | It may lag behind later fixes (the chip border, the sign-in selector); it is dated |
-| P09-GAP-103 | Nothing documents what Production looks like screen by screen; only the differences are listed | The documentation describes the repository (P09 rule) | Readers of the live site rely on the «En producción» notes |
+| P09-GAP-201 | No instructions to verify the model download on the hosted site | No evidence exists | Low |
+| P09-GAP-202 | `docs/FRONTEND_AUDIT.md` is not updated for iteration 3 | Out of this stage's changes; historical audit | Low; the file is labeled by date |
+| P09-GAP-203 | Iteration-3 test counts of CI on GitHub are not stated | GitHub job logs are not public | Low; local counts are given |
 
 ## 10. Documentation Assumptions
 
 | ID | Assumption | Impact | Validation Needed |
 |---|---|---|---|
-| P09-ASSUMPTION-101 | The team-reported manual tests and migration `002` on Neon are as stated | Production statements about signed-in iteration-2 flows depend on them | A short record of the manual tests and a `migrate:status` output (P08 VAL-105) |
-| P09-ASSUMPTION-102 | The QA browser result of P07 (22/22) still holds | The client did not change after P07 (the only later code change is server-side, in `intents.js`) | Re-run before the next release |
+| P09-ASSUMPTION-201 | The readers are the same as in iteration 2 (developers, evaluators, users of both roles); Spanish remains the language | Language and level of detail | No |
+| P09-ASSUMPTION-202 | PRIOR-013 (all five switches on) is the intended production state, taken from the team's decision in P08 | The documents describe ordering as «decided, not applied» | The team applies and confirms it |
+| P09-ASSUMPTION-203 | The team's statements of 2026-12-01 and 2026-12-02 (real model, devices, screen reader, model download on the hosted site, migration `003`) are true; they are labeled as team-reported | Not counted as evidence | Record dates, devices and versions |
 
 ## 11. Open Questions
 
 | ID | Question | Affected Area | Priority |
 |---|---|---|---|
-| P09-QUESTION-101 | When will `dev` (or at least the lockfile) be released to Production? Until then the documentation must keep the «En producción» notes | Release, security | HIGH |
-| P09-QUESTION-102 | Will the repository admin make `build-and-test` a required check on `main`? (carried from iteration 1) | Deployment | MEDIUM |
-| P09-QUESTION-103 | Should `/about`, the health endpoints, `/estado-tecnico` and `schema_migration` be represented in the product artifacts? (carried) | Traceability | LOW |
+| P09-QUESTION-201 | Was the release done somewhere P09 cannot see (another domain, a Vercel-only deployment)? Production at `vetcare-mvp.vercel.app` was still `e8afed4` with ordering off at 2026-12-02 03:22Z | README, LIMITATIONS, SETUP | High |
+| P09-QUESTION-202 | Should `.env.example` and REQUIREMENTS_V5 EPIC-001 be aligned with the decisions (DISC-201, DISC-203)? | Artifacts | Low |
 
 ## 12. Documentation Risks
 
 | ID | Risk | Impact | Mitigation Consideration |
 |---|---|---|---|
-| P09-RISK-101 | The «En producción» notes become wrong the moment `dev` is released | Readers would be told features are missing when they are not | On release, remove the notes and the KNOWN_LIMITATIONS section, and re-run P08 and P09 |
-| P09-RISK-102 | `docs/DEMO_DATA.md` shows the passwords of fictitious demo accounts | Low: they exist only in the local Docker database `vetcare_demo` (the seed refuses any other target) and are already in `SignIn.jsx` in demo mode. Not a secret of any real environment | Never seed these accounts into a shared or hosted database |
-| P09-RISK-103 | Historical results (P06, P07 round 1, iteration-1 runs) remain in TESTING | Readers may mix them up with current results | Each block is dated; the current results come first |
+| P09-RISK-201 | If the team releases the ordering switches, README, LIMITATIONS, SETUP, API, USER_GUIDE and FRONTEND will say «off in Production» | Documentation wrong after the release | Re-run P09 after §8.4 of `DEPLOYMENT.md` |
+| P09-RISK-202 | `DEMO_DATA.md` lists demo credentials (`VetCareDemo2026!`) that are in `scripts/seed-demo.js` and `compose.yaml`; they are demo-only values for a local database, kept from earlier rounds | Sensitive-looking content in public docs | The team may remove them; they work only against the local demo seed |
+| P09-RISK-203 | The setup order for activating `FEATURES` is easy to get wrong (setting it before the code release breaks start-up) | Production outage | Documented in SETUP, KNOWN_LIMITATIONS and P08 §8.4, §10 |
 
 ## 13. Scope Summary
 
 ### Documented as Implemented
-
-- Accounts;
-- search with the species filter, and provider-name search on `dev`;
-- voice search;
-- the assistant;
-- «Escuchar»;
-- booking;
-- appointment management;
-- pet management;
-- the provider catalog;
-- the provider's profile and working hours.
+- Iteration 1 and 2 capabilities (search, booking, appointments, pets, catalog, accounts, provider profile and hours, voice search, assistant, «Escuchar»).
+- Photo search (products and food), breed suggestion and the visible-issue check (iteration 3).
+- Product ordering and availability (US-027 to US-033), in the repository and the demo.
 
 ### Documented as Partial
-
-None as a capability. Partial aspects are recorded as limitations or discrepancies:
-- the «Escuchar» wording (P09-DISC-105);
-- dotted names in the assistant (P09-DISC-106);
-- the Production differences (P09-DISC-101).
+- None by status. Photo functions depend on the browser and the model; ordering is not active in Production (state, not implementation).
 
 ### Documented as Not Implemented
-
-Product ordering, which is deferred.
+- Nothing from the MVP scope. Out-of-scope exclusions are listed under Future and Out of Scope.
 
 ### Future and Out of Scope
-
-- **Future:** ordering, deferred and not cancelled. Nothing else is defined.
-- **Out of scope in iteration 1:** payments, notifications, real-time tracking, reviews, provider verification, other cities, administration, and clinic staff or capacity.
-- **Out of scope in iteration 2:** actions by voice or through the assistant, generative AI and paid speech services, voice for providers, storing audio or conversations, other languages, wake words and continuous listening.
+- Iteration 1: payments, notifications, reviews, real-time tracking, provider verification, other cities, administration, staff or clinic capacity.
+- Iteration 2: voice or assistant actions, generative AI, paid voice, provider voice, storing audio or conversations, other languages, continuous listening.
+- Iteration 3: storing or uploading photos, server-side or paid image analysis, medical diagnosis from photos, provider photo features, brand or exact product recognition, species detection replacing the owner's choice.
 
 ### Pending Decisions
-
-- When to release `dev`.
-- Whether to make the CI check required.
-- Whether to formalize the unspecified technical items.
+- Applying PRIOR-013 in Production (DISC-202).
+- Aligning REQUIREMENTS_V5 EPIC-001 (DISC-201; optional). DISC-203 (`.env.example`) was resolved after the report.
 
 ## 14. Traceability Summary
 
-| What | Derived from |
-|---|---|
-| Purpose, scope boundaries and exclusions | P00/P01 (`PRODUCT_VISION_V4.md`, `PRODUCT_VISION_V5_ITERATION2.md`) |
-| Capability statuses | The source modules and client routes of the repository, mapped to P01-MVP-001..014 and the story IDs of REQUIREMENTS_V4 v4.3 |
-| Commands, variables, routes, tables and the test commands | Manifests, `.env.example`, scripts, route registrations and migrations. Every command was executed except Docker |
-| Test results | This stage's executions; P07 is cited only for the QA browser suite |
-| Production facts | P08 v3.0 and its evidence |
-
-Each discrepancy cites its artifact and its code evidence. Historical results are dated and kept apart from current ones.
+The documents derive from the repository source, configuration and test runs (ground truth) and from the artifacts P01–P08 for scope and intent. Capability rows cite the P01 identifiers (P01-MVP-001 to -018) and the stories and acceptance criteria of `product_backlog_requirements_v5.json`. Production state comes from P08 evidence and a read-only re-read on 2026-12-02. Team statements are labeled where used. No source code or earlier artifact was modified by this stage.
 
 ## 15. Documentation Status
 
 **READY_WITH_ASSUMPTIONS**
 
-- All required documents exist and match the implementation of the repository.
-- Commands were executed. Routes, variables and tables were checked against the code by script and by inspection.
-- Every difference with Production is stated.
-
-What keeps it from `READY`:
-- the team-reported items (P09-ASSUMPTION-101);
-- the Docker demo, which was not executed (P09-GAP-101);
-- the documentation describes code that is not the deployed one, a state that depends on a pending team decision (P09-QUESTION-101).
+- All required documents were produced and every command, path, variable, route and entity was verified by inspection or execution.
+- Unverified items are marked: the Compose demo, the real-model results and the team-reported checks.
+- The documentation says plainly that ordering is **off in Production** and that the decision to activate it is not applied.
+- No statement contradicts the implementation. Differences between artifacts and implementation are registered (DISC-201 to -207).
 
 ## Generation Metadata
 
@@ -240,7 +207,7 @@ Generated by:
 P09 — Documentation Prompt
 
 Prompt Version:
-1.0 (report version 2.0, iteration 2)
+1.0
 
 Status:
 READY_WITH_ASSUMPTIONS

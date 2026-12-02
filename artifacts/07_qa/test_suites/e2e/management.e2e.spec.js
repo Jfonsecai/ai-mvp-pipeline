@@ -25,7 +25,7 @@ test.describe('US-004 to US-007 Mis mascotas', () => {
     const dialog = page.locator('dialog.pet-edit-dialog');
     await dialog.getByLabel('Nombre').fill('Misha');
     await dialog.getByLabel('Gato').check({ force: true });
-    await dialog.getByLabel('Raza').fill('Siamés');
+    await dialog.getByLabel('Raza', { exact: true }).fill('Siamés');
     await dialog.getByRole('button', { name: 'Agregar mascota' }).click();
     // AC-015: the empty age is indicated and nothing is added (the iteration-2 fix of F-01 saved it as 0).
     await expect(dialog.locator('#pet-age')).toHaveAttribute('aria-invalid', 'true');

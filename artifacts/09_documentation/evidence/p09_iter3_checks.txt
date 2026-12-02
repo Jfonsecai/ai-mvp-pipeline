@@ -1,0 +1,49 @@
+# P09 iteration 3 checks, 2026-12-02T03:24:40Z, working tree on dev 08622d7 + uncommitted
+## npm run migrate:status (fresh db)
+
+pending  001_initial_schema.sql
+pending  002_iteration2_removal.sql
+pending  003_global_account_email.sql
+## npm run migrate (first)
+
+applied 001_initial_schema.sql
+applied 002_iteration2_removal.sql
+applied 003_global_account_email.sql
+Applied 3 migration(s).
+## npm run migrate (second)
+skip    003_global_account_email.sql (already applied)
+Nothing to apply.
+## migrate with VERCEL set
+
+Refusing to run migrations inside a Vercel build or function (ARCHITECTURE 5.5).
+## tables
+account, appointment, offering, pet, product_order, provider_profile, schema_migration, session, working_hours
+## constraints on account
+account_account_type_check
+account_email_check
+account_email_uq
+account_id_type_uq
+account_name_check
+account_pkey
+## product_order columns
+id uuid
+owner_id uuid
+owner_type text
+product_id uuid
+product_kind text
+provider_id uuid
+quantity smallint
+unit_price_cop integer
+total_cop bigint
+delivery_address text
+status text
+placed_at timestamp with time zone
+status_changed_at timestamp with time zone
+## offering columns
+id provider_id provider_type kind name price_cop species modality available created_at removed_at 
+## pet columns
+id owner_id owner_type name species breed age_years weight_kg height_cm created_at removed_at 
+## API start + health (PORT=3311, NODE_ENV=production, five switches)
+{"status":"ok"}
+{"status":"ok","database":"ok"}
+{"state":"none","features":["stock","orders","order_status","order_cancel_owner","order_cancel_provider"]}

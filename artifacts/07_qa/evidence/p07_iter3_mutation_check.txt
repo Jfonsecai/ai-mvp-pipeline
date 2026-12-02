@@ -1,0 +1,23 @@
+M-1-quantity-upper-bound-100: DETECTED (2 failing tests)
+M-2-quantity-lower-bound-0: DETECTED (1 failing tests)
+M-3-order-of-unavailable-allowed: DETECTED (3 failing tests)
+M-4-owner-cancel-any-status: SURVIVED
+M-5-provider-cancel-any-status: SURVIVED
+M-6-owner-list-not-scoped: DETECTED (3 failing tests)
+M-7-status-skip-allowed: DETECTED (6 failing tests)
+--- both guards removed (the two single-guard mutants M-4 and M-5 are equivalent: pre-check and conditional UPDATE are redundant outside a race) ---
+M-4b-owner-cancel-both-guards-removed: DETECTED (2 failing tests)
+M-5b-provider-cancel-both-guards-removed: DETECTED (2 failing tests)
+--- photo rules (client/src/photo/labels.js), TEST-PH-* ---
+M-P1-search-threshold-0.30: SURVIVED
+M-P2-breed-threshold-0.20: SURVIVED
+M-P3-check-threshold-0.35: SURVIVED
+M-P4-unclear-ties-go-to-result: DETECTED (1 failing tests)
+M-P5-issue-wins-ties: SURVIVED
+M-P6-breed-from-other-species: DETECTED (1 failing tests)
+M-P7-generic-food-sets-species: DETECTED (1 failing tests)
+--- after adding TEST-PH-150..153 (P7.3) ---
+M-P1-search-threshold-0.30: DETECTED (2 failing tests)
+M-P2-breed-threshold-0.20: DETECTED (2 failing tests)
+M-P3-check-threshold-0.35: DETECTED (2 failing tests)
+M-P8-search-uses-greater-than: DETECTED (2 failing tests)

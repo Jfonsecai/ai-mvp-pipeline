@@ -1,0 +1,50 @@
+# P08 iteration 3 validator checks, 2026-12-01
+## 1. workflows parse
+(yaml)  .github/workflows/ci.yml
+(yaml)  .github/workflows/post-deploy-smoke.yml
+(yaml)  compose.yaml
+OK vercel.json
+YAML OK
+## 2. DEPLOYMENT.md has the 15 required sections, in order
+## 1. Document Metadata
+## 2. Deployment Overview
+## 3. Prerequisites
+## 4. Architecture and Runtime Requirements
+## 5. Environment Configuration
+## 6. Docker Configuration
+## 7. CI/CD Workflow
+## 8. Deployment Procedure
+## 9. Deployment Verification
+## 10. Rollback / Recovery
+## 11. Troubleshooting
+## 12. Security Notes
+## 13. Traceability
+## 14. Known Limitations and Assumptions
+## 15. Deployment Status
+## 3. secret scan (new/changed docs, evidence, workflows, smoke script)
+compose.yaml:24:      DATABASE_URL_UNPOOLED: postgresql://vetcare:vetcare_demo_only@database:5432/vetcare_demo
+compose.yaml:48:      DATABASE_URL: postgresql://vetcare:vetcare_demo_only@database:5432/vetcare_demo
+(no output above = nothing found)
+## 4. workflow diff vs HEAD
++          # PRIOR-013: the five ordering switches are on in Production; SMOKE-10/11 fail if one is off.
++          SMOKE_EXPECT_ORDERING: "1"
+## 5. only the declared files changed in code since HEAD
+ .github/workflows/post-deploy-smoke.yml |  2 ++
+ client/src/design-system/global.css     |  6 ++++++
+ client/src/pages/OrderProduct.jsx       |  6 +++---
+ client/src/pages/OwnerSearch.jsx        |  2 +-
+ compose.yaml                            |  6 +++---
+ package-lock.json                       | 30 +++++++++++++++++-------------
+ scripts/smoke-test.js                   | 28 ++++++++++++++++++++++++++++
+ src/shared/config.js                    |  6 ++----
+ tests/ordering.test.js                  | 20 ++++++++++----------
+ 9 files changed, 72 insertions(+), 34 deletions(-)
+## 6. independent re-read of Production
+{"status":"ok"}
+{"status":"ok","database":"ok"}
+owner/orders 404
+provider/orders 404
+## 7. migrate:status files
+001_initial_schema.sql
+002_iteration2_removal.sql
+003_global_account_email.sql

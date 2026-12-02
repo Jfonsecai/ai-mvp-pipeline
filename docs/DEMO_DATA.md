@@ -2,7 +2,7 @@
 
 El archivo [`compose.yaml`](../compose.yaml) levanta una base PostgreSQL aislada, aplica las migraciones, carga cuentas y datos de demostración, inicia la API y publica el frontend. La semilla solo se ejecuta en el servicio Docker local `seed`; exige `NODE_ENV=development` y `DEMO_SEED=true`, y el script se niega a ejecutarse en producción. No se importa durante el build de Vercel ni forma parte de las migraciones de producción.
 
-> El entorno de demostración se verificó en ejecución el 2026-11-30. Compose habilita `orders` para los pedidos del dueño y `stock` para la disponibilidad de productos (US-033).
+> El entorno de demostración se verificó en ejecución el 2026-11-30, cuando Compose solo habilitaba `orders` y `stock`. Desde la iteración 3 `compose.yaml` habilita los cinco interruptores de pedidos (`orders`, `stock`, `order_status`, `order_cancel_owner`, `order_cancel_provider`). **Ese cambio no se ejecutó en la iteración 3** (P09 no levantó Docker Compose): el archivo se revisó por inspección y se comprobó que es YAML válido.
 
 ## Iniciar
 
@@ -24,16 +24,16 @@ En la pantalla de acceso, los botones de demostración rellenan las credenciales
 | Clínica | `demo.clinica@vetcare.local` | `VetCareDemo2026!` |
 | Veterinaria independiente | `demo.veterinaria@vetcare.local` | `VetCareDemo2026!` |
 
-Los datos ficticios incluyen 8 proveedores (5 clínicas y 3 veterinarios independientes), 12 mascotas con raza, edad, peso y altura, 24 servicios, 20 productos, 12 citas próximas, 6 canceladas y 12 órdenes con distintos estados. Los productos también muestran disponibilidad mixta. Así las búsquedas, perfiles, catálogos, agendas y listas de mascotas y pedidos tienen contenido de muestra. Para visualizar US-029, inicia sesión como dueña y abre la pestaña **Mis pedidos**. El proveedor y la gestión del estado de pedidos aún no están disponibles. Las tarjetas usan fotos de Unsplash; requieren conexión a internet.
+Los datos ficticios incluyen 8 proveedores (5 clínicas y 3 veterinarios independientes), 12 mascotas con raza, edad, peso y altura, 24 servicios, 20 productos, 12 citas próximas, 6 canceladas y 12 órdenes con distintos estados. Los productos también muestran disponibilidad mixta. Así las búsquedas, perfiles, catálogos, agendas y listas de mascotas y pedidos tienen contenido de muestra. Para ver los pedidos, inicia sesión como dueña y abre la pestaña **Mis pedidos**; como proveedor, la pestaña **Pedidos**. Las tarjetas usan fotos de Unsplash; requieren conexión a internet.
 
-### Flujo para ver US-029
+### Flujo para ver los pedidos del dueño
 
 1. Desde la raíz, ejecuta `docker compose up --build`.
 2. Abre [http://localhost:5173](http://localhost:5173).
 3. En el acceso, pulsa **Entrar como dueño** y después **Iniciar sesión**.
 4. Abre la pestaña **Mis pedidos**. Deben aparecer los pedidos agrupados en **En curso** y **Finalizados**.
 
-Si la aplicación estaba levantada antes de actualizar `compose.yaml`, ejecuta `docker compose up --build -d api web` para recrear la API con `FEATURES=orders,stock`.
+Si la aplicación estaba levantada antes de actualizar `compose.yaml`, ejecuta `docker compose up --build -d api web` para recrear la API con los cinco interruptores en `FEATURES`.
 
 ## Detener o reiniciar
 

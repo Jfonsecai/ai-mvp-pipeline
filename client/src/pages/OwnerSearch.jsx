@@ -59,7 +59,7 @@ function SearchResult({ result, canOrder }) {
       <div className="search-card-actions">
         <strong>{priceLabel.format(result.priceCop)}</strong>
         {result.kind === 'service' && <Link className="button-link result-action" to={`/owner/services/${result.id}/book`} aria-label={`Agendar cita: ${result.name}`}>Agendar cita</Link>}
-        {result.kind === 'product' && canOrder && <Link className="button-link result-action" to={`/owner/products/${result.id}/order`} aria-label={`Pedir producto: ${result.name}`}>Pedir producto</Link>}
+        {result.kind === 'product' && canOrder && result.available && <Link className="button-link result-action" to={`/owner/products/${result.id}/order`} aria-label={`Pedir producto: ${result.name}`}>Pedir producto</Link>}
       </div>
     </div>
   </li>;

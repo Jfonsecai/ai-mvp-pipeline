@@ -1,0 +1,34 @@
+## main/dev heads
+e8afed403fb894b6942b0bc2c22288813702aaf0
+08622d7ee8906a900f9e10be2b64d2f5f7212b07
+08622d7ee8906a900f9e10be2b64d2f5f7212b07
+## deployments
+/usr/bin/bash: line 5: gh: command not found
+## workflow runs
+/usr/bin/bash: line 5: gh: command not found
+2026-12-02T01:00:33Z Preview 08622d7 08622d7ee8906a900f9e10be2b64d2f5f7212b07
+2026-12-02T00:02:01Z Production e8afed4 e8afed403fb894b6942b0bc2c22288813702aaf0
+2026-12-01T23:53:43Z Preview 7302a37 7302a37b6c281a6b1485ed70a2289a7e05ef04e3
+2026-12-01T23:52:57Z Preview e26afcd e26afcdff47ae07300df381d2c34c0d81fa119f5
+## production deployment statuses (e8afed4)
+2026-12-02T00:02:01Z success
+## workflow runs
+2026-12-02T01:00:37Z | Post-deploy smoke test | deployment_status | dev | 08622d7 | skipped
+2026-12-02T00:02:04Z | Post-deploy smoke test | deployment_status | main | e8afed4 | success
+2026-12-02T00:01:46Z | CI | push | main | e8afed4 | success
+2026-12-01T23:53:47Z | Post-deploy smoke test | deployment_status | dev | 7302a37 | skipped
+2026-12-01T23:53:33Z | CI | pull_request | dev | 7302a37 | success
+2026-12-01T23:53:25Z | CI | pull_request | dev | e26afcd | cancelled
+2026-12-01T23:52:59Z | Post-deploy smoke test | deployment_status | dev | e26afcd | skipped
+2026-12-01T23:39:21Z | Post-deploy smoke test | deployment_status | main | a34ac5b | success
+## ids
+46783691923 Post-deploy smoke test 08622d7 skipped 2026-12-02T01:00:37Z
+46775274342 Post-deploy smoke test e8afed4 success 2026-12-02T00:02:04Z
+46775228403 CI e8afed4 success 2026-12-02T00:01:46Z
+46774020339 Post-deploy smoke test 7302a37 skipped 2026-12-01T23:53:47Z
+46773985565 CI 7302a37 success 2026-12-01T23:53:33Z
+46773966096 CI e26afcd cancelled 2026-12-01T23:53:25Z
+deployment 8212262423 e8afed4 2026-12-02T00:02:01Z
+deployment 8211856867 a34ac5b 2026-12-01T23:39:18Z
+## branch protection
+{"protected":true,"protection":{"enabled":false,"required_status_checks":{"enforcement_level":"off","contexts":[],"checks":[]}}}

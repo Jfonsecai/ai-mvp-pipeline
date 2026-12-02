@@ -27,7 +27,7 @@ Los nombres siguientes aparecen en `.env.example`, configuración y/o código:
 | APP_ORIGIN | Sí para solicitudes mutantes | Origen del cliente permitido por el control de origen. |
 | DATABASE_URL | No para iniciar; sí para acceso a datos | Conexión PostgreSQL de runtime. |
 | DATABASE_URL_UNPOOLED | Para migraciones | Conexión directa usada por el migrador. |
-| FEATURES | No | Interruptores de funciones; vacío desactiva todos. |
+| FEATURES | No | Interruptores de pedidos, separados por comas: `stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`. Vacío desactiva todos; un nombre desconocido detiene la aplicación al arrancar. Decisión del equipo (PRIOR-013, 2026-12-01): los cinco activos en producción; véase «Despliegue y verificación» para el orden de los pasos. |
 | SESSION_IDLE_MINUTES | No | Límite de inactividad; valor de ejemplo/default 60. |
 | SESSION_ABSOLUTE_HOURS | No | Duración absoluta; valor de ejemplo/default 12. |
 | PORT | No | Puerto del servidor local; ejemplo 3000. |
@@ -69,55 +69,57 @@ Ambos comandos requieren `DATABASE_URL_UNPOOLED`. El primero informa migraciones
 
 ## Build
 
-`npm run build` construye el cliente en `public/`, un directorio ignorado por git. P09 lo ejecutó con éxito el 2026-11-30 sobre este repositorio.
+`npm run build` construye el cliente en `public/`, un directorio ignorado por git. P09 lo ejecutó con éxito el 2026-12-01 sobre este repositorio. Genera un archivo WebAssembly de 26,86 MB (`ort-wasm-simd-threaded.asyncify-*.wasm`) que el navegador carga solo al usar una función de foto.
 
-Los comandos de esta guía que P09 ejecutó ese día, contra una base PostgreSQL desechable:
-- `npm run migrate:status` y `npm run migrate` sobre una base nueva: aplica `001` y `002`, y una segunda ejecución no aplica nada;
+Los comandos de esta guía que P09 ejecutó el 2026-12-01, contra una base PostgreSQL desechable (`artifacts/09_documentation/evidence/p09_iter3_checks.txt`):
+- `npm run migrate:status` y `npm run migrate` sobre una base nueva: aplica `001`, `002` y `003`, y una segunda ejecución no aplica nada;
 - `npm run migrate` con `VERCEL` definida: se niega a correr;
 - `npm run build`;
-- `PORT=3301 npm run dev:api`: `/api/health` y `/api/health/db` responden 200.
+- `npm test`, la suite de QA de Node y `npm run test:e2e`;
+- la API en modo producción con los cinco interruptores (`NODE_ENV=production PORT=3311 FEATURES=… node scripts/dev-server.js`): `/api/health` y `/api/health/db` responden 200 y `/api/session` lista los interruptores activos.
 
-`docker compose up --build` **no** se ejecutó (véase [DEMO_DATA](DEMO_DATA.md)).
+**No verificado en P09:** `docker compose up --build` (no se ejecutó; descargaría imágenes) y `npm run dev:client` interactivo; el cliente de desarrollo se verifica a través de las pruebas de navegador, que arrancan el mismo servidor de Vite.
 
 ## Pruebas
 
-`npm test` ejecuta el runner de Node y carga `.env`. Configure `TEST_DATABASE_URL` solo con una base desechable para incluir las pruebas DB; sin esa variable, las pruebas dependientes de base de datos se omiten. La suite de QA (`node --test "artifacts/07_qa/test_suites/**/*.test.js"`) **no** carga `.env`: exporte `TEST_DATABASE_URL` en el shell antes de ejecutarla. Consulte [TESTING](TESTING.md).
+`npm test` ejecuta el runner de Node y carga `.env`. Configure `TEST_DATABASE_URL` solo con una base desechable para incluir las pruebas DB; sin esa variable, las pruebas dependientes de base de datos se omiten. La suite de QA (`node --test "artifacts/07_qa/test_suites/**/*.test.js"`) **no** carga `.env`: exporte `TEST_DATABASE_URL` en el shell antes de ejecutarla. Consulte [TESTING](TESTING.md). Las suites de navegador de QA tienen comandos propios allí.
 
 ## Despliegue y verificación
 
-P08 de la iteración 2 (2026-11-30) verificó el despliegue. El detalle completo, el procedimiento y la solución de problemas están en [DEPLOYMENT](../artifacts/08_deployment/DEPLOYMENT.md):
+P08 de la iteración 3 (2026-12-01) verificó el despliegue. El detalle completo, el procedimiento y la solución de problemas están en [DEPLOYMENT](../artifacts/08_deployment/DEPLOYMENT.md):
 
-- **Dónde:** Vercel (cliente estático y una función para la API Express) y PostgreSQL en Neon. El dominio de producción es https://vetcare-mvp.vercel.app. Las URL únicas de cada despliegue están protegidas por la autenticación de Vercel; el dominio público no.
-- **Cómo:** la integración Git de Vercel construye y despliega cada push (producción para `main`, vista previa para las demás ramas) con la configuración de `vercel.json` (`builds` y `routes`). No se usa Docker. GitHub Actions ejecuta la integración continua (`.github/workflows/ci.yml`: instalación, build, pruebas del proyecto, de navegador y de QA) y, tras cada despliegue de producción exitoso, el smoke test (`.github/workflows/post-deploy-smoke.yml`).
-- **Variables de Vercel (por entorno):** `APP_ORIGIN` (obligatoria; debe ser exactamente el origen público), `DATABASE_URL` (la inyecta la integración de Neon), `FEATURES` (vacía en producción) y opcionalmente las dos variables de sesión. `DATABASE_URL_UNPOOLED` solo se usa para migraciones desde una máquina controlada; no la guarde en GitHub ni en el build de Vercel.
-- **Migraciones:** no forman parte del despliegue; se aplican a mano, antes de la publicación que las necesite, con `npm run migrate:status` y `npm run migrate`.
+- **Dónde:** Vercel (cliente estático y una función para la API Express) y PostgreSQL en Neon. El dominio de producción es https://vetcare-mvp.vercel.app. Las URL únicas de cada despliegue están protegidas por la autenticación de Vercel; el dominio público no. El modelo de las fotos lo descarga el navegador desde Hugging Face, no desde Vercel.
+- **Cómo:** la integración Git de Vercel construye y despliega cada push (producción para `main`, vista previa para las demás ramas) con la configuración de `vercel.json` (`builds` y `routes`). No se usa Docker. GitHub Actions ejecuta la integración continua (`.github/workflows/ci.yml`: instalación, build, pruebas del proyecto, de navegador y de QA de Node) y, tras cada despliegue de producción exitoso, el smoke test (`.github/workflows/post-deploy-smoke.yml`).
+- **Variables de Vercel (por entorno):** `APP_ORIGIN` (obligatoria; debe ser exactamente el origen público), `DATABASE_URL` (la inyecta la integración de Neon), `FEATURES` y opcionalmente las dos variables de sesión. `DATABASE_URL_UNPOOLED` solo se usa para migraciones desde una máquina controlada; no la guarde en GitHub ni en el build de Vercel.
+- **Migraciones:** no forman parte del despliegue; se aplican a mano, antes de la publicación que las necesite, con `npm run migrate:status` y `npm run migrate`. La iteración 3 no agrega ninguna.
 
-**Estado verificado.** Producción corre el commit `9251e2c` de `main` (desplegado el 2026-11-10), no la versión de este repositorio:
-- la integración continua de ese commit pasó en GitHub Actions;
-- Vercel lo desplegó a producción;
-- el smoke test pasó en el workflow y a mano el 2026-11-30 (9 de 9);
-- las rutas de la iteración 2 responden;
-- el cliente servido coincide con el build de ese commit.
+**Estado verificado.** Producción corre `e8afed4` de `main` (2026-12-02 00:02 UTC): CI y despliegue exitosos, smoke test del pipeline en verde y cliente idéntico al build de ese commit. **Los pedidos están apagados**: `FEATURES` no incluye sus interruptores y las rutas responden 404 (observado el 2026-12-02 03:22 UTC).
 
-El equipo decidió no publicar todavía los cambios de `dev`; véase [limitaciones](KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio).
+**Activar los pedidos en producción (PRIOR-013), en este orden:**
+1. Publicar el código de este repositorio en `main`. El código desplegado hoy **no arranca** si `FEATURES` tiene un interruptor de pedidos. El smoke test del primer despliegue fallará en SMOKE-10; es esperado.
+2. En Vercel, poner `FEATURES=stock,orders,order_status,order_cancel_owner,order_cancel_provider` en el entorno Production.
+3. Volver a desplegar Production (Vercel aplica las variables solo a despliegues nuevos). El smoke test debe pasar sus 11 comprobaciones.
+
+Para volver atrás, vacíe `FEATURES` **antes** de revertir a una versión anterior a este cambio. Los pasos 1 a 3 no estaban aplicados cuando se escribió esta guía.
 
 Aún pendiente:
-- la comprobación de CI no es obligatoria para publicar en `main`;
+- la comprobación de CI no es obligatoria para publicar en `main` (riesgo aceptado por el equipo);
 - no se ha probado una reversión;
 - no se verifican los entornos de vista previa;
-- la migración `002` en Neon y las pruebas manuales constan solo por reporte del equipo.
+- la migración `003` en Neon, la descarga del modelo en el sitio publicado y las pruebas manuales constan solo por reporte del equipo.
 
 Para ejecutar el smoke test a mano (solo lee; no crea cuentas ni datos):
 
 ```sh
-BASE_URL=https://vetcare-mvp.vercel.app APP_ORIGIN=https://vetcare-mvp.vercel.app SMOKE_REQUIRE_ALL=1 node scripts/smoke-test.js
+BASE_URL=https://vetcare-mvp.vercel.app APP_ORIGIN=https://vetcare-mvp.vercel.app SMOKE_REQUIRE_ALL=1 SMOKE_EXPECT_ORDERING=1 node scripts/smoke-test.js
 ```
 
 | Variable | Requerida | Propósito |
 |---|---|---|
 | BASE_URL | Sí | Origen desplegado que se inspecciona, sin ruta final. |
-| APP_ORIGIN | Opcional localmente; requerida para completar SMOKE-06 en CI | Debe coincidir con el origen comprobado; habilita la verificación de inicio de sesión contra DB. |
+| APP_ORIGIN | Opcional localmente; requerida para completar SMOKE-06 y SMOKE-11 en CI | Debe coincidir con el origen comprobado; habilita la verificación de inicio de sesión contra DB y la de los interruptores de escritura. |
 | SMOKE_CHECKS | No | Selección `api`, `static` o `all` (por defecto `all`). |
 | SMOKE_REQUIRE_ALL | No | Con valor `1`, un chequeo omitido falla el proceso. |
+| SMOKE_EXPECT_ORDERING | No | Con valor `1`, SMOKE-10 y SMOKE-11 exigen que los cinco interruptores de pedidos estén activos; sin él se omiten. El workflow lo pone en `1`. |
 
 El workflow de GitHub lee las variables de repositorio `SMOKE_BASE_URL` (dominio público, obligatoria en la práctica porque la URL única del despliegue está protegida) y `APP_ORIGIN`, y exige que ningún chequeo se omita.

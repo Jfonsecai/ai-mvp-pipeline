@@ -208,6 +208,12 @@ button:not(:disabled), [role="button"], summary { cursor: pointer; }
 .voice-status { color: var(--color-primary); font-size: var(--font-size-sm); }
 .voice-status:empty { display: none; }
 .visually-hidden { position: absolute; width: var(--border-width-default); height: var(--border-width-default); margin: calc(-1 * var(--border-width-default)); padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* DEF-204: inside a .form-card the rule `.form-card input:not([type="radio"])` (width 100%, padding, border) outranks
+   .visually-hidden, so the hidden file input was as wide as the card and, with no positioned ancestor, was placed
+   against the page, widening it (341 px of sideways scroll at 375 px on «Revisar una foto»). The wrapper becomes the
+   positioning context and the input keeps its 1 px size. */
+.photo-input { position: relative; }
+.photo-input > input.visually-hidden[type="file"] { width: var(--border-width-default); min-height: 0; padding: 0; border: 0; }
 /* SCR-UX-018 Asistente: COMP-UX-024 chat message, COMP-UX-025 composer, COMP-UX-026 voice replies (UX_SPEC_V3) */
 .assistant-card { width: min(100%, var(--size-content-max)); }
 .assistant-card h1 { margin: 0; font-size: var(--font-size-2xl); line-height: var(--line-height-tight); }
