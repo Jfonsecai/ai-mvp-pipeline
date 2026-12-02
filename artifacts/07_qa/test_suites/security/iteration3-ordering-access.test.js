@@ -89,17 +89,19 @@ describe('feature switches (ADR-017)', { skip: SKIP }, () => {
     }
   });
 
-  // Changed at P08 (2026-12-01) with the team decision PRIOR-013: this test used to assert that the production
-  // lock refused every ordering switch. The lock was lifted on purpose; what must still hold is the default
-  // (nothing on unless FEATURES says so) and that a misspelled switch is refused instead of silently leaving a slice off.
-  test('TEST-SEC-303 ARCHITECTURE_V5 §15.1, PRIOR-013: in production each ordering switch can be enabled, and the default is off', () => {
+  // Changed at P08 (2026-12-01) with the team decision PRIOR-013, and again on 2026-12-02: the production lock
+  // was lifted on purpose, and an UNSET FEATURES in production now means all five on (so releasing the code is
+  // enough). What must still hold: an explicit list or an empty value wins (kill switch), outside production
+  // unset means none, and a misspelled switch is refused instead of silently leaving a slice off.
+  test('TEST-SEC-303 ARCHITECTURE_V5 §15.1, PRIOR-013: in production each ordering switch can be set, unset FEATURES means all on, empty means none', () => {
     const base = { NODE_ENV: 'production', APP_ORIGIN: 'https://vetcare.example' };
     for (const feature of ['stock', 'orders', 'order_status', 'order_cancel_owner', 'order_cancel_provider']) {
       assert.deepEqual([...loadConfig({ ...base, FEATURES: feature }).features], [feature], feature);
     }
     assert.throws(() => loadConfig({ ...base, FEATURES: 'order' }), /unknown switch/);
     assert.deepEqual([...loadConfig({ ...base, FEATURES: '' }).features], []);
-    assert.deepEqual([...loadConfig(base).features], []);
+    assert.deepEqual([...loadConfig(base).features].sort(), ALL.split(',').sort());
+    assert.deepEqual([...loadConfig({ NODE_ENV: 'development', APP_ORIGIN: 'http://localhost:5173' }).features], []);
     assert.deepEqual([...loadConfig({ NODE_ENV: 'development', APP_ORIGIN: 'http://localhost:5173', FEATURES: ALL }).features].sort(), ALL.split(',').sort());
   });
 

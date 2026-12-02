@@ -1,0 +1,2435 @@
+TAP version 13
+# Subtest: iteration-2 success responses conform to API_SPEC_V2.yaml
+    # Subtest: TEST-CT-101 US-004 to US-007: pets list, add, edit and remove
+    ok 1 - TEST-CT-101 US-004 to US-007: pets list, add, edit and remove
+      ---
+      duration_ms: 354.8974
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-102 US-011 US-012 US-014 US-015: update and remove offerings
+    ok 2 - TEST-CT-102 US-011 US-012 US-014 US-015: update and remove offerings
+      ---
+      duration_ms: 411.4745
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-103 US-022 US-023 US-025 US-026: cancel, reschedule context and reschedule for both parties
+    ok 3 - TEST-CT-103 US-022 US-023 US-025 US-026: cancel, reschedule context and reschedule for both parties
+      ---
+      duration_ms: 2071.6364
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-104 US-035 to US-040: voice search (searched, retried, empty) and every assistant answer kind
+    ok 4 - TEST-CT-104 US-035 to US-040: voice search (searched, retried, empty) and every assistant answer kind
+      ---
+      duration_ms: 1676.1289
+      type: 'test'
+      ...
+    1..4
+ok 1 - iteration-2 success responses conform to API_SPEC_V2.yaml
+  ---
+  duration_ms: 33008.155
+  type: 'suite'
+  ...
+# Subtest: iteration-2 error responses follow the outcome catalogue (CTR-001)
+    # Subtest: TEST-CT-110: representative failures of every new endpoint are ErrorResponse bodies with the catalogued status
+    ok 1 - TEST-CT-110: representative failures of every new endpoint are ErrorResponse bodies with the catalogued status
+      ---
+      duration_ms: 740.7325
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-120: the iteration-2 routes are documented in API_SPEC_V2; deferred order routes are documented but not served
+    ok 2 - TEST-CT-120: the iteration-2 routes are documented in API_SPEC_V2; deferred order routes are documented but not served
+      ---
+      duration_ms: 795.726
+      type: 'test'
+      ...
+    1..2
+ok 2 - iteration-2 error responses follow the outcome catalogue (CTR-001)
+  ---
+  duration_ms: 1537.8131
+  type: 'suite'
+  ...
+# Subtest: ordering success responses conform to API_SPEC_V2.yaml
+    # Subtest: TEST-CT-201 US-027 getOrderContext and placeOrder (201 OwnerOrder)
+    ok 1 - TEST-CT-201 US-027 getOrderContext and placeOrder (201 OwnerOrder)
+      ---
+      duration_ms: 242.6495
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-202 US-029 listOwnerOrders (200)
+    ok 2 - TEST-CT-202 US-029 listOwnerOrders (200)
+      ---
+      duration_ms: 220.1969
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-203 US-028 listProviderOrders (200 ProviderOrder[])
+    ok 3 - TEST-CT-203 US-028 listProviderOrders (200 ProviderOrder[])
+      ---
+      duration_ms: 162.0936
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-204 US-030 advanceOrderStatus (200 ProviderOrder) for both steps
+    ok 4 - TEST-CT-204 US-030 advanceOrderStatus (200 ProviderOrder) for both steps
+      ---
+      duration_ms: 287.6408
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-205 US-031 cancelOwnOrder (200 OwnerOrder) and US-032 cancelProviderOrder (200 ProviderOrder)
+    ok 5 - TEST-CT-205 US-031 cancelOwnOrder (200 OwnerOrder) and US-032 cancelProviderOrder (200 ProviderOrder)
+      ---
+      duration_ms: 402.4946
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-206 US-033 setProductAvailability (200) and a product published as available (201)
+    ok 6 - TEST-CT-206 US-033 setProductAvailability (200) and a product published as available (201)
+      ---
+      duration_ms: 331.2671
+      type: 'test'
+      ...
+    1..6
+ok 3 - ordering success responses conform to API_SPEC_V2.yaml
+  ---
+  duration_ms: 29521.79
+  type: 'suite'
+  ...
+# Subtest: ordering error responses match the documented statuses and the outcome catalogue
+    # Subtest: TEST-CT-210 every error the ordering operations return is a status documented for that operation
+    ok 1 - TEST-CT-210 every error the ordering operations return is a status documented for that operation
+      ---
+      duration_ms: 793.011
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-211 CTR-001: the 422 of an invalid order names each failing field with a reason
+    ok 2 - TEST-CT-211 CTR-001: the 422 of an invalid order names each failing field with a reason
+      ---
+      duration_ms: 170.7557
+      type: 'test'
+      ...
+    1..2
+ok 4 - ordering error responses match the documented statuses and the outcome catalogue
+  ---
+  duration_ms: 965.1633
+  type: 'suite'
+  ...
+# Subtest: the specification and the implementation agree on the ordering surface
+    # Subtest: TEST-CT-220 ordering operations carry the switch and interface the architecture assigns (ADR-017, IF-026..IF-032)
+    ok 1 - TEST-CT-220 ordering operations carry the switch and interface the architecture assigns (ADR-017, IF-026..IF-032)
+      ---
+      duration_ms: 0.6399
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-221 ADR-023: photo recognition happens in the browser, so the API exposes no photo or image endpoint
+    ok 2 - TEST-CT-221 ADR-023: photo recognition happens in the browser, so the API exposes no photo or image endpoint
+      ---
+      duration_ms: 1.0747
+      type: 'test'
+      ...
+    1..2
+ok 5 - the specification and the implementation agree on the ordering surface
+  ---
+  duration_ms: 1.9765
+  type: 'suite'
+  ...
+# Subtest: success responses conform to API_SPEC_V2.yaml
+    # Subtest: TEST-CT-001 US-001/US-002/US-003: sign-up, sign-in and session responses
+    ok 1 - TEST-CT-001 US-001/US-002/US-003: sign-up, sign-in and session responses
+      ---
+      duration_ms: 1898.5558
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-002 US-008/US-009: provider profile and working hours
+    ok 2 - TEST-CT-002 US-008/US-009: provider profile and working hours
+      ---
+      duration_ms: 916.6976
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-003 US-010/US-013: publish responses and own catalog
+    ok 3 - TEST-CT-003 US-010/US-013: publish responses and own catalog
+      ---
+      duration_ms: 721.4237
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-004 US-016/US-017/US-018: search results, public profile and pets
+    ok 4 - TEST-CT-004 US-016/US-017/US-018: search results, public profile and pets
+      ---
+      duration_ms: 496.1902
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-005 US-019/US-020/US-021/US-024: booking context, booking and both appointment lists
+    ok 5 - TEST-CT-005 US-019/US-020/US-021/US-024: booking context, booking and both appointment lists
+      ---
+      duration_ms: 875.5772
+      type: 'test'
+      ...
+    1..5
+ok 6 - success responses conform to API_SPEC_V2.yaml
+  ---
+  duration_ms: 33550.3471
+  type: 'suite'
+  ...
+# Subtest: error responses follow CTR-001 and the documented statuses
+    # Subtest: TEST-CT-010 CTR-001: representative failures of every implemented endpoint are ErrorResponse bodies with the catalogued status
+    ok 1 - TEST-CT-010 CTR-001: representative failures of every implemented endpoint are ErrorResponse bodies with the catalogued status
+      ---
+      duration_ms: 2151.9613
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-011 CTR-001: NO_PETS is returned with the documented status
+    ok 2 - TEST-CT-011 CTR-001: NO_PETS is returned with the documented status
+      ---
+      duration_ms: 461.6796
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-012: every ValidationFailed field entry uses a catalogued reason code
+    ok 3 - TEST-CT-012: every ValidationFailed field entry uses a catalogued reason code
+      ---
+      duration_ms: 384.8632
+      type: 'test'
+      ...
+    1..3
+ok 7 - error responses follow CTR-001 and the documented statuses
+  ---
+  duration_ms: 3000.0433
+  type: 'suite'
+  ...
+# Subtest: API_SPEC_V2.yaml consistency with the running application
+    # Subtest: TEST-CT-020: every path the application serves is documented, and no implemented route is missing from the specification
+    ok 1 - TEST-CT-020: every path the application serves is documented, and no implemented route is missing from the specification
+      ---
+      duration_ms: 2.3626
+      type: 'test'
+      ...
+    # Subtest: TEST-CT-021 NFR / CR-005: API responses are never cacheable and carry no technology banner
+    ok 2 - TEST-CT-021 NFR / CR-005: API responses are never cacheable and carry no technology banner
+      ---
+      duration_ms: 118.4831
+      type: 'test'
+      ...
+    1..2
+ok 8 - API_SPEC_V2.yaml consistency with the running application
+  ---
+  duration_ms: 121.435
+  type: 'suite'
+  ...
+# Subtest: US-022 the owner cancels (AC-057 to AC-059; BR-013, BR-016, BR-035; EDGE-010)
+    # Subtest: TEST-CH-001 AC-057 AC-087 AC-088: a cancelled appointment is shown as cancelled to the owner and to the provider
+    ok 1 - TEST-CH-001 AC-057 AC-087 AC-088: a cancelled appointment is shown as cancelled to the owner and to the provider
+      ---
+      duration_ms: 2003.7367
+      type: 'test'
+      ...
+    # Subtest: TEST-CH-002 AC-058 BR-013: the freed slot of an independent veterinarian is offered again and can be booked by another owner
+    ok 2 - TEST-CH-002 AC-058 BR-013: the freed slot of an independent veterinarian is offered again and can be booked by another owner
+      ---
+      duration_ms: 2906.0628
+      type: 'test'
+      ...
+    # Subtest: TEST-CH-003 AC-059 EDGE-010: an appointment that has started (or ended) cannot be cancelled; a cancelled one cannot be cancelled again
+    ok 3 - TEST-CH-003 AC-059 EDGE-010: an appointment that has started (or ended) cannot be cancelled; a cancelled one cannot be cancelled again
+      ---
+      duration_ms: 2183.9897
+      type: 'test'
+      ...
+    # Subtest: TEST-CH-004 AC-064: an owner cannot cancel another owner's appointment, nor use the provider route
+    ok 4 - TEST-CH-004 AC-064: an owner cannot cancel another owner's appointment, nor use the provider route
+      ---
+      duration_ms: 1620.6152
+      type: 'test'
+      ...
+    1..4
+ok 9 - US-022 the owner cancels (AC-057 to AC-059; BR-013, BR-016, BR-035; EDGE-010)
+  ---
+  duration_ms: 33743.6909
+  type: 'suite'
+  ...
+# Subtest: US-023 the owner reschedules (AC-060 to AC-062; BR-016, BR-018; EDGE-009, EDGE-010)
+    # Subtest: TEST-CH-010 AC-060: the appointment moves to the new date and time for both parties; pet, service, modality and address stay
+    ok 1 - TEST-CH-010 AC-060: the appointment moves to the new date and time for both parties; pet, service, modality and address stay
+      ---
+      duration_ms: 2506.5343
+      type: 'test'
+      ...
+    # Subtest: TEST-CH-011 AC-061 BR-018 EDGE-009: offered slots follow the booking rules, without the current slot
+    ok 2 - TEST-CH-011 AC-061 BR-018 EDGE-009: offered slots follow the booking rules, without the current slot
+      ---
+      duration_ms: 2545.8393
+      type: 'test'
+      ...
+    # Subtest: TEST-CH-012 AC-061 BR-018: the server refuses a new time that a booking would refuse
+    ok 3 - TEST-CH-012 AC-061 BR-018: the server refuses a new time that a booking would refuse
+      ---
+      duration_ms: 3677.5936
+      type: 'test'
+      ...
+    # Subtest: TEST-CH-013 AC-062 EDGE-010: a started or cancelled appointment cannot be rescheduled (context and action)
+    ok 4 - TEST-CH-013 AC-062 EDGE-010: a started or cancelled appointment cannot be rescheduled (context and action)
+      ---
+      duration_ms: 5225.2743
+      type: 'test'
+      ...
+    # Subtest: TEST-CH-014 BR-013: two owners racing to move into the same free slot of an independent vet: exactly one succeeds
+    ok 5 - TEST-CH-014 BR-013: two owners racing to move into the same free slot of an independent vet: exactly one succeeds
+      ---
+      duration_ms: 2352.4037
+      type: 'test'
+      ...
+    1..5
+ok 10 - US-023 the owner reschedules (AC-060 to AC-062; BR-016, BR-018; EDGE-009, EDGE-010)
+  ---
+  duration_ms: 16310.5029
+  type: 'suite'
+  ...
+# Subtest: US-025 the provider cancels (AC-065, AC-066; BR-017, BR-035; EDGE-010)
+    # Subtest: TEST-CH-020 AC-065 AC-087 AC-088: cancelled by the provider, shown as cancelled to both
+    ok 1 - TEST-CH-020 AC-065 AC-087 AC-088: cancelled by the provider, shown as cancelled to both
+      ---
+      duration_ms: 1767.8512
+      type: 'test'
+      ...
+    # Subtest: TEST-CH-021 AC-066 EDGE-010: the provider cannot cancel an appointment that has started
+    ok 2 - TEST-CH-021 AC-066 EDGE-010: the provider cannot cancel an appointment that has started
+      ---
+      duration_ms: 1467.9983
+      type: 'test'
+      ...
+    # Subtest: TEST-CH-022 AC-064: a provider cannot cancel or reschedule an appointment booked with another provider
+    ok 3 - TEST-CH-022 AC-064: a provider cannot cancel or reschedule an appointment booked with another provider
+      ---
+      duration_ms: 1554.6433
+      type: 'test'
+      ...
+    1..3
+ok 11 - US-025 the provider cancels (AC-065, AC-066; BR-017, BR-035; EDGE-010)
+  ---
+  duration_ms: 4791.4213
+  type: 'suite'
+  ...
+# Subtest: US-026 the provider reschedules (AC-067, AC-068, AC-056; BR-011, BR-017, BR-018; EDGE-010)
+    # Subtest: TEST-CH-030 AC-067 AC-056: moved within working hours; the owner sees the new date and time
+    ok 1 - TEST-CH-030 AC-067 AC-056: moved within working hours; the owner sees the new date and time
+      ---
+      duration_ms: 788.8035
+      type: 'test'
+      ...
+    # Subtest: TEST-CH-031 BR-011 BR-018: the provider cannot move an appointment outside its working days and hours
+    ok 2 - TEST-CH-031 BR-011 BR-018: the provider cannot move an appointment outside its working days and hours
+      ---
+      duration_ms: 934.5309
+      type: 'test'
+      ...
+    # Subtest: TEST-CH-032 AC-068 EDGE-010: the provider cannot reschedule an appointment that has started
+    ok 3 - TEST-CH-032 AC-068 EDGE-010: the provider cannot reschedule an appointment that has started
+      ---
+      duration_ms: 989.5349
+      type: 'test'
+      ...
+    1..3
+ok 12 - US-026 the provider reschedules (AC-067, AC-068, AC-056; BR-011, BR-017, BR-018; EDGE-010)
+  ---
+  duration_ms: 2713.5971
+  type: 'suite'
+  ...
+# Subtest: US-019 slots offered (AC-046, AC-051, AC-026, AC-025)
+    # Subtest: TEST-BK-001 AC-046 AC-025: slots are one-hour starts only inside the working days and hours, for the whole week
+    ok 1 - TEST-BK-001 AC-046 AC-025: slots are one-hour starts only inside the working days and hours, for the whole week
+      ---
+      duration_ms: 2375.8319
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-002 AC-051: slots whose start time is not in the future are not offered
+    ok 2 - TEST-BK-002 AC-051: slots whose start time is not in the future are not offered
+      ---
+      duration_ms: 1905.4745
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-003 AC-026: a provider with no working hours offers no slots in any week
+    ok 3 - TEST-BK-003 AC-026: a provider with no working hours offers no slots in any week
+      ---
+      duration_ms: 1739.6388
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-004 AC-025: different hours per day are respected, including a late shift ending at midnight (Bogota day, not UTC day)
+    ok 4 - TEST-BK-004 AC-025: different hours per day are respected, including a late shift ending at midnight (Bogota day, not UTC day)
+      ---
+      duration_ms: 1113.3764
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-005 AC-046: the owner can look at other weeks; weekStart must be a real Monday
+    ok 5 - TEST-BK-005 AC-046: the owner can look at other weeks; weekStart must be a real Monday
+      ---
+      duration_ms: 1755.6599
+      type: 'test'
+      ...
+    1..5
+ok 13 - US-019 slots offered (AC-046, AC-051, AC-026, AC-025)
+  ---
+  duration_ms: 34005.0647
+  type: 'suite'
+  ...
+# Subtest: US-019 booking (AC-047..AC-050, AC-108, AC-109, AC-048)
+    # Subtest: TEST-BK-010 AC-047: booking schedules immediately and appears at once in the owner's and the provider's appointments
+    ok 1 - TEST-BK-010 AC-047: booking schedules immediately and appears at once in the owner's and the provider's appointments
+      ---
+      duration_ms: 1887.9396
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-011 AC-049 BR-012: a clinic keeps offering a slot that already has appointments and accepts several owners
+    ok 2 - TEST-BK-011 AC-049 BR-012: a clinic keeps offering a slot that already has appointments and accepts several owners
+      ---
+      duration_ms: 3089.8215
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-012 AC-050 BR-013: an independent veterinarian's booked slot is no longer offered and cannot be booked again, across services
+    ok 3 - TEST-BK-012 AC-050 BR-013: an independent veterinarian's booked slot is no longer offered and cannot be booked again, across services
+      ---
+      duration_ms: 2541.944
+      type: 'test'
+      ...
+# (node:8684) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: TEST-BK-013 BR-013: eight simultaneous bookings of one independent slot produce exactly one appointment
+    ok 4 - TEST-BK-013 BR-013: eight simultaneous bookings of one independent slot produce exactly one appointment
+      ---
+      duration_ms: 3097.8109
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-014 BR-012: eight simultaneous bookings of one clinic slot all succeed
+    ok 5 - TEST-BK-014 BR-012: eight simultaneous bookings of one clinic slot all succeed
+      ---
+      duration_ms: 4190.5663
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-015 AC-108 AC-109: only pets of the service's species can be chosen, and an owner without one is told it is not allowed
+    ok 6 - TEST-BK-015 AC-108 AC-109: only pets of the service's species can be chosen, and an owner without one is told it is not allowed
+      ---
+      duration_ms: 1602.6209
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-016 AC-048 BR-005: an owner with no registered pet cannot book and is told to register one
+    ok 7 - TEST-BK-016 AC-048 BR-005: an owner with no registered pet cannot book and is told to register one
+      ---
+      duration_ms: 2000.4638
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-017 BR-005: the pet must belong to the signed-in owner (another owner's pet is NOT_FOUND)
+    ok 8 - TEST-BK-017 BR-005: the pet must belong to the signed-in owner (another owner's pet is NOT_FOUND)
+      ---
+      duration_ms: 1319.3614
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-018 AC-046 AC-051: the server rechecks the slot: outside hours, past, off-the-hour and non-existent services are refused
+    ok 9 - TEST-BK-018 AC-046 AC-051: the server rechecks the slot: outside hours, past, off-the-hour and non-existent services are refused
+      ---
+      duration_ms: 1229.1114
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-019 AC-050: a slot freed by the provider's schedule change can be offered and booked again (cancelled appointments do not block)
+    ok 10 - TEST-BK-019 AC-050: a slot freed by the provider's schedule change can be offered and booked again (cancelled appointments do not block)
+      ---
+      duration_ms: 1134.9957
+      type: 'test'
+      ...
+    1..10
+ok 14 - US-019 booking (AC-047..AC-050, AC-108, AC-109, AC-048)
+  ---
+  duration_ms: 22096.4642
+  type: 'suite'
+  ...
+# Subtest: US-020 home visits (AC-052..AC-054)
+    # Subtest: TEST-BK-030 AC-052: a home appointment is booked with the visit address and the provider can see it
+    ok 1 - TEST-BK-030 AC-052: a home appointment is booked with the visit address and the provider can see it
+      ---
+      duration_ms: 1056.3474
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-031 AC-053: a home service booked without an address (absent, empty or blank) is not booked and the address is indicated
+    ok 2 - TEST-BK-031 AC-053: a home service booked without an address (absent, empty or blank) is not booked and the address is indicated
+      ---
+      duration_ms: 451.5601
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-032 AC-054: a clinic service offered both ways needs a chosen modality, and an address only for home
+    ok 3 - TEST-BK-032 AC-054: a clinic service offered both ways needs a chosen modality, and an address only for home
+      ---
+      duration_ms: 444.9543
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-033 BR-007: the chosen modality must be one the service offers
+    ok 4 - TEST-BK-033 BR-007: the chosen modality must be one the service offers
+      ---
+      duration_ms: 850.8458
+      type: 'test'
+      ...
+    1..4
+ok 15 - US-020 home visits (AC-052..AC-054)
+  ---
+  duration_ms: 2804.1298
+  type: 'suite'
+  ...
+# Subtest: AC-081 consistency under concurrency (CR-009)
+    # Subtest: TEST-BK-050 AC-081 BR-011: bookings racing with a working-hours change never leave a scheduled appointment outside the final hours
+    ok 1 - TEST-BK-050 AC-081 BR-011: bookings racing with a working-hours change never leave a scheduled appointment outside the final hours
+      ---
+      duration_ms: 3281.1978
+      type: 'test'
+      ...
+    1..1
+ok 16 - AC-081 consistency under concurrency (CR-009)
+  ---
+  duration_ms: 3281.4883
+  type: 'suite'
+  ...
+# Subtest: US-021 / US-024 appointment lists (AC-055, AC-056, AC-063, AC-064, AC-087, AC-088)
+    # Subtest: TEST-BK-040 AC-055 AC-063: each appointment shows service, provider/owner, pet, date and time, modality, status (and the address for home visits)
+    ok 1 - TEST-BK-040 AC-055 AC-063: each appointment shows service, provider/owner, pet, date and time, modality, status (and the address for home visits)
+      ---
+      duration_ms: 449.4073
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-041 AC-064 AC-055: lists contain only the signed-in party's appointments
+    ok 2 - TEST-BK-041 AC-064 AC-055: lists contain only the signed-in party's appointments
+      ---
+      duration_ms: 1147.834
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-042 AC-081 AC-087 AC-088: changing hours cancels exactly the upcoming appointments outside them, shown as cancelled to both parties
+    ok 3 - TEST-BK-042 AC-081 AC-087 AC-088: changing hours cancels exactly the upcoming appointments outside them, shown as cancelled to both parties
+      ---
+      duration_ms: 670.7665
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-043 AC-081: appointments that already took place are left alone when hours change
+    ok 4 - TEST-BK-043 AC-081: appointments that already took place are left alone when hours change
+      ---
+      duration_ms: 348.2802
+      type: 'test'
+      ...
+    # Subtest: TEST-BK-044 AC-055: upcoming appointments come first (soonest first), then past ones (most recent first)
+    ok 5 - TEST-BK-044 AC-055: upcoming appointments come first (soonest first), then past ones (most recent first)
+      ---
+      duration_ms: 454.2216
+      type: 'test'
+      ...
+    1..5
+ok 17 - US-021 / US-024 appointment lists (AC-055, AC-056, AC-063, AC-064, AC-087, AC-088)
+  ---
+  duration_ms: 3071.1521
+  type: 'suite'
+  ...
+# Subtest: US-011 update a service (AC-030, AC-031; BR-006, BR-007)
+    # Subtest: TEST-CM-001 AC-030: new name, price, species and modality appear in the catalog, on the profile and in search
+    ok 1 - TEST-CM-001 AC-030: new name, price, species and modality appear in the catalog, on the profile and in search
+      ---
+      duration_ms: 2383.1778
+      type: 'test'
+      ...
+    # Subtest: TEST-CM-002 BR-006 BR-007: the same validation as publishing applies; a refused update changes nothing
+    ok 2 - TEST-CM-002 BR-006 BR-007: the same validation as publishing applies; a refused update changes nothing
+      ---
+      duration_ms: 2277.7471
+      type: 'test'
+      ...
+    # Subtest: TEST-CM-003 AC-031: a provider cannot change another provider's service, a product, or a removed service
+    ok 3 - TEST-CM-003 AC-031: a provider cannot change another provider's service, a product, or a removed service
+      ---
+      duration_ms: 3314.3401
+      type: 'test'
+      ...
+    # Subtest: TEST-CM-004 P04-ASM-036: updating a service leaves its booked appointments scheduled at the same time
+    ok 4 - TEST-CM-004 P04-ASM-036: updating a service leaves its booked appointments scheduled at the same time
+      ---
+      duration_ms: 1541.2479
+      type: 'test'
+      ...
+    1..4
+ok 18 - US-011 update a service (AC-030, AC-031; BR-006, BR-007)
+  ---
+  duration_ms: 34585.3112
+  type: 'suite'
+  ...
+# Subtest: US-012 remove a service (AC-032, AC-083; BR-034, BR-035; EDGE-012)
+    # Subtest: TEST-CM-010 AC-032: a removed service disappears from the catalog, the profile and search, and cannot be booked
+    ok 1 - TEST-CM-010 AC-032: a removed service disappears from the catalog, the profile and search, and cannot be booked
+      ---
+      duration_ms: 3082.5429
+      type: 'test'
+      ...
+    # Subtest: TEST-CM-011 AC-083 BR-034 BR-035 EDGE-012: upcoming appointments of the removed service are cancelled and shown cancelled to both; past ones and other services are kept
+    ok 2 - TEST-CM-011 AC-083 BR-034 BR-035 EDGE-012: upcoming appointments of the removed service are cancelled and shown cancelled to both; past ones and other services are kept
+      ---
+      duration_ms: 4466.3061
+      type: 'test'
+      ...
+    # Subtest: TEST-CM-012 AC-031 AC-036: a provider cannot remove another provider's offering
+    ok 3 - TEST-CM-012 AC-031 AC-036: a provider cannot remove another provider's offering
+      ---
+      duration_ms: 2824.2939
+      type: 'test'
+      ...
+    1..3
+ok 19 - US-012 remove a service (AC-032, AC-083; BR-034, BR-035; EDGE-012)
+  ---
+  duration_ms: 10374.278
+  type: 'suite'
+  ...
+# Subtest: US-014 update a product (AC-035, AC-036; BR-006)
+    # Subtest: TEST-CM-020 AC-035: new name, price and species appear everywhere; availability is not changed by an update
+    ok 1 - TEST-CM-020 AC-035: new name, price and species appear everywhere; availability is not changed by an update
+      ---
+      duration_ms: 3333.9799
+      type: 'test'
+      ...
+    # Subtest: TEST-CM-021 AC-035 BR-006: invalid updates are refused and change nothing
+    ok 2 - TEST-CM-021 AC-035 BR-006: invalid updates are refused and change nothing
+      ---
+      duration_ms: 1108.9574
+      type: 'test'
+      ...
+    # Subtest: TEST-CM-022 AC-036: a provider cannot change another provider's product, a service, or a removed product
+    ok 3 - TEST-CM-022 AC-036: a provider cannot change another provider's product, a service, or a removed product
+      ---
+      duration_ms: 2234.4649
+      type: 'test'
+      ...
+    1..3
+ok 20 - US-014 update a product (AC-035, AC-036; BR-006)
+  ---
+  duration_ms: 6679.0315
+  type: 'suite'
+  ...
+# Subtest: US-015 remove a product (AC-037, AC-085; BR-030; EDGE-019)
+    # Subtest: TEST-CM-030 AC-037: a removed product disappears from the catalog, the profile and search
+    ok 1 - TEST-CM-030 AC-037: a removed product disappears from the catalog, the profile and search
+      ---
+      duration_ms: 1564.784
+      type: 'test'
+      ...
+    # Subtest: TEST-CM-031 AC-085 EDGE-019 (data level): orders placed before the removal are not changed
+    ok 2 - TEST-CM-031 AC-085 EDGE-019 (data level): orders placed before the removal are not changed
+      ---
+      duration_ms: 1141.2718
+      type: 'test'
+      ...
+    1..2
+ok 21 - US-015 remove a product (AC-037, AC-085; BR-030; EDGE-019)
+  ---
+  duration_ms: 2706.7398
+  type: 'suite'
+  ...
+# Subtest: US-001 owner sign-up
+    # Subtest: TEST-ID-001 AC-001: a valid sign-up creates the owner, registers the pet and signs the owner in
+    ok 1 - TEST-ID-001 AC-001: a valid sign-up creates the owner, registers the pet and signs the owner in
+      ---
+      duration_ms: 896.9406
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-002 AC-002: sign-up without a pet creates no account and says a pet is required
+    ok 2 - TEST-ID-002 AC-002: sign-up without a pet creates no account and says a pet is required
+      ---
+      duration_ms: 27.507
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-003 AC-003: a missing name is rejected and indicated as name
+    ok 3 - TEST-ID-003 AC-003: a missing name is rejected and indicated as name
+      ---
+      duration_ms: 28.9155
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-003 AC-003: a missing email is rejected and indicated as email
+    ok 4 - TEST-ID-003 AC-003: a missing email is rejected and indicated as email
+      ---
+      duration_ms: 17.6182
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-003 AC-003: a missing password is rejected and indicated as password
+    ok 5 - TEST-ID-003 AC-003: a missing password is rejected and indicated as password
+      ---
+      duration_ms: 18.7083
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-003 AC-003: a missing pet name is rejected and indicated as pet.name
+    ok 6 - TEST-ID-003 AC-003: a missing pet name is rejected and indicated as pet.name
+      ---
+      duration_ms: 16.1452
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-003 AC-003: a missing pet species is rejected and indicated as pet.species
+    ok 7 - TEST-ID-003 AC-003: a missing pet species is rejected and indicated as pet.species
+      ---
+      duration_ms: 21.1855
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-003 AC-003: a missing pet age is rejected and indicated as pet.ageYears
+    ok 8 - TEST-ID-003 AC-003: a missing pet age is rejected and indicated as pet.ageYears
+      ---
+      duration_ms: 18.4257
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-003 AC-003: a missing pet breed is rejected and indicated as pet.breed
+    ok 9 - TEST-ID-003 AC-003: a missing pet breed is rejected and indicated as pet.breed
+      ---
+      duration_ms: 21.5275
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-004 AC-004: a second owner account with the same email is rejected and the first stays usable
+    ok 10 - TEST-ID-004 AC-004: a second owner account with the same email is rejected and the first stays usable
+      ---
+      duration_ms: 2296.2032
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-005 AC-005: the stored credential is an Argon2id hash, never the password
+    ok 11 - TEST-ID-005 AC-005: the stored credential is an Argon2id hash, never the password
+      ---
+      duration_ms: 628.9609
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-006: an email already used by a provider cannot sign up as an owner
+    ok 12 - TEST-ID-006: an email already used by a provider cannot sign up as an owner
+      ---
+      duration_ms: 913.6884
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-007 AC-075: only dog or cat can be chosen as the pet species
+    ok 13 - TEST-ID-007 AC-075: only dog or cat can be chosen as the pet species
+      ---
+      duration_ms: 1045.9688
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-008 AC-102: the password minimum is 8 characters (7 rejected, 8 accepted, counted as characters)
+    ok 14 - TEST-ID-008 AC-102: the password minimum is 8 characters (7 rejected, 8 accepted, counted as characters)
+      ---
+      duration_ms: 218.7263
+      type: 'test'
+      ...
+    1..14
+ok 22 - US-001 owner sign-up
+  ---
+  duration_ms: 31260.0528
+  type: 'suite'
+  ...
+# Subtest: US-002 provider sign-up
+    # Subtest: TEST-ID-010 AC-006 AC-105: clinic with address and independent veterinarian without address are created
+    ok 1 - TEST-ID-010 AC-006 AC-105: clinic with address and independent veterinarian without address are created
+      ---
+      duration_ms: 681.1783
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-011 AC-007: a missing or unknown provider type is rejected and indicated
+    ok 2 - TEST-ID-011 AC-007: a missing or unknown provider type is rejected and indicated
+      ---
+      duration_ms: 10.9458
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-012 AC-008: a second provider account with the same email is rejected
+    ok 3 - TEST-ID-012 AC-008: a second provider account with the same email is rejected
+      ---
+      duration_ms: 305.56
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-013 AC-009: the stored provider credential is an Argon2id hash
+    ok 4 - TEST-ID-013 AC-009: the stored provider credential is an Argon2id hash
+      ---
+      duration_ms: 507.2183
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-014: an email already used by an owner cannot sign up as a provider
+    ok 5 - TEST-ID-014: an email already used by an owner cannot sign up as a provider
+      ---
+      duration_ms: 930.7815
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-015 AC-103: provider password shorter than 8 characters is rejected
+    ok 6 - TEST-ID-015 AC-103: provider password shorter than 8 characters is rejected
+      ---
+      duration_ms: 9.137
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-016 AC-104: a clinic without an address (absent, empty or blank) is rejected
+    ok 7 - TEST-ID-016 AC-104: a clinic without an address (absent, empty or blank) is rejected
+      ---
+      duration_ms: 44.8439
+      type: 'test'
+      ...
+    1..7
+ok 23 - US-002 provider sign-up
+  ---
+  duration_ms: 2490.972
+  type: 'suite'
+  ...
+# Subtest: US-003 sign-in and account types
+    # Subtest: TEST-ID-020 AC-010 AC-011: owners and providers sign in with the correct credentials and reach their own interface
+    ok 1 - TEST-ID-020 AC-010 AC-011: owners and providers sign in with the correct credentials and reach their own interface
+      ---
+      duration_ms: 2060.7939
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-021 AC-012: wrong password and unknown email give the same refusal
+    ok 2 - TEST-ID-021 AC-012: wrong password and unknown email give the same refusal
+      ---
+      duration_ms: 442.8895
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-022 AC-013: a session of one account type cannot use functions of the other type
+    ok 3 - TEST-ID-022 AC-013: a session of one account type cannot use functions of the other type
+      ---
+      duration_ms: 2039.8167
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-023: sign-in determines the interface from the unique email
+    ok 4 - TEST-ID-023: sign-in determines the interface from the unique email
+      ---
+      duration_ms: 1544.342
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-025 AC-010: e-mail addresses are matched case-insensitively and ignoring surrounding spaces at sign-in
+    ok 5 - TEST-ID-025 AC-010: e-mail addresses are matched case-insensitively and ignoring surrounding spaces at sign-in
+      ---
+      duration_ms: 1168.2944
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-024 AC-012: sign-in validates its input (missing and malformed fields are VALIDATION_FAILED)
+    ok 6 - TEST-ID-024 AC-012: sign-in validates its input (missing and malformed fields are VALIDATION_FAILED)
+      ---
+      duration_ms: 7.1897
+      type: 'test'
+      ...
+    1..6
+ok 24 - US-003 sign-in and account types
+  ---
+  duration_ms: 7264.2899
+  type: 'suite'
+  ...
+# Subtest: AC-114 session lifetime
+    # Subtest: TEST-ID-030 AC-114: 60 minutes without activity requires a new sign-in, activity renews the idle window
+    ok 1 - TEST-ID-030 AC-114: 60 minutes without activity requires a new sign-in, activity renews the idle window
+      ---
+      duration_ms: 276.1876
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-031 AC-114: 12 hours after sign-in the next action requires signing in again, however active the user was
+    ok 2 - TEST-ID-031 AC-114: 12 hours after sign-in the next action requires signing in again, however active the user was
+      ---
+      duration_ms: 3086.0982
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-032 AC-114: signing in again after expiry yields a working session
+    ok 3 - TEST-ID-032 AC-114: signing in again after expiry yields a working session
+      ---
+      duration_ms: 809.2403
+      type: 'test'
+      ...
+    1..3
+ok 25 - AC-114 session lifetime
+  ---
+  duration_ms: 4172.0514
+  type: 'suite'
+  ...
+# Subtest: US-034 sign-out
+    # Subtest: TEST-ID-040 AC-112 AC-113: sign-out ends the session without confirmation and protected screens then require sign-in
+    ok 1 - TEST-ID-040 AC-112 AC-113: sign-out ends the session without confirmation and protected screens then require sign-in
+      ---
+      duration_ms: 559.6338
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-041 AC-112: sign-out only ends that cookie; a provider with a distinct email can sign in
+    ok 2 - TEST-ID-041 AC-112: sign-out only ends that cookie; a provider with a distinct email can sign in
+      ---
+      duration_ms: 2987.1245
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-042 AC-112 EDGE-031: signing out is idempotent and works without or with a stale cookie
+    ok 3 - TEST-ID-042 AC-112 EDGE-031: signing out is idempotent and works without or with a stale cookie
+      ---
+      duration_ms: 430.3963
+      type: 'test'
+      ...
+    # Subtest: TEST-ID-043 AC-113: a copied cookie of a signed-out session is useless even for provider functions
+    ok 4 - TEST-ID-043 AC-113: a copied cookie of a signed-out session is useless even for provider functions
+      ---
+      duration_ms: 585.0586
+      type: 'test'
+      ...
+    1..4
+ok 26 - US-034 sign-out
+  ---
+  duration_ms: 4563.1897
+  type: 'suite'
+  ...
+# Subtest: US-027 order a product to my address
+    # Subtest: TEST-OR-101 AC-069: the order is registered directly as Confirmed with price × quantity, and both parties see it
+    ok 1 - TEST-OR-101 AC-069: the order is registered directly as Confirmed with price × quantity, and both parties see it
+      ---
+      duration_ms: 3722.8749
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-102 AC-070: without a delivery address the order is not placed and the address is indicated as required
+    ok 2 - TEST-OR-102 AC-070: without a delivery address the order is not placed and the address is indicated as required
+      ---
+      duration_ms: 2971.5779
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-103 AC-110: a quantity below 1 or above 99, or not a whole number, is rejected; 1 and 99 are accepted
+    ok 3 - TEST-OR-103 AC-110: a quantity below 1 or above 99, or not a whole number, is rejected; 1 and 99 are accepted
+      ---
+      duration_ms: 3391.7889
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-104 AC-071: an owner with no registered pets can order (pets are required only to book)
+    ok 4 - TEST-OR-104 AC-071: an owner with no registered pets can order (pets are required only to book)
+      ---
+      duration_ms: 3627.9582
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-105 AC-089 BR-030: a product that is not available or was removed cannot be ordered
+    ok 5 - TEST-OR-105 AC-089 BR-030: a product that is not available or was removed cannot be ordered
+      ---
+      duration_ms: 3514.2267
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-106 EDGE-018: a service id, an unknown id and a malformed id cannot be ordered
+    ok 6 - TEST-OR-106 EDGE-018: a service id, an unknown id and a malformed id cannot be ordered
+      ---
+      duration_ms: 3475.8146
+      type: 'test'
+      ...
+    1..6
+ok 27 - US-027 order a product to my address
+  ---
+  duration_ms: 45712.9677
+  type: 'suite'
+  ...
+# Subtest: US-028 and US-029 order lists
+    # Subtest: TEST-OR-110 AC-072 AC-073: a provider sees each own order with product, quantity, owner name, address and status, and no one else's
+    ok 1 - TEST-OR-110 AC-072 AC-073: a provider sees each own order with product, quantity, owner name, address and status, and no one else's
+      ---
+      duration_ms: 4333.3829
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-111 AC-072 AC-090 EDGE-019 P02-ASM-012: orders of a product removed afterwards stay visible to both parties
+    ok 2 - TEST-OR-111 AC-072 AC-090 EDGE-019 P02-ASM-012: orders of a product removed afterwards stay visible to both parties
+      ---
+      duration_ms: 2750.0689
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-112 AC-090 AC-091: an owner sees product, quantity, provider, address and status of own orders only
+    ok 3 - TEST-OR-112 AC-090 AC-091: an owner sees product, quantity, provider, address and status of own orders only
+      ---
+      duration_ms: 1998.6851
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-113 NFR-002 BR-028: the provider sees the owner's name only, never their email or phone
+    ok 4 - TEST-OR-113 NFR-002 BR-028: the provider sees the owner's name only, never their email or phone
+      ---
+      duration_ms: 1298.2326
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-114: the lists are ordered newest first and an empty list is an empty array
+    ok 5 - TEST-OR-114: the lists are ordered newest first and an empty list is an empty array
+      ---
+      duration_ms: 1510.9351
+      type: 'test'
+      ...
+    1..5
+ok 28 - US-028 and US-029 order lists
+  ---
+  duration_ms: 11893.3241
+  type: 'suite'
+  ...
+# Subtest: US-030 update the status of an order
+    # Subtest: TEST-OR-120 AC-092 AC-093: Confirmed → Dispatched/In delivery → Closed, and the owner sees each new status
+    ok 1 - TEST-OR-120 AC-092 AC-093: Confirmed → Dispatched/In delivery → Closed, and the owner sees each new status
+      ---
+      duration_ms: 785.3494
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-121 AC-094 EDGE-023: skipping, moving back or repeating a status is not allowed and the status does not change
+    ok 2 - TEST-OR-121 AC-094 EDGE-023: skipping, moving back or repeating a status is not allowed and the status does not change
+      ---
+      duration_ms: 1046.9012
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-122 AC-095 EDGE-024: an owner cannot change the status of their own order, and another provider cannot either
+    ok 3 - TEST-OR-122 AC-095 EDGE-024: an owner cannot change the status of their own order, and another provider cannot either
+      ---
+      duration_ms: 1255.1739
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-123 EDGE-026: a cancelled or closed order has no next step
+    ok 4 - TEST-OR-123 EDGE-026: a cancelled or closed order has no next step
+      ---
+      duration_ms: 1252.3995
+      type: 'test'
+      ...
+    1..4
+ok 29 - US-030 update the status of an order
+  ---
+  duration_ms: 4340.8574
+  type: 'suite'
+  ...
+# Subtest: US-031 and US-032 cancel an order
+    # Subtest: TEST-OR-130 AC-096 P02-ASM-011: the owner cancels a Confirmed order; both parties see it as cancelled
+    ok 1 - TEST-OR-130 AC-096 P02-ASM-011: the owner cancels a Confirmed order; both parties see it as cancelled
+      ---
+      duration_ms: 959.4567
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-131 AC-097 EDGE-022: the owner cannot cancel a dispatched or closed order
+    ok 2 - TEST-OR-131 AC-097 EDGE-022: the owner cannot cancel a dispatched or closed order
+      ---
+      duration_ms: 808.1701
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-132 AC-098 P02-ASM-011: the provider cancels a Confirmed order; both parties see it as cancelled
+    ok 3 - TEST-OR-132 AC-098 P02-ASM-011: the provider cancels a Confirmed order; both parties see it as cancelled
+      ---
+      duration_ms: 776.2555
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-133 AC-099 EDGE-022: the provider cannot cancel a dispatched or closed order
+    ok 4 - TEST-OR-133 AC-099 EDGE-022: the provider cannot cancel a dispatched or closed order
+      ---
+      duration_ms: 622.6224
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-134 BR-029: a cancelled order cannot be cancelled again by either party, and cancelling is final
+    ok 5 - TEST-OR-134 BR-029: a cancelled order cannot be cancelled again by either party, and cancelling is final
+      ---
+      duration_ms: 625.8571
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-135: an owner cannot cancel another owner's order and a provider cannot cancel another provider's order
+    ok 6 - TEST-OR-135: an owner cannot cancel another owner's order and a provider cannot cancel another provider's order
+      ---
+      duration_ms: 407.8545
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-136: a cancellation and a dispatch at the same moment have exactly one winner
+    ok 7 - TEST-OR-136: a cancellation and a dispatch at the same moment have exactly one winner
+      ---
+      duration_ms: 429.1716
+      type: 'test'
+      ...
+    1..7
+ok 30 - US-031 and US-032 cancel an order
+  ---
+  duration_ms: 4630.5717
+  type: 'suite'
+  ...
+# Subtest: US-033 indicate whether a product is in stock
+    # Subtest: TEST-OR-140 AC-111 BR-031: a newly published product is available
+    ok 1 - TEST-OR-140 AC-111 BR-031: a newly published product is available
+      ---
+      duration_ms: 397.1186
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-141 AC-100 P02-ASM-016: a product marked not available is still visible to owners but cannot be ordered
+    ok 2 - TEST-OR-141 AC-100 P02-ASM-016: a product marked not available is still visible to owners but cannot be ordered
+      ---
+      duration_ms: 343.6562
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-142 AC-101: marking the product available again lets owners order it
+    ok 3 - TEST-OR-142 AC-101: marking the product available again lets owners order it
+      ---
+      duration_ms: 399.4164
+      type: 'test'
+      ...
+    # Subtest: TEST-OR-143: availability needs a boolean, only the owning provider can change it, and existing orders are not affected
+    ok 4 - TEST-OR-143: availability needs a boolean, only the owning provider can change it, and existing orders are not affected
+      ---
+      duration_ms: 400.2767
+      type: 'test'
+      ...
+    1..4
+ok 31 - US-033 indicate whether a product is in stock
+  ---
+  duration_ms: 1540.8783
+  type: 'suite'
+  ...
+# Subtest: US-004 add a pet (AC-014, AC-015, AC-078; BR-032, BR-037)
+    # Subtest: TEST-PET-001 AC-014: a pet with name, species, age and breed is added to the owner's list, optional fields kept
+    ok 1 - TEST-PET-001 AC-014: a pet with name, species, age and breed is added to the owner's list, optional fields kept
+      ---
+      duration_ms: 1293.5369
+      type: 'test'
+      ...
+    # Subtest: TEST-PET-002 AC-015: a missing name, species, age or breed is indicated and nothing is added
+    ok 2 - TEST-PET-002 AC-015: a missing name, species, age or breed is indicated and nothing is added
+      ---
+      duration_ms: 1744.0724
+      type: 'test'
+      ...
+    # Subtest: TEST-PET-003 AC-078 BR-032: only dog or cat can be chosen
+    ok 3 - TEST-PET-003 AC-078 BR-032: only dog or cat can be chosen
+      ---
+      duration_ms: 934.5975
+      type: 'test'
+      ...
+    # Subtest: TEST-PET-004 BR-037: age in whole years (0 allowed), weight with at most one decimal, height in whole centimeters
+    ok 4 - TEST-PET-004 BR-037: age in whole years (0 allowed), weight with at most one decimal, height in whole centimeters
+      ---
+      duration_ms: 1298.1549
+      type: 'test'
+      ...
+    1..4
+ok 32 - US-004 add a pet (AC-014, AC-015, AC-078; BR-032, BR-037)
+  ---
+  duration_ms: 30230.9162
+  type: 'suite'
+  ...
+# Subtest: US-005 view my pets (AC-016 to AC-018)
+    # Subtest: TEST-PET-010 AC-016 AC-018: each owner sees only their own pets with all registered data
+    ok 1 - TEST-PET-010 AC-016 AC-018: each owner sees only their own pets with all registered data
+      ---
+      duration_ms: 1293.1391
+      type: 'test'
+      ...
+    # Subtest: TEST-PET-011 AC-017: after removing every pet the list is empty (the UI then says no pets are registered)
+    ok 2 - TEST-PET-011 AC-017: after removing every pet the list is empty (the UI then says no pets are registered)
+      ---
+      duration_ms: 737.0296
+      type: 'test'
+      ...
+    1..2
+ok 33 - US-005 view my pets (AC-016 to AC-018)
+  ---
+  duration_ms: 2031.4091
+  type: 'suite'
+  ...
+# Subtest: US-006 edit a pet (AC-019, AC-020)
+    # Subtest: TEST-PET-020 AC-019: a changed field is saved and shown; optional fields can be cleared
+    ok 1 - TEST-PET-020 AC-019: a changed field is saved and shown; optional fields can be cleared
+      ---
+      duration_ms: 1007.0701
+      type: 'test'
+      ...
+    # Subtest: TEST-PET-021 AC-020: emptying name, species, age or breed is refused, indicated, and nothing changes
+    ok 2 - TEST-PET-021 AC-020: emptying name, species, age or breed is refused, indicated, and nothing changes
+      ---
+      duration_ms: 947.2397
+      type: 'test'
+      ...
+    # Subtest: TEST-PET-022 AC-018: another owner's pet, a removed pet or an unknown id cannot be edited (NOT_FOUND)
+    ok 3 - TEST-PET-022 AC-018: another owner's pet, a removed pet or an unknown id cannot be edited (NOT_FOUND)
+      ---
+      duration_ms: 2745.3928
+      type: 'test'
+      ...
+    1..3
+ok 34 - US-006 edit a pet (AC-019, AC-020)
+  ---
+  duration_ms: 4700.9149
+  type: 'suite'
+  ...
+# Subtest: US-007 remove a pet (AC-021, AC-022, AC-079; BR-004, BR-005, BR-034, BR-035; EDGE-011)
+    # Subtest: TEST-PET-030 AC-021: a removed pet leaves the list and cannot be chosen for a new appointment
+    ok 1 - TEST-PET-030 AC-021: a removed pet leaves the list and cannot be chosen for a new appointment
+      ---
+      duration_ms: 2398.7762
+      type: 'test'
+      ...
+    # Subtest: TEST-PET-031 AC-022 BR-004 BR-005: the last pet can be removed; then booking is refused with NO_PETS until a pet is added
+    ok 2 - TEST-PET-031 AC-022 BR-004 BR-005: the last pet can be removed; then booking is refused with NO_PETS until a pet is added
+      ---
+      duration_ms: 2434.7257
+      type: 'test'
+      ...
+    # Subtest: TEST-PET-032 AC-079 BR-034 BR-035 EDGE-011: only the pet's upcoming appointments are cancelled, and both parties see them as cancelled
+    ok 3 - TEST-PET-032 AC-079 BR-034 BR-035 EDGE-011: only the pet's upcoming appointments are cancelled, and both parties see them as cancelled
+      ---
+      duration_ms: 4557.1921
+      type: 'test'
+      ...
+    # Subtest: TEST-PET-033 AC-018: an owner cannot remove another owner's pet
+    ok 4 - TEST-PET-033 AC-018: an owner cannot remove another owner's pet
+      ---
+      duration_ms: 1596.3681
+      type: 'test'
+      ...
+    1..4
+ok 35 - US-007 remove a pet (AC-021, AC-022, AC-079; BR-004, BR-005, BR-034, BR-035; EDGE-011)
+  ---
+  duration_ms: 10987.8308
+  type: 'suite'
+  ...
+# Subtest: US-008 provider public profile
+    # Subtest: TEST-PC-001 AC-023 AC-044: saved name, phone, email and address appear on the public profile the owner sees
+    ok 1 - TEST-PC-001 AC-023 AC-044: saved name, phone, email and address appear on the public profile the owner sees
+      ---
+      duration_ms: 878.1424
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-002 AC-024 AC-045: an independent veterinarian without address saves and is shown without one; adding it later shows it
+    ok 2 - TEST-PC-002 AC-024 AC-045: an independent veterinarian without address saves and is shown without one; adding it later shows it
+      ---
+      duration_ms: 1517.5179
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-003 AC-106: a clinic can change its address but cannot remove it; the failed save changes nothing
+    ok 3 - TEST-PC-003 AC-106: a clinic can change its address but cannot remove it; the failed save changes nothing
+      ---
+      duration_ms: 1118.743
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-004 AC-023: required name, phone and email are enforced and phone characters are validated
+    ok 4 - TEST-PC-004 AC-023: required name, phone and email are enforced and phone characters are validated
+      ---
+      duration_ms: 746.7036
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-005 AC-023: a provider edits only its own profile (other providers are unaffected)
+    ok 5 - TEST-PC-005 AC-023: a provider edits only its own profile (other providers are unaffected)
+      ---
+      duration_ms: 1256.0448
+      type: 'test'
+      ...
+    1..5
+ok 36 - US-008 provider public profile
+  ---
+  duration_ms: 31485.9317
+  type: 'suite'
+  ...
+# Subtest: US-009 working days and hours
+    # Subtest: TEST-PC-010 AC-025: hours can differ per day and are returned exactly as saved
+    ok 1 - TEST-PC-010 AC-025: hours can differ per day and are returned exactly as saved
+      ---
+      duration_ms: 752.9928
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-011 AC-080: a start or end that is not on the hour is rejected and the time is indicated
+    ok 2 - TEST-PC-011 AC-080: a start or end that is not on the hour is rejected and the time is indicated
+      ---
+      duration_ms: 976.8251
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-012 AC-025: invalid ranges are rejected (end not after start, outside 0-24, wrong number of days)
+    ok 3 - TEST-PC-012 AC-025: invalid ranges are rejected (end not after start, outside 0-24, wrong number of days)
+      ---
+      duration_ms: 1094.7162
+      type: 'test'
+      ...
+    1..3
+ok 37 - US-009 working days and hours
+  ---
+  duration_ms: 2825.8222
+  type: 'suite'
+  ...
+# Subtest: US-010 / US-013 publishing
+    # Subtest: TEST-PC-020 AC-027 AC-033: a published service and product appear in the provider catalog, on its profile and in search
+    ok 1 - TEST-PC-020 AC-027 AC-033: a published service and product appear in the provider catalog, on its profile and in search
+      ---
+      duration_ms: 2285.5108
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-021 AC-028 AC-034: a service or product without exactly one species is not published and the species is indicated
+    ok 2 - TEST-PC-021 AC-028 AC-034: a service or product without exactly one species is not published and the species is indicated
+      ---
+      duration_ms: 2057.9752
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-022 AC-029: a service without modality (or with an unknown one) is not published
+    ok 3 - TEST-PC-022 AC-029: a service without modality (or with an unknown one) is not published
+      ---
+      duration_ms: 1908.8134
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-023 AC-082 AC-084: a service or product without a price is not published and the price is indicated
+    ok 4 - TEST-PC-023 AC-082 AC-084: a service or product without a price is not published and the price is indicated
+      ---
+      duration_ms: 3560.2886
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-024 AC-107: an independent veterinarian offers services only at the owner's home
+    ok 5 - TEST-PC-024 AC-107: an independent veterinarian offers services only at the owner's home
+      ---
+      duration_ms: 1379.7361
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-025 AC-111: a new product is published as available
+    ok 6 - TEST-PC-025 AC-111: a new product is published as available
+      ---
+      duration_ms: 2033.335
+      type: 'test'
+      ...
+    1..6
+ok 38 - US-010 / US-013 publishing
+  ---
+  duration_ms: 13228.8454
+  type: 'suite'
+  ...
+# Subtest: US-016 / US-017 / US-018 owner discovery
+    # Subtest: TEST-PC-030 AC-038 AC-039: search returns matching offerings of all providers with price, provider type and modality
+    ok 1 - TEST-PC-030 AC-038 AC-039: search returns matching offerings of all providers with price, provider type and modality
+      ---
+      duration_ms: 87.9003
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-031 AC-040: a search without matches returns an empty list (not an error)
+    ok 2 - TEST-PC-031 AC-040: a search without matches returns an empty list (not an error)
+      ---
+      duration_ms: 95.0648
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-032 FR-017 (US-016): search text is optional, trimmed and bounded
+    ok 3 - TEST-PC-032 FR-017 (US-016): search text is optional, trimmed and bounded
+      ---
+      duration_ms: 347.6322
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-033 AC-041 AC-043: the species filter keeps only that species and removing it brings both back
+    ok 4 - TEST-PC-033 AC-041 AC-043: the species filter keeps only that species and removing it brings both back
+      ---
+      duration_ms: 371.7475
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-034 AC-042 BR-008: filtering by a species the owner has no pet of still shows those offerings
+    ok 5 - TEST-PC-034 AC-042 BR-008: filtering by a species the owner has no pet of still shows those offerings
+      ---
+      duration_ms: 302.4469
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-035 AC-086: text and species must both match
+    ok 6 - TEST-PC-035 AC-086: text and species must both match
+      ---
+      duration_ms: 341.6684
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-036 AC-038: search is case- and accent-insensitive and treats LIKE wildcards literally
+    ok 7 - TEST-PC-036 AC-038: search is case- and accent-insensitive and treats LIKE wildcards literally
+      ---
+      duration_ms: 348.7216
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-037 AC-044: each public profile lists only its own offerings, with provider type and contact data
+    ok 8 - TEST-PC-037 AC-044: each public profile lists only its own offerings, with provider type and contact data
+      ---
+      duration_ms: 220.5648
+      type: 'test'
+      ...
+    # Subtest: TEST-PC-038 AC-044: unknown, malformed and non-provider identifiers are NOT_FOUND
+    ok 9 - TEST-PC-038 AC-044: unknown, malformed and non-provider identifiers are NOT_FOUND
+      ---
+      duration_ms: 481.5384
+      type: 'test'
+      ...
+    1..9
+ok 39 - US-016 / US-017 / US-018 owner discovery
+  ---
+  duration_ms: 4921.7443
+  type: 'suite'
+  ...
+# Subtest: AC-038 (CR-P06-002) text search by provider name
+    # Subtest: TEST-VS-001 AC-038: a provider's name finds its offerings, case- and accent-insensitively, once each
+    ok 1 - TEST-VS-001 AC-038: a provider's name finds its offerings, case- and accent-insensitively, once each
+      ---
+      duration_ms: 93.7195
+      type: 'test'
+      ...
+    1..1
+ok 40 - AC-038 (CR-P06-002) text search by provider name
+  ---
+  duration_ms: 34665.3972
+  type: 'suite'
+  ...
+# Subtest: US-035 voice search (AC-115 to AC-120, AC-159; BR-041 to BR-044, BR-050, BR-053; EDGE-036, EDGE-037, EDGE-047)
+    # Subtest: TEST-VS-010 AC-115 AC-117 BR-042: "busco vacunación para mi perro" → text "vacunación", filter dog, same results as typing
+    ok 1 - TEST-VS-010 AC-115 AC-117 BR-042: "busco vacunación para mi perro" → text "vacunación", filter dog, same results as typing
+      ---
+      duration_ms: 123.5252
+      type: 'test'
+      ...
+    # Subtest: TEST-VS-011 AC-119: a phrase without species keeps the current filter
+    ok 2 - TEST-VS-011 AC-119: a phrase without species keeps the current filter
+      ---
+      duration_ms: 919.2895
+      type: 'test'
+      ...
+    # Subtest: TEST-VS-012 AC-120 EDGE-036: only filler and species words → no search
+    ok 3 - TEST-VS-012 AC-120 EDGE-036: only filler and species words → no search
+      ---
+      duration_ms: 480.3291
+      type: 'test'
+      ...
+    # Subtest: TEST-VS-013 AC-159 BR-053 EDGE-047: an offering name with a species word is found by the second search
+    ok 4 - TEST-VS-013 AC-159 BR-053 EDGE-047: an offering name with a species word is found by the second search
+      ---
+      duration_ms: 499.4284
+      type: 'test'
+      ...
+    # Subtest: TEST-VS-014 BR-043 EDGE-037: species words and connectors in any case/accent; both species → filter all
+    ok 5 - TEST-VS-014 BR-043 EDGE-037: species words and connectors in any case/accent; both species → filter all
+      ---
+      duration_ms: 853.0102
+      type: 'test'
+      ...
+    # Subtest: TEST-VS-015 BR-044: filler words are removed only at the start and the end, case-insensitively
+    ok 6 - TEST-VS-015 BR-044: filler words are removed only at the start and the end, case-insensitively
+      ---
+      duration_ms: 741.208
+      type: 'test'
+      ...
+    # Subtest: TEST-VS-016 FR-040 / API_SPEC: transcript required and at most 300 characters; species must be a filter value
+    ok 7 - TEST-VS-016 FR-040 / API_SPEC: transcript required and at most 300 characters; species must be a filter value
+      ---
+      duration_ms: 751.1024
+      type: 'test'
+      ...
+    # Subtest: TEST-VS-017 BR-041: voice search is for signed-in owners only
+    ok 8 - TEST-VS-017 BR-041: voice search is for signed-in owners only
+      ---
+      duration_ms: 237.7892
+      type: 'test'
+      ...
+    # Subtest: TEST-VS-018 BR-050 NFR-007 CR-027: a transcript is neither stored nor logged
+    ok 9 - TEST-VS-018 BR-050 NFR-007 CR-027: a transcript is neither stored nor logged
+      ---
+      duration_ms: 36.3818
+      type: 'test'
+      ...
+    1..9
+ok 41 - US-035 voice search (AC-115 to AC-120, AC-159; BR-041 to BR-044, BR-050, BR-053; EDGE-036, EDGE-037, EDGE-047)
+  ---
+  duration_ms: 4644.4385
+  type: 'suite'
+  ...
+# Subtest: US-036 / US-040 talk to the assistant, help and fallback (AC-125, AC-127 to AC-129, AC-145 to AC-147; BR-045, BR-046, BR-050)
+    # Subtest: TEST-AS-001 AC-145: "Ayuda" and "¿Qué puedo preguntarte?" give the help text with examples
+    ok 1 - TEST-AS-001 AC-145: "Ayuda" and "¿Qué puedo preguntarte?" give the help text with examples
+      ---
+      duration_ms: 385.7942
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-002 AC-146 AC-147 BR-046 EDGE-039 EDGE-046: unrecognized and medical questions get the fallback and a link to search
+    ok 2 - TEST-AS-002 AC-146 AC-147 BR-046 EDGE-039 EDGE-046: unrecognized and medical questions get the fallback and a link to search
+      ---
+      duration_ms: 755.841
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-003 AC-129 BR-045 EDGE-046: action requests change nothing and point to the right screen
+    ok 3 - TEST-AS-003 AC-129 BR-045 EDGE-046: action requests change nothing and point to the right screen
+      ---
+      duration_ms: 461.7611
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-004 AC-128 BR-041: providers and anonymous visitors cannot use the assistant
+    ok 4 - TEST-AS-004 AC-128 BR-041: providers and anonymous visitors cannot use the assistant
+      ---
+      duration_ms: 360.596
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-005 AC-127 BR-050 CR-027: answering stores nothing and does not log the question
+    ok 5 - TEST-AS-005 AC-127 BR-050 CR-027: answering stores nothing and does not log the question
+      ---
+      duration_ms: 117.1323
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-006 API_SPEC AssistantQuestion: text required, at most 200 characters; viaVoice boolean
+    ok 6 - TEST-AS-006 API_SPEC AssistantQuestion: text required, at most 200 characters; viaVoice boolean
+      ---
+      duration_ms: 594.8816
+      type: 'test'
+      ...
+    1..6
+ok 42 - US-036 / US-040 talk to the assistant, help and fallback (AC-125, AC-127 to AC-129, AC-145 to AC-147; BR-045, BR-046, BR-050)
+  ---
+  duration_ms: 2677.3854
+  type: 'suite'
+  ...
+# Subtest: US-037 providers (AC-130 to AC-135, AC-160; BR-047, BR-052, BR-054; EDGE-040, EDGE-042, EDGE-045)
+    # Subtest: TEST-AS-010 AC-130 BR-047: total providers, at most 5 listed alphabetically, each linking to its profile
+    ok 1 - TEST-AS-010 AC-130 BR-047: total providers, at most 5 listed alphabetically, each linking to its profile
+      ---
+      duration_ms: 139.1401
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-011 AC-131: only clinics or only independent veterinarians are counted and listed
+    ok 2 - TEST-AS-011 AC-131: only clinics or only independent veterinarians are counted and listed
+      ---
+      duration_ms: 432.374
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-012 AC-160 BR-054: home-visit providers are those with at least one service at the owner's home
+    ok 3 - TEST-AS-012 AC-160 BR-054: home-visit providers are those with at least one service at the owner's home
+      ---
+      duration_ms: 248.1632
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-013 AC-132: working days and hours of a named provider, Monday first, with a profile link
+    ok 4 - TEST-AS-013 AC-132: working days and hours of a named provider, Monday first, with a profile link
+      ---
+      duration_ms: 215.7325
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-014 EDGE-045: a provider without working hours
+    ok 5 - TEST-AS-014 EDGE-045: a provider without working hours
+      ---
+      duration_ms: 242.1754
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-015 AC-133: address (when present), phone and e-mail from the public profile
+    ok 6 - TEST-AS-015 AC-133: address (when present), phone and e-mail from the public profile
+      ---
+      duration_ms: 479.2913
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-016 AC-134 EDGE-042: a name matching several providers lists them and asks to be more specific
+    ok 7 - TEST-AS-016 AC-134 EDGE-042: a name matching several providers lists them and asks to be more specific
+      ---
+      duration_ms: 390.1277
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-018 BR-052 AC-134: "Patitas" is a partial match of both "Clínica Patitas" and "Clínica Patitas Norte"
+    ok 8 - TEST-AS-018 BR-052 AC-134: "Patitas" is a partial match of both "Clínica Patitas" and "Clínica Patitas Norte"
+      ---
+      duration_ms: 183.0804
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-019 BR-052 AC-134: the full name "Clínica Patitas Norte" also partially matches "Clínica Patitas", so both are listed
+    ok 9 - TEST-AS-019 BR-052 AC-134: the full name "Clínica Patitas Norte" also partially matches "Clínica Patitas", so both are listed
+      ---
+      duration_ms: 152.9718
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-040 BR-052 ARCHITECTURE_V4 §4 row 4: "centro" is a distinctive name word, so "Centro" finds Clínica Centro
+    ok 10 - TEST-AS-040 BR-052 ARCHITECTURE_V4 §4 row 4: "centro" is a distinctive name word, so "Centro" finds Clínica Centro
+      ---
+      duration_ms: 171.495
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-017 AC-135 EDGE-040: an unknown provider name shows no other provider
+    ok 11 - TEST-AS-017 AC-135 EDGE-040: an unknown provider name shows no other provider
+      ---
+      duration_ms: 37.1909
+      type: 'test'
+      ...
+    1..11
+ok 43 - US-037 providers (AC-130 to AC-135, AC-160; BR-047, BR-052, BR-054; EDGE-040, EDGE-042, EDGE-045)
+  ---
+  duration_ms: 2694.0493
+  type: 'suite'
+  ...
+# Subtest: US-038 offerings and prices (AC-136 to AC-140; BR-008, BR-042, BR-047; EDGE-040)
+    # Subtest: TEST-AS-020 AC-136 BR-042 BR-047: who offers vaccination: total, rows sorted by price then name, same matching as the search
+    ok 1 - TEST-AS-020 AC-136 BR-042 BR-047: who offers vaccination: total, rows sorted by price then name, same matching as the search
+      ---
+      duration_ms: 307.8993
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-021 AC-137 BR-008: a species in the question filters the offerings
+    ok 2 - TEST-AS-021 AC-137 BR-008: a species in the question filters the offerings
+      ---
+      duration_ms: 436.7931
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-022 AC-138 AC-139 BR-047: prices of at most 5, the total, and a search link when there are more
+    ok 3 - TEST-AS-022 AC-138 AC-139 BR-047: prices of at most 5, the total, and a search link when there are more
+      ---
+      duration_ms: 30.6146
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-023 AC-140 EDGE-040: nothing matches
+    ok 4 - TEST-AS-023 AC-140 EDGE-040: nothing matches
+      ---
+      duration_ms: 138.2585
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-024 BR-042 (CR-P06-002): an offering question naming a provider uses the provider-name matching
+    ok 5 - TEST-AS-024 BR-042 (CR-P06-002): an offering question naming a provider uses the provider-name matching
+      ---
+      duration_ms: 127.8329
+      type: 'test'
+      ...
+    1..5
+ok 44 - US-038 offerings and prices (AC-136 to AC-140; BR-008, BR-042, BR-047; EDGE-040)
+  ---
+  duration_ms: 1042.3546
+  type: 'suite'
+  ...
+# Subtest: US-039 my next appointments (AC-141 to AC-144; BR-048; EDGE-041)
+    # Subtest: TEST-AS-030 AC-141 AC-143 AC-144 BR-047 BR-048: up to 5 upcoming scheduled own appointments, nearest first
+    ok 1 - TEST-AS-030 AC-141 AC-143 AC-144 BR-047 BR-048: up to 5 upcoming scheduled own appointments, nearest first
+      ---
+      duration_ms: 383.8469
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-031 AC-141: a single upcoming appointment uses the one-appointment sentence
+    ok 2 - TEST-AS-031 AC-141: a single upcoming appointment uses the one-appointment sentence
+      ---
+      duration_ms: 1894.81
+      type: 'test'
+      ...
+    # Subtest: TEST-AS-032 AC-142 EDGE-041: no upcoming appointments
+    ok 3 - TEST-AS-032 AC-142 EDGE-041: no upcoming appointments
+      ---
+      duration_ms: 282.2051
+      type: 'test'
+      ...
+    1..3
+ok 45 - US-039 my next appointments (AC-141 to AC-144; BR-048; EDGE-041)
+  ---
+  duration_ms: 2561.6803
+  type: 'suite'
+  ...
+# Subtest: authentication and role separation
+    # Subtest: TEST-SEC-001 AC-113: every protected endpoint answers 401 UNAUTHENTICATED without a session and never touches data
+    ok 1 - TEST-SEC-001 AC-113: every protected endpoint answers 401 UNAUTHENTICATED without a session and never touches data
+      ---
+      duration_ms: 169.7245
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-002 AC-013 BR-001: every endpoint of the other account type is indistinguishable from a missing resource
+    ok 2 - TEST-SEC-002 AC-013 BR-001: every endpoint of the other account type is indistinguishable from a missing resource
+      ---
+      duration_ms: 2342.2676
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-003 NFR-002: forged, truncated and malformed cookies never authenticate
+    ok 3 - TEST-SEC-003 NFR-002: forged, truncated and malformed cookies never authenticate
+      ---
+      duration_ms: 51.1448
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-004 ADR-007 P05-ASM-007: the database stores only the SHA-256 of the session token, never the token
+    ok 4 - TEST-SEC-004 ADR-007 P05-ASM-007: the database stores only the SHA-256 of the session token, never the token
+      ---
+      duration_ms: 256.9805
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-005 ADR-007: session cookies are HttpOnly, Secure, SameSite=Lax, Path=/ and bounded by the absolute lifetime
+    ok 5 - TEST-SEC-005 ADR-007: session cookies are HttpOnly, Secure, SameSite=Lax, Path=/ and bounded by the absolute lifetime
+      ---
+      duration_ms: 675.9478
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-006 AC-012: sign-in failures do not reveal whether the account exists (same status, body and no cookie)
+    ok 6 - TEST-SEC-006 AC-012: sign-in failures do not reveal whether the account exists (same status, body and no cookie)
+      ---
+      duration_ms: 12.2025
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-007 NFR-001: password length is capped, so a huge password cannot force expensive hashing
+    ok 7 - TEST-SEC-007 NFR-001: password length is capped, so a huge password cannot force expensive hashing
+      ---
+      duration_ms: 16.1291
+      type: 'test'
+      ...
+    1..7
+ok 46 - authentication and role separation
+  ---
+  duration_ms: 9484.3562
+  type: 'suite'
+  ...
+# Subtest: request origin protection (CR-021)
+    # Subtest: TEST-SEC-010: a state-changing request from another origin or without Origin is refused with FORBIDDEN_ORIGIN and has no effect
+    ok 1 - TEST-SEC-010: a state-changing request from another origin or without Origin is refused with FORBIDDEN_ORIGIN and has no effect
+      ---
+      duration_ms: 707.2912
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-011: a body that is not application/json is refused even from the right origin
+    ok 2 - TEST-SEC-011: a body that is not application/json is refused even from the right origin
+      ---
+      duration_ms: 27.5507
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-012: read-only requests do not need an Origin and no CORS permission is granted to other origins
+    ok 3 - TEST-SEC-012: read-only requests do not need an Origin and no CORS permission is granted to other origins
+      ---
+      duration_ms: 9.9896
+      type: 'test'
+      ...
+    1..3
+ok 47 - request origin protection (CR-021)
+  ---
+  duration_ms: 746.9645
+  type: 'suite'
+  ...
+# Subtest: cross-account isolation (AC-064, BR-005)
+    # Subtest: TEST-SEC-020 AC-064 AC-055: appointments are visible only to their own owner and provider
+    ok 1 - TEST-SEC-020 AC-064 AC-055: appointments are visible only to their own owner and provider
+      ---
+      duration_ms: 2340.104
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-021 BR-005: an owner cannot book with another owner's pet, nor inject ownership through extra fields
+    ok 2 - TEST-SEC-021 BR-005: an owner cannot book with another owner's pet, nor inject ownership through extra fields
+      ---
+      duration_ms: 763.1007
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-022: sign-up input cannot choose the account type, id, or any unlisted attribute (mass assignment)
+    ok 3 - TEST-SEC-022: sign-up input cannot choose the account type, id, or any unlisted attribute (mass assignment)
+      ---
+      duration_ms: 956.2927
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-023: a provider cannot publish on behalf of another provider
+    ok 4 - TEST-SEC-023: a provider cannot publish on behalf of another provider
+      ---
+      duration_ms: 645.1166
+      type: 'test'
+      ...
+    1..4
+ok 48 - cross-account isolation (AC-064, BR-005)
+  ---
+  duration_ms: 4706.4075
+  type: 'suite'
+  ...
+# Subtest: injection and hostile input
+    # Subtest: TEST-SEC-030: SQL metacharacters in search text are data: no error, no extra rows, tables intact
+    ok 1 - TEST-SEC-030: SQL metacharacters in search text are data: no error, no extra rows, tables intact
+      ---
+      duration_ms: 1166.7927
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-035 CR-005 CTR-001: a NUL character in any free-text field is rejected as VALIDATION_FAILED, never as a server error
+    ok 2 - TEST-SEC-035 CR-005 CTR-001: a NUL character in any free-text field is rejected as VALIDATION_FAILED, never as a server error
+      ---
+      duration_ms: 1934.2934
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-037 DEF-001: refusing NUL in text does not change password handling (a NUL inside a password is still just part of the secret)
+    ok 3 - TEST-SEC-037 DEF-001: refusing NUL in text does not change password handling (a NUL inside a password is still just part of the secret)
+      ---
+      duration_ms: 781.5153
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-031: hostile text stored by sign-up and publishing round-trips as inert data
+    ok 4 - TEST-SEC-031: hostile text stored by sign-up and publishing round-trips as inert data
+      ---
+      duration_ms: 1329.6656
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-032: identifiers in paths and bodies are validated before reaching the database
+    ok 5 - TEST-SEC-032: identifiers in paths and bodies are validated before reaching the database
+      ---
+      duration_ms: 1135.6173
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-036: repeated query parameters are rejected by validation, not by a crash
+    ok 6 - TEST-SEC-036: repeated query parameters are rejected by validation, not by a crash
+      ---
+      duration_ms: 234.1781
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-033: malformed, wrongly typed and oversized JSON bodies end as JSON errors, never as a crash
+    ok 7 - TEST-SEC-033: malformed, wrongly typed and oversized JSON bodies end as JSON errors, never as a crash
+      ---
+      duration_ms: 99.1391
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-034 AC-102: types are checked (numbers, arrays and objects where strings are expected are rejected, not coerced)
+    ok 8 - TEST-SEC-034 AC-102: types are checked (numbers, arrays and objects where strings are expected are rejected, not coerced)
+      ---
+      duration_ms: 178.2578
+      type: 'test'
+      ...
+    1..8
+ok 49 - injection and hostile input
+  ---
+  duration_ms: 6861.1179
+  type: 'suite'
+  ...
+# Subtest: information leakage and logging (CR-005, CR-020)
+    # Subtest: TEST-SEC-040 CR-005: error responses expose only the outcome code (no stack, SQL, table or file names)
+    ok 1 - TEST-SEC-040 CR-005: error responses expose only the outcome code (no stack, SQL, table or file names)
+      ---
+      duration_ms: 150.6125
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-041 CR-020: logs never contain passwords, e-mails, cookies, tokens, addresses or request bodies
+    ok 2 - TEST-SEC-041 CR-020: logs never contain passwords, e-mails, cookies, tokens, addresses or request bodies
+      ---
+      duration_ms: 454.9898
+      type: 'test'
+      ...
+    1..2
+ok 50 - information leakage and logging (CR-005, CR-020)
+  ---
+  duration_ms: 606.3116
+  type: 'suite'
+  ...
+# Subtest: iteration-2 endpoints: authentication, account type and origin (AC-013, BR-041, CR-021)
+    # Subtest: TEST-SEC-101 AC-013: without a session every new endpoint answers 401 UNAUTHENTICATED and changes nothing
+    ok 1 - TEST-SEC-101 AC-013: without a session every new endpoint answers 401 UNAUTHENTICATED and changes nothing
+      ---
+      duration_ms: 115.9305
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-102 AC-013 BR-041 AC-128: the other account type gets NOT_FOUND and changes nothing
+    ok 2 - TEST-SEC-102 AC-013 BR-041 AC-128: the other account type gets NOT_FOUND and changes nothing
+      ---
+      duration_ms: 1716.339
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-103 CR-021: every new mutating request with an empty Origin, or from another origin, is refused before acting
+    ok 3 - TEST-SEC-103 CR-021: every new mutating request with an empty Origin, or from another origin, is refused before acting
+      ---
+      duration_ms: 229.4183
+      type: 'test'
+      ...
+    1..3
+ok 51 - iteration-2 endpoints: authentication, account type and origin (AC-013, BR-041, CR-021)
+  ---
+  duration_ms: 16230.3659
+  type: 'suite'
+  ...
+# Subtest: iteration-2 endpoints: robustness (CR-005, CTR-001, DEF-001 regression)
+    # Subtest: TEST-SEC-110 DEF-001: a NUL character in the new free-text inputs is VALIDATION_FAILED, never a server error
+    ok 1 - TEST-SEC-110 DEF-001: a NUL character in the new free-text inputs is VALIDATION_FAILED, never a server error
+      ---
+      duration_ms: 58.2664
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-111: malformed or unknown identifiers in the new paths are NOT_FOUND, never a server error
+    ok 2 - TEST-SEC-111: malformed or unknown identifiers in the new paths are NOT_FOUND, never a server error
+      ---
+      duration_ms: 1752.7135
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-112 mass assignment: owner, provider, removal and availability cannot be set through the new request bodies
+    ok 3 - TEST-SEC-112 mass assignment: owner, provider, removal and availability cannot be set through the new request bodies
+      ---
+      duration_ms: 474.1374
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-113 BR-042 BR-045: SQL and LIKE metacharacters in voice and assistant text are data, not commands or wildcards
+    ok 4 - TEST-SEC-113 BR-042 BR-045: SQL and LIKE metacharacters in voice and assistant text are data, not commands or wildcards
+      ---
+      duration_ms: 255.0618
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-114 AC-064 AC-018: an owner's appointments of another owner do not leak through the reschedule context
+    ok 5 - TEST-SEC-114 AC-064 AC-018: an owner's appointments of another owner do not leak through the reschedule context
+      ---
+      duration_ms: 281.0217
+      type: 'test'
+      ...
+    1..5
+ok 52 - iteration-2 endpoints: robustness (CR-005, CTR-001, DEF-001 regression)
+  ---
+  duration_ms: 2823.1162
+  type: 'suite'
+  ...
+# Subtest: feature switches (ADR-017)
+    # Subtest: TEST-SEC-301 with every switch off, every ordering operation answers 404 NOT_FOUND to its own role and changes nothing
+    ok 1 - TEST-SEC-301 with every switch off, every ordering operation answers 404 NOT_FOUND to its own role and changes nothing
+      ---
+      duration_ms: 1206.2355
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-302 each switch controls only its own operations
+    ok 2 - TEST-SEC-302 each switch controls only its own operations
+      ---
+      duration_ms: 8457.3316
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-303 ARCHITECTURE_V5 §15.1, PRIOR-013: in production each ordering switch can be enabled, and the default is off
+    ok 3 - TEST-SEC-303 ARCHITECTURE_V5 §15.1, PRIOR-013: in production each ordering switch can be enabled, and the default is off
+      ---
+      duration_ms: 3.385
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-304 the session lists exactly the enabled switches (the client renders from it)
+    ok 4 - TEST-SEC-304 the session lists exactly the enabled switches (the client renders from it)
+      ---
+      duration_ms: 208.8808
+      type: 'test'
+      ...
+    1..4
+ok 53 - feature switches (ADR-017)
+  ---
+  duration_ms: 24740.7126
+  type: 'suite'
+  ...
+# Subtest: authentication, role and origin
+    # Subtest: TEST-SEC-310 without a session every ordering operation answers 401 UNAUTHENTICATED
+    ok 1 - TEST-SEC-310 without a session every ordering operation answers 401 UNAUTHENTICATED
+      ---
+      duration_ms: 50.9463
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-311 an operation of the other role answers 404, as if it did not exist
+    ok 2 - TEST-SEC-311 an operation of the other role answers 404, as if it did not exist
+      ---
+      duration_ms: 125.4592
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-312 CR-021: state-changing ordering requests from a foreign or missing origin are refused with 403 and change nothing
+    ok 3 - TEST-SEC-312 CR-021: state-changing ordering requests from a foreign or missing origin are refused with 403 and change nothing
+      ---
+      duration_ms: 51.3052
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-313 a signed-out session cannot be replayed on the ordering routes
+    ok 4 - TEST-SEC-313 a signed-out session cannot be replayed on the ordering routes
+      ---
+      duration_ms: 217.5524
+      type: 'test'
+      ...
+    1..4
+ok 54 - authentication, role and origin
+  ---
+  duration_ms: 447.1137
+  type: 'suite'
+  ...
+# Subtest: object-level access (no cross-account reads or writes)
+    # Subtest: TEST-SEC-320 another owner and another provider can neither read, cancel nor advance the order, and learn nothing
+    ok 1 - TEST-SEC-320 another owner and another provider can neither read, cancel nor advance the order, and learn nothing
+      ---
+      duration_ms: 163.6926
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-321 another provider cannot change the availability of a product it does not own
+    ok 2 - TEST-SEC-321 another provider cannot change the availability of a product it does not own
+      ---
+      duration_ms: 26.9947
+      type: 'test'
+      ...
+    1..2
+ok 55 - object-level access (no cross-account reads or writes)
+  ---
+  duration_ms: 191.5717
+  type: 'suite'
+  ...
+# Subtest: input robustness of the ordering endpoints
+    # Subtest: TEST-SEC-330 the client cannot set the price, the status, the provider or the owner: unknown fields are rejected
+    ok 1 - TEST-SEC-330 the client cannot set the price, the status, the provider or the owner: unknown fields are rejected
+      ---
+      duration_ms: 111.5159
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-331 the price is the product's price at that moment, whatever the client believes
+    ok 2 - TEST-SEC-331 the price is the product's price at that moment, whatever the client believes
+      ---
+      duration_ms: 16.9213
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-332 the delivery address is trimmed, limited to 300 characters, and stored and returned as plain text
+    ok 3 - TEST-SEC-332 the delivery address is trimmed, limited to 300 characters, and stored and returned as plain text
+      ---
+      duration_ms: 91.5554
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-333 malformed bodies answer 422 or 400-class errors, never 500
+    ok 4 - TEST-SEC-333 malformed bodies answer 422 or 400-class errors, never 500
+      ---
+      duration_ms: 162.9192
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-334 ids in the path: malformed, wrong case and unknown ids answer 404 (or are accepted case-insensitively), never a database error
+    ok 5 - TEST-SEC-334 ids in the path: malformed, wrong case and unknown ids answer 404 (or are accepted case-insensitively), never a database error
+      ---
+      duration_ms: 465.1583
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-335 a burst of simultaneous orders is all stored correctly (no lost or duplicated rows)
+    ok 6 - TEST-SEC-335 a burst of simultaneous orders is all stored correctly (no lost or duplicated rows)
+      ---
+      duration_ms: 290.8572
+      type: 'test'
+      ...
+    # Subtest: TEST-SEC-336 NFR-002: the owner's order list shows the provider's public data only (no email, no internal ids of accounts beyond the provider id)
+    ok 7 - TEST-SEC-336 NFR-002: the owner's order list shows the provider's public data only (no email, no internal ids of accounts beyond the provider id)
+      ---
+      duration_ms: 11.8915
+      type: 'test'
+      ...
+    1..7
+ok 56 - input robustness of the ordering endpoints
+  ---
+  duration_ms: 1151.9809
+  type: 'suite'
+  ...
+# Subtest: search by photo (US-044, US-045; BR-055, FR-052, FR-053)
+    # Subtest: TEST-PH-101 BR-055: the categories produce exactly the twelve search texts of the rule, in Spanish
+    ok 1 - TEST-PH-101 BR-055: the categories produce exactly the twelve search texts of the rule, in Spanish
+      ---
+      duration_ms: 2.5647
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-102 AC-167: a bag of cat litter gives "arena" and does not set the species filter
+    ok 2 - TEST-PH-102 AC-167: a bag of cat litter gives "arena" and does not set the species filter
+      ---
+      duration_ms: 83.3125
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-103 AC-173 AC-174: dry dog food gives "alimento" for dogs and dry cat food "alimento" for cats
+    ok 3 - TEST-PH-103 AC-173 AC-174: dry dog food gives "alimento" for dogs and dry cat food "alimento" for cats
+      ---
+      duration_ms: 0.5146
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-104 AC-175: dog treats give "snack" for dogs (and cat treats for cats)
+    ok 4 - TEST-PH-104 AC-175: dog treats give "snack" for dogs (and cat treats for cats)
+      ---
+      duration_ms: 0.5269
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-105 AC-176 FR-052: pet food or treats for no species in particular give the text and no species; only food and treats ever set a species
+    ok 5 - TEST-PH-105 AC-176 FR-052: pet food or treats for no species in particular give the text and no species; only food and treats ever set a species
+      ---
+      duration_ms: 0.5832
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-106 AC-176: with no species recognized the owner's current filter is kept; a recognized species replaces it
+    ok 6 - TEST-PH-106 AC-176: with no species recognized the owner's current filter is kept; a recognized species replaces it
+      ---
+      duration_ms: 0.3745
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-107 AC-169 FR-053: below the confidence threshold, or on something that is not a category, nothing is suggested
+    ok 7 - TEST-PH-107 AC-169 FR-053: below the confidence threshold, or on something that is not a category, nothing is suggested
+      ---
+      duration_ms: 1.7588
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-108: malformed classifier output never produces a suggestion and never throws
+    ok 8 - TEST-PH-108: malformed classifier output never produces a suggestion and never throws
+      ---
+      duration_ms: 0.6744
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-109 the best score wins regardless of order, so an unsorted classifier output is handled
+    ok 9 - TEST-PH-109 the best score wins regardless of order, so an unsorted classifier output is handled
+      ---
+      duration_ms: 0.5164
+      type: 'test'
+      ...
+    1..9
+ok 57 - search by photo (US-044, US-045; BR-055, FR-052, FR-053)
+  ---
+  duration_ms: 93.1775
+  type: 'suite'
+  ...
+# Subtest: breed suggestion (US-043; BR-057, FR-054, FR-053)
+    # Subtest: TEST-PH-120 P02-ASM-023: the prompts cover exactly the dog list and the cat list, each including "Criollo / mestizo"
+    ok 1 - TEST-PH-120 P02-ASM-023: the prompts cover exactly the dog list and the cat list, each including "Criollo / mestizo"
+      ---
+      duration_ms: 0.8951
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-121 AC-161 BR-057: the suggested breed is always taken from the chosen species' list
+    ok 2 - TEST-PH-121 AC-161 BR-057: the suggested breed is always taken from the chosen species' list
+      ---
+      duration_ms: 0.6171
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-122 BR-057: a breed of the other species is never suggested (a Siamese cat for a dog, a Poodle for a cat)
+    ok 3 - TEST-PH-122 BR-057: a breed of the other species is never suggested (a Siamese cat for a dog, a Poodle for a cat)
+      ---
+      duration_ms: 0.7287
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-123 AC-163 FR-053: below the breed threshold, or a malformed result, suggests nothing
+    ok 4 - TEST-PH-123 AC-163 FR-053: below the breed threshold, or a malformed result, suggests nothing
+      ---
+      duration_ms: 0.5954
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-124 AC-163 AC-164 BR-057: the species gate accepts only the chosen species as the best match
+    ok 5 - TEST-PH-124 AC-163 AC-164 BR-057: the species gate accepts only the chosen species as the best match
+      ---
+      duration_ms: 0.2763
+      type: 'test'
+      ...
+    1..5
+ok 58 - breed suggestion (US-043; BR-057, FR-054, FR-053)
+  ---
+  duration_ms: 3.7883
+  type: 'suite'
+  ...
+# Subtest: visible-issue check (US-046; BR-058, BR-059, FR-053)
+    # Subtest: TEST-PH-130 the prompt set has the three groups and nothing else
+    ok 1 - TEST-PH-130 the prompt set has the three groups and nothing else
+      ---
+      duration_ms: 0.3911
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-131 AC-177 BR-058: a result is exactly one of three statuses: visible, nothing_visible, unclear
+    ok 2 - TEST-PH-131 AC-177 BR-058: a result is exactly one of three statuses: visible, nothing_visible, unclear
+      ---
+      duration_ms: 0.5661
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-132 AC-181 FR-053: neither indication is given when the photo is unclear or the confidence is low
+    ok 3 - TEST-PH-132 AC-181 FR-053: neither indication is given when the photo is unclear or the confidence is low
+      ---
+      duration_ms: 0.3464
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-133 the indication follows the larger group: an issue group beating the healthy group is "visible", and vice versa
+    ok 4 - TEST-PH-133 the indication follows the larger group: an issue group beating the healthy group is "visible", and vice versa
+      ---
+      duration_ms: 0.2117
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-134 BR-059 AC-179: the result carries only a status, never a disease, condition, cause, severity or treatment
+    ok 5 - TEST-PH-134 BR-059 AC-179: the result carries only a status, never a disease, condition, cause, severity or treatment
+      ---
+      duration_ms: 0.2134
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-135: malformed, negative and unknown scores are ignored and never produce an indication
+    ok 6 - TEST-PH-135: malformed, negative and unknown scores are ignored and never produce an indication
+      ---
+      duration_ms: 0.4965
+      type: 'test'
+      ...
+    1..6
+ok 59 - visible-issue check (US-046; BR-058, BR-059, FR-053)
+  ---
+  duration_ms: 2.5792
+  type: 'suite'
+  ...
+# Subtest: input guards of recognizePhoto (NFR-010, EDGE-053..055)
+    # Subtest: TEST-PH-140 only JPEG, PNG and WebP files from 1 byte to 10 MB are accepted
+    ok 1 - TEST-PH-140 only JPEG, PNG and WebP files from 1 byte to 10 MB are accepted
+      ---
+      duration_ms: 21.6161
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-141 an unknown use and a breed request without a chosen dog or cat are refused before any model is loaded
+    ok 2 - TEST-PH-141 an unknown use and a breed request without a chosen dog or cat are refused before any model is loaded
+      ---
+      duration_ms: 1.8254
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-142 a bad file is reported as file_invalid and not as an unavailable function
+    ok 3 - TEST-PH-142 a bad file is reported as file_invalid and not as an unavailable function
+      ---
+      duration_ms: 0.5072
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-143 AC-165 AC-170 NFR-010: with no browser (no window or WebAssembly) the function is unavailable and says so, without loading anything
+    ok 4 - TEST-PH-143 AC-165 AC-170 NFR-010: with no browser (no window or WebAssembly) the function is unavailable and says so, without loading anything
+      ---
+      duration_ms: 1.0975
+      type: 'test'
+      ...
+    1..4
+ok 60 - input guards of recognizePhoto (NFR-010, EDGE-053..055)
+  ---
+  duration_ms: 26.902
+  type: 'suite'
+  ...
+# Subtest: confidence thresholds are the ones of ARCHITECTURE_V5 (P02-ASM-025)
+    # Subtest: TEST-PH-150 the thresholds are 0.35 (search), 0.25 (breed) and 0.40 (visible check)
+    ok 1 - TEST-PH-150 the thresholds are 0.35 (search), 0.25 (breed) and 0.40 (visible check)
+      ---
+      duration_ms: 0.4087
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-151 AC-169: a search score of 0.35 is recognized and 0.34 is not
+    ok 2 - TEST-PH-151 AC-169: a search score of 0.35 is recognized and 0.34 is not
+      ---
+      duration_ms: 0.5981
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-152 AC-163: a breed score of 0.25 is recognized and 0.24 is not
+    ok 3 - TEST-PH-152 AC-163: a breed score of 0.25 is recognized and 0.24 is not
+      ---
+      duration_ms: 0.2608
+      type: 'test'
+      ...
+    # Subtest: TEST-PH-153 AC-181: a visible-check group of 0.40 gives an indication and 0.39 gives none
+    ok 4 - TEST-PH-153 AC-181: a visible-check group of 0.40 gives an indication and 0.39 gives none
+      ---
+      duration_ms: 0.2795
+      type: 'test'
+      ...
+    1..4
+ok 61 - confidence thresholds are the ones of ARCHITECTURE_V5 (P02-ASM-025)
+  ---
+  duration_ms: 1.8936
+  type: 'suite'
+  ...
+# Subtest: BR-010 / BR-011 / BR-012 / BR-013 — which slots are offered
+    # Subtest: TEST-UT-001 BR-011: an hour-long appointment must fit entirely inside the working hours
+    ok 1 - TEST-UT-001 BR-011: an hour-long appointment must fit entirely inside the working hours
+      ---
+      duration_ms: 4.0107
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-002 BR-010: the weekday and hour are those of Bogota, not of UTC
+    ok 2 - TEST-UT-002 BR-010: the weekday and hour are those of Bogota, not of UTC
+      ---
+      duration_ms: 3.5047
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-003 AC-051: a start that is not strictly after now is not offered
+    ok 3 - TEST-UT-003 AC-051: a start that is not strictly after now is not offered
+      ---
+      duration_ms: 0.7909
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-004 BR-012 / BR-013: clinics ignore existing appointments; independent veterinarians do not offer a taken slot
+    ok 4 - TEST-UT-004 BR-012 / BR-013: clinics ignore existing appointments; independent veterinarians do not offer a taken slot
+      ---
+      duration_ms: 1.1507
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-005 AC-026: no hours means no slots
+    ok 5 - TEST-UT-005 AC-026: no hours means no slots
+      ---
+      duration_ms: 6.0214
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-006 AC-046: computeWeekSlots yields 7 consecutive dates and exactly the open one-hour starts, as Bogota ISO strings
+    ok 6 - TEST-UT-006 AC-046: computeWeekSlots yields 7 consecutive dates and exactly the open one-hour starts, as Bogota ISO strings
+      ---
+      duration_ms: 7.4677
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-007 BR-011: for every hour window, offered slots are exactly the starts that fit (exhaustive over 0-24)
+    ok 7 - TEST-UT-007 BR-011: for every hour window, offered slots are exactly the starts that fit (exhaustive over 0-24)
+      ---
+      duration_ms: 1327.1781
+      type: 'test'
+      ...
+    1..7
+ok 62 - BR-010 / BR-011 / BR-012 / BR-013 — which slots are offered
+  ---
+  duration_ms: 1354.421
+  type: 'suite'
+  ...
+# Subtest: calendar helpers (Bogota, UTC-5, no daylight saving)
+    # Subtest: TEST-UT-010: toBogotaIso and bogotaInstant are inverse across month, year and leap boundaries
+    ok 1 - TEST-UT-010: toBogotaIso and bogotaInstant are inverse across month, year and leap boundaries
+      ---
+      duration_ms: 0.5873
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-011: weekday, Monday-of-week and date arithmetic
+    ok 2 - TEST-UT-011: weekday, Monday-of-week and date arithmetic
+      ---
+      duration_ms: 0.9098
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-012: isLocalDate accepts only real calendar dates
+    ok 3 - TEST-UT-012: isLocalDate accepts only real calendar dates
+      ---
+      duration_ms: 1.1543
+      type: 'test'
+      ...
+    1..3
+ok 63 - calendar helpers (Bogota, UTC-5, no daylight saving)
+  ---
+  duration_ms: 3.3953
+  type: 'suite'
+  ...
+# Subtest: AC-080 / AC-025 — working-hours validation
+    # Subtest: TEST-UT-020: a valid week normalizes to seven days, non-working days carrying no hours
+    ok 1 - TEST-UT-020: a valid week normalizes to seven days, non-working days carrying no hours
+      ---
+      duration_ms: 2.2265
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-021 AC-080: fractional hours are NOT_ON_THE_HOUR on both start and end
+    ok 2 - TEST-UT-021 AC-080: fractional hours are NOT_ON_THE_HOUR on both start and end
+      ---
+      duration_ms: 1.5125
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-022: ranges, duplicates and shape errors are reported, never thrown
+    ok 3 - TEST-UT-022: ranges, duplicates and shape errors are reported, never thrown
+      ---
+      duration_ms: 1.6028
+      type: 'test'
+      ...
+    1..3
+ok 64 - AC-080 / AC-025 — working-hours validation
+  ---
+  duration_ms: 5.9514
+  type: 'suite'
+  ...
+# Subtest: IF-011 request validation (AC-053, AC-054, AC-046)
+    # Subtest: TEST-UT-030: a valid request is normalized (ids lower-cased, address trimmed, instant parsed)
+    ok 1 - TEST-UT-030: a valid request is normalized (ids lower-cased, address trimmed, instant parsed)
+      ---
+      duration_ms: 1.7163
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-031: required, format, hour and modality errors carry the field and reason
+    ok 2 - TEST-UT-031: required, format, hour and modality errors carry the field and reason
+      ---
+      duration_ms: 1.6561
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-032: validators never throw on arbitrary JSON values
+    ok 3 - TEST-UT-032: validators never throw on arbitrary JSON values
+      ---
+      duration_ms: 8.2021
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-033 AC-054 BR-007: the appointment modality follows the offering rules
+    ok 4 - TEST-UT-033 AC-054 BR-007: the appointment modality follows the offering rules
+      ---
+      duration_ms: 3.4787
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-034 weekStart: absent is allowed; otherwise a real Monday between years 1970 and 2999
+    ok 5 - TEST-UT-034 weekStart: absent is allowed; otherwise a real Monday between years 1970 and 2999
+      ---
+      duration_ms: 1.5761
+      type: 'test'
+      ...
+    1..5
+ok 65 - IF-011 request validation (AC-053, AC-054, AC-046)
+  ---
+  duration_ms: 17.8293
+  type: 'suite'
+  ...
+# Subtest: sign-up, publishing and search validation boundaries
+    # Subtest: TEST-UT-040 AC-102: password boundary is 8 characters (code points), maximum 128
+    ok 1 - TEST-UT-040 AC-102: password boundary is 8 characters (code points), maximum 128
+      ---
+      duration_ms: 2.3032
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-041 AC-001 AC-075: pet fields — age 0 is a valid age, species only dog or cat, optional measures are range-checked
+    ok 2 - TEST-UT-041 AC-001 AC-075: pet fields — age 0 is a valid age, species only dog or cat, optional measures are range-checked
+      ---
+      duration_ms: 2.1735
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-042 AC-104 AC-105 BR-026: a clinic address is mandatory, an independent veterinarian's optional
+    ok 3 - TEST-UT-042 AC-104 AC-105 BR-026: a clinic address is mandatory, an independent veterinarian's optional
+      ---
+      duration_ms: 1.7237
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-043 AC-107 AC-029 BR-007: modality rules by provider type
+    ok 4 - TEST-UT-043 AC-107 AC-029 BR-007: modality rules by provider type
+      ---
+      duration_ms: 1.4295
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-044 AC-082 AC-084 BR-027: price must be a whole number of pesos between 1 and the 32-bit maximum
+    ok 5 - TEST-UT-044 AC-082 AC-084 BR-027: price must be a whole number of pesos between 1 and the 32-bit maximum
+      ---
+      duration_ms: 0.5766
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-045 FR-017 AC-041: search text and species filter validation
+    ok 6 - TEST-UT-045 FR-017 AC-041: search text and species filter validation
+      ---
+      duration_ms: 0.4346
+      type: 'test'
+      ...
+    1..6
+ok 66 - sign-up, publishing and search validation boundaries
+  ---
+  duration_ms: 9.7278
+  type: 'suite'
+  ...
+# Subtest: CTR-001 outcome catalogue
+    # Subtest: TEST-UT-050: outcomes map to the documented HTTP status and only VALIDATION_FAILED carries fields
+    ok 1 - TEST-UT-050: outcomes map to the documented HTTP status and only VALIDATION_FAILED carries fields
+      ---
+      duration_ms: 4.9656
+      type: 'test'
+      ...
+    1..1
+ok 67 - CTR-001 outcome catalogue
+  ---
+  duration_ms: 7.1564
+  type: 'suite'
+  ...
+# Subtest: DEF-001 — NUL characters are refused at the API boundary
+    # Subtest: TEST-UT-060 DEF-001: clean input passes and NUL anywhere in the body or query becomes VALIDATION_FAILED naming the field
+    ok 1 - TEST-UT-060 DEF-001: clean input passes and NUL anywhere in the body or query becomes VALIDATION_FAILED naming the field
+      ---
+      duration_ms: 5.1847
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-061 DEF-001: the password field is not inspected (it is only hashed), so its handling is unchanged
+    ok 2 - TEST-UT-061 DEF-001: the password field is not inspected (it is only hashed), so its handling is unchanged
+      ---
+      duration_ms: 2.49
+      type: 'test'
+      ...
+    1..2
+ok 68 - DEF-001 — NUL characters are refused at the API boundary
+  ---
+  duration_ms: 18.4614
+  type: 'suite'
+  ...
+# Subtest: spoken output (US-041, US-042)
+    # Subtest: TEST-UT-101 P04-ASM-032: prices are spoken as "[n] pesos"; the displayed text is not changed
+    ok 1 - TEST-UT-101 P04-ASM-032: prices are spoken as "[n] pesos"; the displayed text is not changed
+      ---
+      duration_ms: 11.684
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-102 AC-149 NFR-008 P05-ASM-021: an answer is read in Spanish (es-CO), with a Spanish voice when one exists
+    ok 2 - TEST-UT-102 AC-149 NFR-008 P05-ASM-021: an answer is read in Spanish (es-CO), with a Spanish voice when one exists
+      ---
+      duration_ms: 34.3601
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-103 AC-150 AC-153 BR-049: a new reading cancels the current one; stop cancels and the old reading reports nothing more
+    ok 3 - TEST-UT-103 AC-150 AC-153 BR-049: a new reading cancels the current one; stop cancels and the old reading reports nothing more
+      ---
+      duration_ms: 8.6603
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-104 AC-154 AC-158 EDGE-043: without speech synthesis nothing is spoken and support is reported as absent
+    ok 4 - TEST-UT-104 AC-154 AC-158 EDGE-043: without speech synthesis nothing is spoken and support is reported as absent
+      ---
+      duration_ms: 8.6156
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-105 AC-151 AC-152 BR-049: voice replies are on by default; muting is remembered on this device; broken storage falls back to on
+    ok 5 - TEST-UT-105 AC-151 AC-152 BR-049: voice replies are on by default; muting is remembered on this device; broken storage falls back to on
+      ---
+      duration_ms: 18.0339
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-106 DEF-101 AC-149 P04-ASM-032: pauses fall between phrases, never inside a price, a time or "a. m."
+    ok 6 - TEST-UT-106 DEF-101 AC-149 P04-ASM-032: pauses fall between phrases, never inside a price, a time or "a. m."
+      ---
+      duration_ms: 1605.9758
+      type: 'test'
+      ...
+    1..6
+ok 69 - spoken output (US-041, US-042)
+  ---
+  duration_ms: 1691.2759
+  type: 'suite'
+  ...
+# Subtest: voice input (US-035, US-036)
+    # Subtest: TEST-UT-110 AC-115: the recognized text is returned
+    ok 1 - TEST-UT-110 AC-115: the recognized text is returned
+      ---
+      duration_ms: 2.9736
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-111 AC-121 AC-123 EDGE-034 EDGE-035: denied permission and silence are told apart
+    ok 2 - TEST-UT-111 AC-121 AC-123 EDGE-034 EDGE-035: denied permission and silence are told apart
+      ---
+      duration_ms: 59.2909
+      type: 'test'
+      ...
+    # Subtest: TEST-UT-112 P05-ASM-021: if es-CO is not supported, the same session is retried once with es-ES
+    ok 3 - TEST-UT-112 P05-ASM-021: if es-CO is not supported, the same session is retried once with es-ES
+      ---
+      duration_ms: 31.3099
+      type: 'test'
+      ...
+    1..3
+ok 70 - voice input (US-035, US-036)
+  ---
+  duration_ms: 94.0986
+  type: 'suite'
+  ...
+1..70
+# tests 322
+# suites 70
+# pass 322
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 69624.8824
+exit 0

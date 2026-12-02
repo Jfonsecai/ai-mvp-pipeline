@@ -1,0 +1,97 @@
+OK   JSON parses
+OK   required top-level fields
+OK   verdict allowed
+OK   verdict in report
+OK   evaluation_date ISO
+OK   requirements sum
+OK   production sum
+OK   criteria sum
+OK   criteria id lists
+OK   production criteria sum
+OK   no id overlap
+OK   finding counts match lists
+OK   EVAL-018 priority in report = high
+OK   EVAL-012 priority in report = medium
+OK   EVAL-013 priority in report = medium
+OK   EVAL-007 priority in report = medium
+OK   EVAL-014 priority in report = medium
+OK   EVAL-019 priority in report = medium
+OK   EVAL-008 priority in report = low
+OK   EVAL-015 priority in report = low
+OK   EVAL-016 priority in report = low
+OK   EVAL-011 priority in report = low
+OK   EVAL-017 priority in report = low
+OK   EVAL-020 priority in report = low
+OK   EVAL-006 priority in report = low
+OK   tests total 813
+OK   rerun counts
+OK   npm test evidence 414/0
+OK   qa evidence 322/0
+OK   813 matches P07 summary
+OK   coverage matches P07
+OK   AC 44 matches P07
+OK   9 model-dependent ACs
+OK   mutation 14 of 17
+OK   P01-SUCCESS-001 exists
+OK   P01-SUCCESS-002 exists
+OK   P01-SUCCESS-003 exists
+OK   P01-SUCCESS-004 exists
+OK   P01-SUCCESS-005 exists
+OK   P01-SUCCESS-006 exists
+OK   P01-SUCCESS-007 exists
+OK   P01-SUCCESS-008 exists
+OK   P01-SUCCESS-009 exists
+OK   P01-SUCCESS-010 exists
+OK   P01-SUCCESS-011 exists
+OK   P01-SUCCESS-012 exists
+OK   P01-SUCCESS-013 exists
+OK   P01-SUCCESS-014 exists
+OK   P01-SUCCESS-015 exists
+OK   P01-MVP-001 exists
+OK   P01-MVP-002 exists
+OK   P01-MVP-003 exists
+OK   P01-MVP-005 exists
+OK   P01-MVP-006 exists
+OK   P01-MVP-007 exists
+OK   P01-MVP-008 exists
+OK   P01-MVP-009 exists
+OK   P01-MVP-010 exists
+OK   P01-MVP-011 exists
+OK   P01-MVP-012 exists
+OK   P01-MVP-013 exists
+OK   P01-MVP-014 exists
+OK   P01-MVP-015 exists
+OK   P01-MVP-016 exists
+OK   P01-MVP-017 exists
+OK   P01-MVP-018 exists
+OK   EVAL-001 present in report
+OK   EVAL-002 present in report
+OK   EVAL-003 present in report
+OK   EVAL-004 present in report
+OK   EVAL-005 present in report
+OK   EVAL-006 present in report
+OK   EVAL-007 present in report
+OK   EVAL-008 present in report
+OK   EVAL-009 present in report
+OK   EVAL-010 present in report
+OK   EVAL-011 present in report
+OK   EVAL-012 present in report
+OK   EVAL-013 present in report
+OK   EVAL-014 present in report
+OK   EVAL-015 present in report
+OK   EVAL-016 present in report
+OK   EVAL-017 present in report
+OK   EVAL-018 present in report
+OK   EVAL-019 present in report
+OK   EVAL-020 present in report
+OK   live: main = e8afed4
+OK   live: dev = 70c101a
+OK   live: ordering 404
+OK   live: smoke 8/0/3
+OK   live: enforcement off
+OK   live: audit 0
+OK   report mentions every limitation id (11 sections)
+OK   json limitations non-empty
+OK   evidence_sources exist
+
+95 OK, 0 FAIL

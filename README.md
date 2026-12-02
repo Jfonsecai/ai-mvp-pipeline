@@ -53,7 +53,7 @@ Detalle en [Configuración](docs/SETUP.md).
 ## Inicio rápido
 
 1. Instale las dependencias con `npm ci`.
-2. Cree `.env` a partir de `.env.example` y configure `APP_ORIGIN`. Para ver los pedidos, ponga los cinco nombres en `FEATURES` (véase Configuración).
+2. Cree `.env` a partir de `.env.example` y configure `APP_ORIGIN`. Para ver los pedidos en local, ponga los cinco nombres en `FEATURES` (véase Configuración); en producción quedan activos sin definirla.
 3. Si va a usar datos, configure `DATABASE_URL` y `DATABASE_URL_UNPOOLED` con su propia base PostgreSQL y aplique las migraciones con `npm run migrate`.
 4. En terminales separadas ejecute `npm run dev:api` (puerto 3000) y `npm run dev:client` (puerto 5173), y abra `http://localhost:5173`.
 
@@ -72,7 +72,7 @@ Variables principales:
 - `APP_ORIGIN`: obligatoria; es el origen permitido para las peticiones que modifican datos.
 - `DATABASE_URL`: conexión de la aplicación a PostgreSQL.
 - `DATABASE_URL_UNPOOLED`: conexión directa, usada solo por las migraciones.
-- `FEATURES`: opcional; interruptores de pedidos separados por comas (`stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`). Vacío los apaga todos.
+- `FEATURES`: opcional; interruptores de pedidos separados por comas (`stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`). Sin definir: en producción los cinco activos y fuera de producción ninguno; vacío los apaga todos.
 - `SESSION_IDLE_MINUTES`, `SESSION_ABSOLUTE_HOURS` y `PORT`: opcionales.
 - `TEST_DATABASE_URL`: base desechable para las pruebas.
 

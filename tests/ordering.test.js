@@ -183,14 +183,17 @@ test('ordering operations stay hidden when the orders switch is off', async () =
   assert.deepEqual(await response.json(), { code: 'NOT_FOUND' });
 });
 
-// PRIOR-013 (decided at P08, 2026-12-01): the ordering switches may be on in production. The production
-// default is unchanged: with FEATURES empty every ordering slice stays off, and a typo is still refused.
-test('production accepts the ordering switches and keeps them off by default (PRIOR-013)', () => {
+// PRIOR-013 (decided at P08, 2026-12-01): the ordering switches are on in production. So that releasing the
+// code is enough, an UNSET FEATURES in production means all five on; an explicit list or an empty value
+// still wins (kill switch), and a typo is still refused. Outside production, unset means none.
+test('production turns the ordering switches on by default and FEATURES still overrides it (PRIOR-013)', () => {
   const production = { NODE_ENV: 'production', APP_ORIGIN: 'https://vetcare.example' };
   const all = ['stock', 'orders', 'order_status', 'order_cancel_owner', 'order_cancel_provider'];
   assert.deepEqual([...loadConfig({ ...production, FEATURES: all.join(',') }).features].sort(), [...all].sort());
   assert.deepEqual([...loadConfig({ ...production, FEATURES: 'orders' }).features], ['orders']);
   assert.deepEqual([...loadConfig({ ...production, FEATURES: '' }).features], []);
-  assert.deepEqual([...loadConfig(production).features], []);
+  assert.deepEqual([...loadConfig(production).features].sort(), [...all].sort());
+  assert.deepEqual([...loadConfig({ NODE_ENV: 'development', APP_ORIGIN: 'http://localhost:5173' }).features], []);
+  assert.deepEqual([...loadConfig({ NODE_ENV: 'test', APP_ORIGIN: 'http://localhost:5173' }).features], []);
   assert.throws(() => loadConfig({ ...production, FEATURES: 'orders,order_cancel_ower' }), /unknown switch/);
 });

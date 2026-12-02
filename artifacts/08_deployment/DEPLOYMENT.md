@@ -358,3 +358,9 @@ None of these invalidates the verified path for the deployed revision.
   - `GET /api/owner/orders` and `/api/provider/orders` still answer 404, so the ordering switches are off. SMOKE-10 fails against Production.
   - A deployment of `dev` (`fa9bc71`, 03:19Z) exists as Preview only (its smoke run was skipped by design).
   - If the release was done in a way this session cannot see (a different domain, Vercel-only deploy), it was not on `https://vetcare-mvp.vercel.app`. Status stays as in section 15 until the release of §8.4 is observed.
+
+## Addendum 2026-12-02 (second): the production default of `FEATURES` changed
+
+At the team's request, `src/shared/config.js` now treats an **unset** `FEATURES` in production as **all five ordering switches on** (PRIOR-013). A list still turns on only the named switches, an empty value (`FEATURES=`) turns all of them off (kill switch), and outside production an unset value still means none. Tests changed with it (`tests/ordering.test.js` and TEST-SEC-303); both node suites pass (414/414 and 322/322, run 2026-12-02), and the API run in production mode shows the five features with `FEATURES` unset and none with `FEATURES=`.
+
+Effect on this document: the three-step sequence of §8.4 (merge, set `FEATURES`, redeploy) is **reduced to one step: release this code to `main`**. Do not define `FEATURES` in Vercel. Rolling back to `e8afed4` still requires leaving `FEATURES` unset, because that code refuses ordering switches at start-up (P08-RISK-011). P08-RISK-012 (the first smoke run red at SMOKE-10) no longer applies, as the first deployment of this code should already pass 11 of 11. These changes are **not yet released**; the observation of 2026-12-02 (switches off in Production) stands until they are.

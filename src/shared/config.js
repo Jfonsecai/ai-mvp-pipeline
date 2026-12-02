@@ -1,5 +1,6 @@
 // COMP-010 Shared Kernel - configuration read from environment variables (CR-019).
 // Nothing secret has a default. Validation happens once, at start-up, so a bad value fails loudly.
+import { FEATURES } from './enums.js';
 import { parseFeatures } from './features.js';
 
 function positiveInteger(name, raw, fallback) {
@@ -38,8 +39,12 @@ export function loadConfig(env) {
   }
 
   // Release switches (ADR-017). PRIOR-013 was decided at P08 of iteration 3 (2026-12-01): the five ordering
-  // switches may be on in production. They stay off unless FEATURES names them, so the default is unchanged.
-  const features = parseFeatures(env.FEATURES);
+  // switches are on in production. So that releasing the code is enough, in production an UNSET FEATURES
+  // means all five on. Setting FEATURES still wins: a list turns on only those, and an empty value
+  // (FEATURES=) turns every switch off again, which keeps the kill switch. Outside production, unset = none.
+  const features = env.FEATURES === undefined && nodeEnv === 'production'
+    ? Object.freeze([...FEATURES])
+    : parseFeatures(env.FEATURES);
 
   return Object.freeze({
     nodeEnv,
