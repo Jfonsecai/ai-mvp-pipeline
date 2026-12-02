@@ -1,12 +1,12 @@
 # VetCare
 
-Marketplace web para descubrir servicios veterinarios y reservar atención en clínica o a domicilio, con búsqueda por voz y un asistente que responde preguntas sobre la plataforma.
+Marketplace web para descubrir servicios y productos veterinarios y reservar atención en clínica o a domicilio, con búsqueda por voz, un asistente que responde preguntas sobre la plataforma, reconocimiento de fotos en el navegador y pedidos de productos.
 
 ## Propósito y problema
 
-A los dueños de mascotas les cuesta encontrar en un solo lugar qué clínicas y veterinarios independientes hay, qué ofrecen, a qué precio y cuándo atienden. A los proveedores les cuesta publicar sus servicios y recibir reservas. VetCare reúne ambos lados. La segunda iteración agrega búsqueda por voz, un asistente de consulta por voz o texto y la lectura en voz alta de perfiles y citas.
+A los dueños de mascotas les cuesta encontrar en un solo lugar qué clínicas y veterinarios independientes hay, qué ofrecen, a qué precio y cuándo atienden. A los proveedores les cuesta publicar sus servicios y recibir reservas. VetCare reúne ambos lados. La segunda iteración agrega búsqueda por voz, un asistente de consulta por voz o texto y la lectura en voz alta de perfiles y citas. La tercera agrega funciones con las fotos del dueño, que se procesan en el navegador sin enviarlas ni guardarlas (buscar un producto, sugerir una raza y revisar una zona de la mascota), y devuelve al alcance los pedidos de productos.
 
-Fuentes: visión de producto en `artifacts/01_discovery/PRODUCT_VISION_V4.md` (iteración 1) y `PRODUCT_VISION_V5_ITERATION2.md` (iteración 2).
+Fuentes: visión de producto en `artifacts/01_discovery/PRODUCT_VISION_V4.md` (iteración 1), `PRODUCT_VISION_V5_ITERATION2.md` (iteración 2) y `PRODUCT_VISION_V6_ITERATION3.md` (iteración 3).
 
 ## Funcionalidades implementadas
 
@@ -22,16 +22,12 @@ Estado del código de este repositorio (rama `dev`). La cobertura completa, con 
 - **Gestión de mascotas, IMPLEMENTED.** Agregar, ver, editar y retirar mascotas.
 - **Catálogo del proveedor, IMPLEMENTED.** Publicar, editar y eliminar servicios y productos.
 - **Perfil y horario del proveedor, IMPLEMENTED.**
-- **Pedidos y disponibilidad de productos, IMPLEMENTADOS en este repositorio.** US-027 permite pedir; US-028/US-029 consultar los pedidos; US-031/US-032 cancelarlos antes del despacho; y US-033 cambiar la disponibilidad. US-030 también está implementada, pero `order_status` sigue desactivada hasta la decisión P08. La demo local habilita `orders`, `stock`, `order_cancel_owner` y `order_cancel_provider`. Producción aún no incluye estas historias.
+- **Búsqueda por foto, IMPLEMENTED (depende del navegador).** Una foto de un producto o de comida para mascotas se convierte en un texto de búsqueda editable (US-044, US-045). El modelo corre en el navegador.
+- **Sugerencia de raza desde una foto, IMPLEMENTED (depende del navegador).** En el registro y al agregar una mascota (US-043).
+- **Revisar una foto de la mascota, IMPLEMENTED (orientativa).** Indica si parece haber algo visible que conviene revisar. **No es un diagnóstico** y siempre lo avisa (US-046).
+- **Pedidos y disponibilidad de productos, IMPLEMENTED en este repositorio, apagados en producción.** US-027 pedir, US-028 y US-029 consultar, US-030 avanzar el estado, US-031 y US-032 cancelar antes del despacho y US-033 marcar la disponibilidad. Cada parte está detrás de un interruptor en `FEATURES`.
 
-**Producción usa una versión anterior.** `https://vetcare-mvp.vercel.app` corre el commit `9251e2c` (10 de noviembre de 2026). Tiene todas las funcionalidades de esta lista, pero no los cambios posteriores de `dev`:
-- el diseño visual V4, con la página «Acerca de», las fotos y los enlaces a WhatsApp, Gmail y Maps;
-- la búsqueda por nombre del proveedor;
-- la regla de nombres del asistente decidida el 2026-11-30 (DEF-103);
-- dos arreglos de la pantalla de mascotas;
-- las dependencias actualizadas.
-
-Además, producción no tiene el flujo de pedidos ni el control de disponibilidad de US-027 a US-033; las siete historias están implementadas en este repositorio. La demo local activa pedidos, disponibilidad y cancelaciones, pero mantiene `order_status` desactivada.
+**Producción.** `https://vetcare-mvp.vercel.app` corre el commit `e8afed4` (2026-12-02 00:02 UTC), casi idéntico a este repositorio. Tiene la búsqueda por foto, la sugerencia de raza y la revisión de fotos, pero **los pedidos están apagados**: sus interruptores no están activados, por lo que «Mis pedidos», «Pedidos», «Pedir producto» y el control de disponibilidad no aparecen. El equipo decidió activar los cinco interruptores (PRIOR-013) y dijo que ya estaba hecho, pero la última verificación (2026-12-02 03:22 UTC) los encontró apagados. Activarlos exige un orden: publicar el código, poner `FEATURES` en Vercel y volver a desplegar (`docs/SETUP.md`). Producción tampoco tiene las correcciones de P07 (texto del formulario de pedido, «Pedir producto» en productos no disponibles y el desborde del botón de foto a 375 px) ni el lockfile actualizado.
 
 Detalle en [limitaciones](docs/KNOWN_LIMITATIONS.md#producción-frente-a-este-repositorio).
 
@@ -40,6 +36,7 @@ Detalle en [limitaciones](docs/KNOWN_LIMITATIONS.md#producción-frente-a-este-re
 - **Servidor:** Node.js 22 o posterior, Express 5 y PostgreSQL con SQL plano (`pg`).
 - **Cliente:** React 19, React Router y Vite.
 - **Voz:** Web Speech API del navegador, sin servicios de voz propios.
+- **Fotos:** `@huggingface/transformers` con el modelo `Xenova/clip-vit-base-patch32`, ejecutado en el navegador con WebAssembly; el modelo (unos 154 MB) se descarga desde Hugging Face la primera vez que se usa.
 - **Pruebas:** el runner de pruebas de Node y Playwright con Chromium.
 - **Despliegue:** Vercel y Neon.
 
@@ -56,14 +53,14 @@ Detalle en [Configuración](docs/SETUP.md).
 ## Inicio rápido
 
 1. Instale las dependencias con `npm ci`.
-2. Cree `.env` a partir de `.env.example` y configure `APP_ORIGIN`.
+2. Cree `.env` a partir de `.env.example` y configure `APP_ORIGIN`. Para ver los pedidos, ponga los cinco nombres en `FEATURES` (véase Configuración).
 3. Si va a usar datos, configure `DATABASE_URL` y `DATABASE_URL_UNPOOLED` con su propia base PostgreSQL y aplique las migraciones con `npm run migrate`.
 4. En terminales separadas ejecute `npm run dev:api` (puerto 3000) y `npm run dev:client` (puerto 5173), y abra `http://localhost:5173`.
 
-Verificado por ejecución el 2026-11-30 (P09):
-- `npm run migrate:status` y `npm run migrate` sobre una base nueva;
+Verificado por ejecución el 2026-12-01 (P09):
+- `npm run migrate:status` y `npm run migrate` sobre una base nueva (aplican `001` a `003`);
 - `npm run build`;
-- la API local, con `/api/health` y `/api/health/db` respondiendo 200.
+- la API local en modo producción, con `/api/health` y `/api/health/db` respondiendo 200.
 
 El cliente de desarrollo se verificó a través de las pruebas de navegador, que arrancan el mismo servidor de Vite.
 
@@ -75,15 +72,16 @@ Variables principales:
 - `APP_ORIGIN`: obligatoria; es el origen permitido para las peticiones que modifican datos.
 - `DATABASE_URL`: conexión de la aplicación a PostgreSQL.
 - `DATABASE_URL_UNPOOLED`: conexión directa, usada solo por las migraciones.
-- `FEATURES`, `SESSION_IDLE_MINUTES`, `SESSION_ABSOLUTE_HOURS` y `PORT`: opcionales.
+- `FEATURES`: opcional; interruptores de pedidos separados por comas (`stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`). Vacío los apaga todos.
+- `SESSION_IDLE_MINUTES`, `SESSION_ABSOLUTE_HOURS` y `PORT`: opcionales.
 - `TEST_DATABASE_URL`: base desechable para las pruebas.
 
 Tabla completa en [SETUP](docs/SETUP.md#variables-de-aplicación). No copie valores reales ni credenciales en la documentación.
 
 ## Uso
 
-- **Dueño:** se registra con su primera mascota; busca por texto o por voz; consulta perfiles; reserva; gestiona sus citas y mascotas; pregunta al asistente.
-- **Proveedor:** configura su perfil y su horario; mantiene su catálogo; gestiona sus citas.
+- **Dueño:** se registra con su primera mascota (puede sugerir la raza con una foto); busca por texto, voz o foto; consulta perfiles; reserva; gestiona sus citas y mascotas; revisa una foto de su mascota; pregunta al asistente; con los pedidos activos, pide productos y los consulta o cancela.
+- **Proveedor:** configura su perfil y su horario; mantiene su catálogo; gestiona sus citas; con los pedidos activos, marca la disponibilidad de sus productos y consulta, avanza o cancela sus pedidos.
 
 Pasos en la [Guía de usuario](docs/USER_GUIDE.md); pantallas y rutas en [Frontend](docs/FRONTEND.md).
 
@@ -109,15 +107,15 @@ Directorios de primer nivel:
 
 Las pruebas con base de datos necesitan `TEST_DATABASE_URL` apuntando a una base desechable. Sin ella se omiten, y una ejecución con omisiones no es completa.
 
-Ejecutado en P09 el 2026-11-30 sobre este repositorio:
+Ejecutado en P09 el 2026-12-01 sobre este repositorio:
 
 | Suite | Resultado |
 |---|---|
-| Proyecto | 321/321 |
-| QA | 241/241 |
+| Proyecto | 414/414 |
+| QA de Node | 322/322 |
 | Navegador del proyecto | 14/14 |
 
-GitHub Actions ejecuta las tres en cada pull request. Detalle en [Pruebas](docs/TESTING.md).
+Las dos suites de navegador de QA (22 y 41 pruebas) las ejecutó P08 el mismo día sobre el mismo código: 22/22 y 41/41. Las de foto usan un clasificador simulado. GitHub Actions ejecuta las tres primeras en cada pull request, pero no las de navegador de QA. Detalle en [Pruebas](docs/TESTING.md).
 
 ## Índice de documentación
 
@@ -132,44 +130,44 @@ GitHub Actions ejecuta las tres en cada pull request. Detalle en [Pruebas](docs/
 - [Pruebas](docs/TESTING.md)
 - [Cobertura de requisitos](docs/REQUIREMENTS_COVERAGE.md)
 - [Limitaciones conocidas](docs/KNOWN_LIMITATIONS.md)
-- [Guía de despliegue (P08)](artifacts/08_deployment/DEPLOYMENT.md) y su [validación](artifacts/08_deployment/DEPLOYMENT_VALIDATION_V3.md)
-- [Reporte de documentación (P09)](artifacts/09_documentation/DOCUMENTATION_REPORT.md) y su [validación](artifacts/09_documentation/DOCUMENTATION_VALIDATION_V3.md)
+- [Guía de despliegue (P08)](artifacts/08_deployment/DEPLOYMENT.md) y su [validación](artifacts/08_deployment/DEPLOYMENT_VALIDATION_V4.md)
+- [Reporte de documentación (P09)](artifacts/09_documentation/DOCUMENTATION_REPORT.md) y su [validación](artifacts/09_documentation/DOCUMENTATION_VALIDATION_V4.md)
 
 ## Limitaciones y alcance
 
-- **Flujo de pedidos:** US-027 a US-033 están implementadas en este repositorio. En la demo local, `orders`, `order_cancel_owner`, `order_cancel_provider` y `stock` habilitan pedidos/listas, cancelaciones y disponibilidad. `order_status` (US-030) se mantiene desactivada hasta la decisión P08. Producción todavía no tiene estas funciones.
+- **Pedidos:** US-027 a US-033 están implementadas, pero apagadas en producción (véase arriba). El formulario indica que VetCare no procesa pagos.
+- **Fotos:** el reconocimiento usa un modelo general: sus resultados son sugerencias editables, no están validados y no hay medición de precisión. «Revisar una foto» no es un diagnóstico. La primera vez se descarga un modelo de unos 154 MB y el cliente incluye un archivo de 26,86 MB; no hay medición de tiempo ni de memoria. Las pruebas automáticas usan un clasificador simulado; el equipo reporta pruebas satisfactorias del modelo real, sin evidencia en el repositorio.
 - **Fuera del alcance:**
   - pagos, notificaciones, reseñas, seguimiento en tiempo real, verificación de proveedores, administración y otras ciudades;
-  - en la iteración 2: acciones por voz o desde el asistente, IA generativa o servicios de voz pagos, voz para proveedores, guardar audio o conversaciones, y otros idiomas.
+  - en la iteración 2: acciones por voz o desde el asistente, IA generativa o servicios de voz pagos, voz para proveedores, guardar audio o conversaciones, y otros idiomas;
+  - en la iteración 3: guardar o subir fotos, análisis en el servidor, diagnóstico o consejo médico desde fotos, funciones de foto para proveedores y reconocer marcas o productos exactos.
 - **Voz:** depende del navegador y de sus permisos. En Chrome, el reconocimiento lo procesa el servicio del fabricante del navegador.
-- **Producción:** corre una versión anterior a este repositorio, con dos vulnerabilidades conocidas en dependencias que ya están corregidas en `dev`.
+- **Integración continua:** no bloquea la publicación; el equipo aceptó ese riesgo.
 
 Detalle en [limitaciones](docs/KNOWN_LIMITATIONS.md).
 
 ## Estado del proyecto
 
-Iteración 2 (SPRINT-002) implementada en `dev` y probada en P07:
-- veredicto PASS_WITH_WARNINGS;
-- 75 de 75 criterios de aceptación con evidencia (AC-085 solo a nivel de datos).
+Iteración 3 (SPRINT-003) implementada en este repositorio y probada en P07 (ronda 3, PASS_WITH_WARNINGS, 813 pruebas sin fallos, 44 de 44 criterios de aceptación con evidencia; nueve dependen del modelo real, que las pruebas automáticas no ejecutan).
 
 Producción:
-- corre `9251e2c`, desplegado el 2026-11-10 en Vercel con PostgreSQL en Neon;
-- P08 lo verificó el 2026-11-30 (READY_WITH_ASSUMPTIONS, validación PASS_WITH_WARNINGS): CI en verde, despliegue exitoso, 9 de 9 comprobaciones de humo y rutas de la iteración 2 activas y protegidas;
-- el equipo decidió no publicar `dev` en esa etapa.
+- corre `e8afed4`, desplegado el 2026-12-02 en Vercel con PostgreSQL en Neon;
+- P08 lo verificó (READY_WITH_ASSUMPTIONS, validación PASS_WITH_WARNINGS): CI en verde, despliegue exitoso, smoke test del pipeline en verde y cliente idéntico al build del commit;
+- los pedidos están apagados y falta aplicar la decisión de activarlos.
 
-El equipo reporta haber probado a mano, con resultado satisfactorio, la voz real, Firefox, Safari, dispositivos móviles, un lector de pantalla y la aplicación desplegada. Esas pruebas no tienen evidencia en el repositorio.
+El equipo reporta haber probado a mano, con resultado satisfactorio, el modelo real, dispositivos y navegadores, un lector de pantalla, la descarga del modelo en el sitio publicado y la migración `003` en Neon. Esas pruebas no tienen evidencia en el repositorio.
 
 ## Trazabilidad del pipeline
 
 | Etapa | Ubicación |
 |---|---|
 | Contexto y visión | `artifacts/00_context/`, `artifacts/01_discovery/` |
-| Requisitos (versión vigente `REQUIREMENTS_V4.md` v4.3) | `artifacts/02_requirements/` |
+| Requisitos (versión vigente `REQUIREMENTS_V5.md` v5.0) | `artifacts/02_requirements/` |
 | Planificación | `artifacts/03_planning/` |
 | UX | `artifacts/04_ux/` |
-| Arquitectura (`ARCHITECTURE_V3.md` y el delta `ARCHITECTURE_V4.md`) | `artifacts/05_architecture/` |
+| Arquitectura (`ARCHITECTURE_V3.md` y los deltas `ARCHITECTURE_V4.md` y `ARCHITECTURE_V5.md`) | `artifacts/05_architecture/` |
 | Implementación | `artifacts/06_implementation/` |
-| QA (iteración 2: archivos `_V2`) | `artifacts/07_qa/` |
+| QA (iteración 3: archivos `_V3`) | `artifacts/07_qa/` |
 | Despliegue | `artifacts/08_deployment/` |
 | Documentación | `artifacts/09_documentation/` |
 | Evaluación | `artifacts/10_evaluation/` |

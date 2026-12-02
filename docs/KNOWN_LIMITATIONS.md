@@ -2,34 +2,50 @@
 
 ## Producción frente a este repositorio
 
-Producción (`https://vetcare-mvp.vercel.app`) corre el commit `9251e2c` de `main`, desplegado el 2026-11-10. Este repositorio (`dev`) tiene cambios posteriores que no están publicados: el 2026-11-30 el equipo decidió no publicarlos en P08. Lo que un usuario **no** encuentra hoy en producción:
+Producción (`https://vetcare-mvp.vercel.app`) corre el commit `e8afed4` de `main` (pull request #30, desplegado el 2026-12-02 a las 00:02 UTC). Es la rama `dev` de la iteración 3 hasta ese punto: el cliente servido es idéntico al build de ese commit (P08, `artifacts/08_deployment/evidence/p08_iter3_deployed_revision_check.txt`).
 
-| Cambio en `dev` | Efecto en producción |
+**Lo que un usuario no tiene hoy en producción**
+
+| Diferencia | Efecto |
 |---|---|
-| Diseño visual V4 (2026-11-19) | Producción tiene el diseño anterior. No están la página «Acerca de» (`/about`), las fotos ilustrativas, la fuente Inter ni los enlaces a WhatsApp, Gmail y Google Maps del perfil del proveedor. Los problemas que trajo el rediseño y que se corrigieron en `dev` tampoco llegaron a producción: las respuestas habladas cortadas en precios y horas (DEF-101), el saludo sin ejemplos (DEF-102), la falta del selector de tipo de cuenta al iniciar sesión y el borde de los chips de día y hora |
-| Funciones de foto (US-043 a US-046) | No están en producción (`9251e2c`); en este repositorio requieren un navegador compatible y una descarga inicial grande del modelo y su runtime. |
-| Búsqueda por nombre del proveedor (CR-P06-002) | En producción la búsqueda escrita, la de voz y la del asistente solo encuentran por el nombre del servicio o producto |
-| Regla de nombres del asistente (DEF-103, 2026-11-30) | Producción usa la regla anterior: gana la coincidencia más específica e ignora palabras como «centro». «Centro» no encuentra a «Clínica Centro», y «Patitas» responde solo por «Clínica Patitas» sin avisar que existe «Clínica Patitas Norte» |
-| Arreglos de «Mis mascotas» (2026-11-29) | En producción el formulario exige la edad, pero si se enviara vacía se guardaría como 0; un error al retirar una mascota no se muestra |
-| Dependencias actualizadas (2026-11-29) | Producción usa body-parser 2.3.0 (vulnerabilidad alta de denegación de servicio, GHSA-27r3-jxmh-p828) y qs 6.16.0 (moderada, GHSA-6pq8-jhm2-2vcw). En `dev` ya están corregidas |
+| **Pedidos apagados** | Los cinco interruptores (`stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`) están apagados en producción. Se observó el 2026-12-02 a las 03:22 UTC: `GET /api/owner/orders` y `GET /api/provider/orders` responden 404. Por eso no aparecen «Mis pedidos», «Pedidos», «Pedir producto» ni el control de disponibilidad. El equipo decidió el 2026-12-01 (PRIOR-013) activar los cinco; **no está aplicado**, y el equipo dijo que ya estaba desplegado, pero esa afirmación no se pudo confirmar (`DEPLOYMENT.md`, anexo del 2026-12-02) |
+| Cuatro correcciones de P07 (DEF-201 a DEF-204) | En producción el botón del formulario de pedido dice «Confirmar pedido» (el texto aprobado es «Hacer pedido»), el aviso de pago dice «El pago se coordina directamente con el proveedor.» sin la frase «VetCare no procesa pagos», el mensaje de cantidad inválida empieza por «Ingresa», «Pedir producto» se ofrece también en productos «No disponible» y el botón de foto del formulario de mascota puede desbordar horizontalmente a 375 px |
+| Foco al cerrar el diálogo de cancelar un pedido (US-031) | En producción el foco no vuelve al elemento que abrió el diálogo |
+| Bloqueo en el código | El código de producción **falla al arrancar** si `FEATURES` incluye un interruptor de pedidos; el de este repositorio lo acepta. Véase la secuencia obligatoria en [DEPLOYMENT](../artifacts/08_deployment/DEPLOYMENT.md) §8.4 |
+| Dependencias | Producción usa el lockfile anterior; `npm audit` del 2026-12-01 reportó 3 avisos (cross-spawn crítica, react-router alta ×2) que `npm audit fix` corrigió solo en este repositorio |
 
-Las rutas de la API son las mismas en ambas versiones: 35 rutas.
+Todo lo demás es igual: la diferencia entre `e8afed4` y este repositorio está en 5 archivos de código y configuración (`OwnerOrders.jsx`, `OrderProduct.jsx`, `OwnerSearch.jsx`, `global.css`, `src/shared/config.js`) más el lockfile, pruebas y documentación.
 
-Evidencia:
-- `artifacts/08_deployment/DEPLOYMENT.md` §9 y §14 (P08-LIMIT-007, P08-RISK-009);
-- `artifacts/08_deployment/evidence/p08_iter2_qa_suite_on_deployed_revision.tap`: la suite de QA actual pasa 235/241 contra `9251e2c`, y las 6 fallas son exactamente estos cambios.
+Las rutas de la API son 43 en este repositorio (iteración 2: 35); en producción están registradas las mismas, aunque las de pedidos responden 404 mientras sus interruptores estén apagados.
+
+Evidencia: `artifacts/08_deployment/DEPLOYMENT.md` §1, §9 y §14; `DEPLOYMENT_VALIDATION_V4.md` (VAL-201, VAL-202, VAL-203).
 
 ## Capacidades no disponibles
 
-- **Pedidos de productos:** US-027 a US-033 están implementadas en este repositorio. Compose habilita `orders`, `stock`, `order_cancel_owner` y `order_cancel_provider`; `order_status` (US-030) permanece desactivada hasta la decisión P08. Producción (`9251e2c`) no incluye estos cambios.
-- **Fuera del alcance de la iteración 1:** pagos, notificaciones, reseñas y calificaciones, seguimiento en tiempo real, verificación de proveedores, otras ciudades, cuentas administrativas y gestión de personal o capacidad de las clínicas.
+- **Pedidos de productos (US-027 a US-033):** están implementados en este repositorio y con pruebas (P07 ronda 3); en producción están apagados (véase arriba). Compose los habilita todos.
+- **Fuera del alcance de la iteración 1:** pagos, notificaciones, reseñas y calificaciones, seguimiento en tiempo real, verificación de proveedores, otras ciudades, cuentas administrativas y gestión de personal o capacidad de las clínicas. El formulario de pedido indica que VetCare no procesa pagos.
 - **Fuera del alcance de la iteración 2:**
   - el asistente es solo de consulta: no agenda, no cancela, no reprograma y no hace pedidos (P01-OOS-011);
-  - no hay IA generativa ni servicios de voz pagos (P01-OOS-012);
+  - no hay IA generativa ni servicios de voz pagos (P01-OOS-012, enmendada por P01-OOS-018 para el modelo del navegador);
   - no hay voz ni asistente para proveedores (P01-OOS-013);
   - no se guardan audio, transcripciones ni conversaciones (P01-OOS-014);
   - solo español, sin palabra de activación ni escucha continua (P01-OOS-015).
-- **Revisar una foto (US-046):** es una comparación orientativa de un modelo general, no tiene validación clínica y no diagnostica ni recomienda tratamientos. La foto se procesa en el navegador y no se envía ni se guarda. La función debe llevar siempre su aviso y no reemplaza una consulta veterinaria.
+- **Fuera del alcance de la iteración 3** (`PRODUCT_VISION_V6_ITERATION3.md`):
+  - guardar o subir fotos, o enviarlas al servidor (P01-OOS-017);
+  - análisis de imágenes en el servidor o de pago, IA generativa sobre fotos, entrenamiento del modelo (P01-OOS-018);
+  - diagnóstico o consejo médico a partir de fotos (P01-OOS-019);
+  - funciones de foto para proveedores (P01-OOS-020);
+  - reconocer marcas o productos exactos, o comparar con imágenes del catálogo (P01-OOS-021);
+  - detectar la especie desde la foto para reemplazar la elección del dueño, o varias mascotas en una foto (P01-OOS-022).
+
+## Reconocimiento por foto (iteración 3)
+
+- **Qué es:** un modelo general (CLIP, `Xenova/clip-vit-base-patch32`) que corre en el navegador. Sugiere una raza al registrar o agregar una mascota (US-043), convierte la foto de un producto o de comida en un texto de búsqueda editable (US-044, US-045) y compara una foto de la mascota con indicaciones fijas (US-046). Las fotos no se envían ni se guardan.
+- **No es un diagnóstico.** La revisión de una foto (US-046) no tiene validación clínica, no nombra afecciones ni recomienda tratamientos y siempre muestra el aviso «Esto no es un diagnóstico». Un resultado «No identificamos nada visible» no sustituye una consulta.
+- **Los resultados dependen del modelo y de umbrales fijos** (0,35 para búsqueda, 0,25 para raza y 0,40 para la revisión; `client/src/photo/labels.js`); no se midieron. Un empate entre el grupo «algo visible» y el grupo «sano» se resuelve como «No identificamos nada visible»; los requisitos no definen el empate (OBS-202, aceptada por el equipo). Las pruebas automáticas usan un clasificador simulado; las pruebas con el modelo real, otros navegadores y dispositivos las **reporta el equipo** (2026-12-01) sin evidencia en el repositorio (`TEST_ANALYSIS_REPORT_V3.md` §12).
+- **Peso y requisitos:** la primera vez se descarga el modelo (unos 154 MB, cuantizado) desde Hugging Face, y el cliente incluye un archivo WebAssembly de 26,86 MB que se carga bajo demanda. Se necesita un navegador con WebAssembly y conexión a Hugging Face; el navegador reutiliza los archivos descargados (`env.useBrowserCache`). No hay medición de tiempo ni de memoria en el repositorio. El equipo reporta que la descarga funciona en el sitio publicado (2026-12-02, sin evidencia). Si el modelo no se puede cargar, los botones de foto se ocultan o avisan y todo sigue disponible por texto.
+- **Dependencia externa:** Hugging Face recibe la solicitud de descarga (IP y navegador), no las fotos. Producción no envía una política de seguridad de contenido (CSP); si se agrega una, debe permitir ese origen y WebAssembly.
+- **Formato:** JPEG, PNG o WebP de hasta 10 MB; la imagen se reduce a 512 px por lado antes de analizarla.
 
 ## Voz y asistente
 
@@ -47,7 +63,7 @@ Evidencia:
 
   Esas pruebas no tienen evidencia guardada en el repositorio (`artifacts/07_qa/TEST_ANALYSIS_REPORT_V2.md` §12).
 - **Nombres con punto:** el asistente quita los puntos de la pregunta, así que «¿Qué servicios ofrece Dr. Huesos?» busca «Dr Huesos» y no encuentra al proveedor «Dr. Huesos». La búsqueda escrita tampoco encuentra «Dr Huesos» sin el punto (`US-016_IMPLEMENTATION_VALIDATION_V2.md`, W-01).
-- **Nombres de proveedor parecidos (en `dev`):**
+- **Nombres de proveedor parecidos:**
   - El asistente reconoce un proveedor por coincidencia parcial del nombre (BR-052) y lista todos los que coinciden. Si el nombre de uno contiene al de otro («Clínica Patitas» y «Clínica Patitas Norte»), cualquier pregunta por uno de los dos muestra la lista con ambos y el dueño elige.
   - Las palabras «clínica», «veterinaria», «veterinario», «vet», «doctor» y «doctora» no identifican a un proveedor por sí solas (`artifacts/07_qa/BUG_FIX_REPORT_V2.md`, ronda 3).
 - **Texto de «Escuchar»:** lo que se lee difiere de las plantillas de UX, aunque incluye los datos requeridos (P07 INFO-104).
@@ -57,16 +73,16 @@ Evidencia:
 - `/estado-tecnico` es una página de diagnóstico del cliente, fuera de las pantallas de UX especificadas (P06 IMPLEMENTATION_LOG, DEV-003).
 - `/api/health` y `/api/health/db` son endpoints operativos que no están en el contrato de producto (P06 DEV-001).
 - `schema_migration` es la tabla de control del migrador y no forma parte del modelo de datos de producto (P06 DEV-002).
-- `/about` («Acerca de nosotros», solo en `dev`) no tiene requisito. El equipo decidió mantenerla así (2026-11-29).
-- **Servicios externos en el navegador (solo en `dev`):**
+- `/about` («Acerca de nosotros») no tiene requisito. El equipo decidió mantenerla así (2026-11-29).
+- **Servicios externos en el navegador:**
   - La fuente (Google Fonts) y las fotografías (Unsplash) se cargan desde terceros, que reciben la IP y los datos del navegador del visitante. No hay requisito ni aviso de privacidad para esto.
   - Si fallan, la aplicación funciona con la fuente del sistema y sin fotos. Las fotos son ilustrativas: no corresponden a la mascota ni al proveedor.
   - Los enlaces a WhatsApp, Gmail y Google Maps se abren solo al hacer clic.
   - Registro: ARCHITECTURE_V4 §19.2.
-- **Valores visuales no centralizados (solo en `dev`):**
+- **Valores visuales no centralizados:**
   - `identity.css` usa colores y medidas directamente en lugar de tokens. CR-012 se enmendó para permitirlo (ARCHITECTURE_V4 §19.1).
   - Solo la paleta `--vc-*` está documentada en UX_SPEC_V4 y verificada por una prueba.
-- **Semilla de demostración con pedidos:** `scripts/seed-demo.js` (solo en Docker local) inserta 12 pedidos para mostrar la vista del dueño US-029. El Compose local habilita `orders`; consulte [DEMO_DATA](DEMO_DATA.md). Las acciones del proveedor permanecen pendientes.
+- **Semilla de demostración con pedidos:** `scripts/seed-demo.js` (solo en Docker local) inserta 12 pedidos con distintos estados. El Compose local habilita los cinco interruptores de pedidos; consulte [DEMO_DATA](DEMO_DATA.md). El entorno Compose no se ejecutó en la iteración 3 (P09).
 - **Configuración de Vercel:**
   - `vercel.json` usa `builds` y `routes`;
   - el punto de entrada de Vercel es `src/index.js`, que importa `express` sin usarlo para que Vercel lo reconozca;
@@ -78,23 +94,20 @@ Evidencia:
 
 ## Despliegue y verificación
 
-P08 de la iteración 2 (2026-11-30, READY_WITH_ASSUMPTIONS) verificó el despliegue de `9251e2c`:
-- CI en verde, con las pruebas de navegador incluidas;
-- despliegue de producción exitoso;
-- 9 de 9 comprobaciones de humo;
-- rutas de la iteración 2 activas y protegidas;
-- el cliente servido es idéntico al build de ese commit.
+P08 de la iteración 3 (2026-12-01, READY_WITH_ASSUMPTIONS; validación PASS_WITH_WARNINGS) verificó el despliegue de `e8afed4`:
+- CI en verde y despliegue de producción exitoso;
+- comprobaciones de humo en el pipeline en verde;
+- el cliente servido es idéntico al build de ese commit;
+- los pedidos están apagados (404 en sus rutas).
 
 Limitaciones vigentes:
 
-- **La integración continua no bloquea la publicación.** `build-and-test` no es una comprobación obligatoria en `main`, y Vercel despliega en paralelo con GitHub Actions. Requiere que el administrador del repositorio ajuste la protección de rama (P08-RISK-002).
-- **Vulnerabilidades en producción:** body-parser y qs (véase la primera sección; P08-RISK-009).
-- **Comprobaciones reportadas por el equipo, sin registro en el repositorio:**
-  - que la migración `002` está aplicada en Neon;
-  - las pruebas manuales de la iteración 2;
-  - la prueba manual de producción del 2026-10-14 (P08-LIMIT-008).
-- **El smoke test no cubre la iteración 2.** Las comprobaciones de las rutas nuevas se hicieron a mano y no llegan a la base de datos (P08-LIMIT-010).
-- **Pruebas que no corren en CI:** la suite de navegador de QA (22 pruebas) no corre en GitHub Actions (P08-LIMIT-009).
+- **Los pedidos no están activos en producción.** Activarlos exige, en este orden: publicar el código de este repositorio en `main`, poner `FEATURES=stock,orders,order_status,order_cancel_owner,order_cancel_provider` en Vercel y volver a desplegar. Si se pone `FEATURES` antes de publicar el código, o se revierte a `e8afed4` con `FEATURES` puesta, la aplicación no arranca (P08-RISK-011). El primer smoke test tras publicar el código fallará en SMOKE-10 hasta el segundo despliegue (P08-RISK-012).
+- **La integración continua no bloquea la publicación.** `build-and-test` no es obligatoria en `main` y Vercel despliega en paralelo (P08-RISK-002). El equipo indicó el 2026-12-02 que no se va a atender; queda como riesgo aceptado.
+- **Comprobaciones reportadas por el equipo, sin registro en el repositorio:** la migración `003` aplicada en Neon, la descarga del modelo en el sitio publicado, las pruebas manuales de la iteración 3 (modelo real, dispositivos y navegadores, lector de pantalla) y las de la iteración 2 (P08-LIMIT-008, P08-ASSUMPTION-005).
+- **El smoke test no cubre las rutas de la iteración 2** y sus comprobaciones de pedidos (SMOKE-10 y SMOKE-11) solo verifican que los interruptores estén activos y protegidos; no recorren un pedido completo (P08-LIMIT-010).
+- **Pruebas que no corren en CI:** las dos suites de navegador de QA (22 + 41 pruebas) (P08-LIMIT-009).
 - **Reversión no probada:** la reversión de Vercel y la restauración de Neon no se ejercitaron, y las migraciones no tienen paso atrás (P08 §10).
 - **Vista previa sin verificar:** el smoke test solo se ejecuta contra producción (P08-LIMIT-002).
-- **Datos sin registrar:** no consta en ningún registro `NODE_ENV` en la función, el locale de la base de Neon ni la versión de Node en Vercel.
+- **Rendimiento sin medir:** el cliente incluye un archivo de 26,86 MB y el modelo pesa unos 154 MB; Vercel sirve los archivos con `max-age=0, must-revalidate` (P08-RISK-013).
+- **Datos sin registrar:** no consta en ningún registro `NODE_ENV` en la función, el locale de la base de Neon, la versión de Node en Vercel ni el valor de `FEATURES` en Vercel.

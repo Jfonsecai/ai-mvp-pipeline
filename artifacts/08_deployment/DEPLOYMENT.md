@@ -346,3 +346,15 @@ It is **not** `READY` because:
 None of these invalidates the verified path for the deployed revision.
 
 **Advance to P09.** The project satisfies the condition to advance for the deployed revision. P09 must state that **Production today runs iteration 3 with ordering switched off**, and that the ordering is live only after the steps of §8.4. It should not describe ordering as available to users before then.
+
+## Addendum 2026-12-02 (team statements and a re-read of Production)
+
+- **Team-reported, not observed by this session:**
+  - migration `003` is applied on Neon (closes P08-LIMIT-011 as team-reported);
+  - the model download works on the hosted site (P08-ASSUMPTION-005, team-reported, no evidence);
+  - the team does not want to pursue the required CI check: P08-RISK-002 is accepted by the team and stays open as a risk.
+- **Team statement "it is already deployed with the features":** **not confirmed** by this session's re-read at 2026-12-02T03:22Z (`evidence/p08_iter3_post_release_check.txt`).
+  - `origin/main` is still `e8afed4`; the latest Production deployment is still `8212262423` (`e8afed4`); the served client is still `index-z5Mpbjwl.js`.
+  - `GET /api/owner/orders` and `/api/provider/orders` still answer 404, so the ordering switches are off. SMOKE-10 fails against Production.
+  - A deployment of `dev` (`fa9bc71`, 03:19Z) exists as Preview only (its smoke run was skipped by design).
+  - If the release was done in a way this session cannot see (a different domain, Vercel-only deploy), it was not on `https://vetcare-mvp.vercel.app`. Status stays as in section 15 until the release of §8.4 is observed.

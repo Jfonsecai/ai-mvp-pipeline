@@ -274,3 +274,8 @@ Result: **READY** to proceed, with the condition below.
 - **No tests were accepted merely because a workflow step existed.** The suites were re-executed locally, all of them after the lockfile update (§6). The job logs of GitHub were not readable, so CI counts rest on the local runs.
 - **No deployment was marked successful without adequate evidence.** The success applies to `e8afed4` only. Ordering enabled in Production is reported as not performed.
 - **Findings are evidence-based.** Team statements are reported as such (VAL-205).
+
+## Addendum 2026-12-02
+
+- Team statements (recorded as team-reported, not observed): migration `003` applied on Neon (VAL-207 closed by attestation); model download works on the hosted site (VAL-205 reduced by attestation); the team accepts the unenforced CI gate (VAL-204 stays open as an accepted risk).
+- The statement that the application is already deployed with the features **was checked and not confirmed**: Production is still `e8afed4`, ordering routes answer 404, SMOKE-10 fails (`evidence/p08_iter3_post_release_check.txt`). VAL-201 and VAL-202 remain open. The result stays **PASS_WITH_WARNINGS**; revalidate after the release is observed.

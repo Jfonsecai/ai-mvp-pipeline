@@ -1,0 +1,154 @@
+== P09 iteration 3 validation checks 2026-12-02T03:33:55Z ==
+
+## 1. Route count (router.* calls in src/)
+44
+src/http/health.js:2
+src/modules/assistant/assistant.js:1
+src/modules/catalog/offerings.js:7
+src/modules/identity/sign-up.js:5
+src/modules/ordering/ordering.js:7
+src/modules/pets/owner-pet.js:4
+src/modules/provider/profile.js:2
+src/modules/provider/working-hours.js:2
+src/modules/README.md:1
+src/modules/scheduling/booking.js:10
+src/modules/search/offerings.js:2
+src/modules/search/provider-profile.js:1
+
+## 2. Routes in docs/API.md table rows
+37
+
+## 3. README headings
+5:## Propósito y problema
+11:## Funcionalidades implementadas
+34:## Tecnología
+45:## Requisitos previos
+53:## Inicio rápido
+69:## Configuración
+81:## Uso
+88:## Estructura del proyecto
+102:## Pruebas
+120:## Índice de documentación
+136:## Limitaciones y alcance
+149:## Estado del proyecto
+160:## Trazabilidad del pipeline
+175:## Equipo y licencia
+
+## 4. Report headings
+3:## 1. Document Metadata
+27:## 2. Documentation Summary
+40:## 3. Documentation Inventory
+57:## 4. Implementation Evidence Summary
+72:## 5. Capability Coverage
+84:## 6. Verification Log
+109:## 7. Discrepancies
+126:## 8. Known Limitations
+138:## 9. Documentation Gaps
+146:## 10. Documentation Assumptions
+154:## 11. Open Questions
+161:## 12. Documentation Risks
+169:## 13. Scope Summary
+191:## 14. Traceability Summary
+195:## 15. Documentation Status
+204:## Generation Metadata
+
+## 5. Secret scan (README, docs, report)
+no matches
+
+## 6. Credentials-like strings
+docs/DEMO_DATA.md:23:| Dueña de mascota | `demo.dueno@vetcare.local` | `VetCareDemo2026!` |
+docs/DEMO_DATA.md:24:| Clínica | `demo.clinica@vetcare.local` | `VetCareDemo2026!` |
+docs/DEMO_DATA.md:25:| Veterinaria independiente | `demo.veterinaria@vetcare.local` | `VetCareDemo2026!` |
+
+## 7. npm scripts mentioned vs package.json
+OK  build
+OK  dev
+OK  dev:api
+OK  dev:client
+OK  migrate
+OK  migrate:status
+MISSING test:e
+
+## 8. Referenced repo paths existence
+(end path check)
+
+## 9. Relative md links
+BROKEN in README.md -> artifacts/09_documentation/DOCUMENTATION_VALIDATION_V4.md
+(end link check)
+
+## 10. git state
+fa9bc71
+ M README.md
+ M artifacts/08_deployment/DEPLOYMENT.md
+ M artifacts/08_deployment/DEPLOYMENT_VALIDATION_V4.md
+ M artifacts/09_documentation/DOCUMENTATION_REPORT.md
+ M docs/API.md
+ M docs/ARCHITECTURE.md
+ M docs/DATA_MODEL.md
+ M docs/DEMO_DATA.md
+ M docs/FRONTEND.md
+ M docs/KNOWN_LIMITATIONS.md
+ M docs/REQUIREMENTS_COVERAGE.md
+ M docs/SETUP.md
+ M docs/TESTING.md
+ M docs/USER_GUIDE.md
+?? artifacts/08_deployment/evidence/p08_iter3_post_release_check.txt
+?? artifacts/09_documentation/DOCUMENTATION_REPORT_V2.md
+?? artifacts/09_documentation/evidence/p09_iter3_build.txt
+?? artifacts/09_documentation/evidence/p09_iter3_checks.txt
+?? artifacts/09_documentation/evidence/p09_iter3_npm_test.txt
+?? artifacts/09_documentation/evidence/p09_iter3_project_playwright.txt
+?? artifacts/09_documentation/evidence/p09_iter3_qa_node.txt
+?? artifacts/09_documentation/evidence/p09_iter3_runs_done.txt
+?? artifacts/09_documentation/evidence/p09_iter3_validation_checks.txt
+
+## 11. Source files modified by P09?
+warning: in the working copy of 'artifacts/08_deployment/DEPLOYMENT.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'artifacts/08_deployment/DEPLOYMENT_VALIDATION_V4.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'artifacts/09_documentation/DOCUMENTATION_REPORT.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/REQUIREMENTS_COVERAGE.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/USER_GUIDE.md', LF will be replaced by CRLF the next time Git touches it
+none
+
+## 12. Client <Route> count in client/src/App.jsx
+29
+
+## 13. Env vars mentioned in docs vs code/.env.example
+OK APP_ORIGIN
+OK DATABASE_URL
+OK DATABASE_URL_UNPOOLED
+OK FEATURES
+OK PORT
+OK SESSION_ABSOLUTE_HOURS
+OK SESSION_IDLE_MINUTES
+OK SMOKE_BASE_URL
+OK TEST_DATABASE_URL
+OK VERCEL
+
+## 14. Feature names
+14:  'stock',
+15:  'orders',
+16:  'order_status',
+17:  'order_cancel_owner',
+18:  'order_cancel_provider',
+
+## 15. Photo constants
+client/src/photo/recognizer.js:12:const MODEL_ID = 'Xenova/clip-vit-base-patch32';
+client/src/photo/recognizer.js:13:const MAX_FILE_BYTES = 10 * 1024 * 1024;
+client/src/photo/recognizer.js:14:const MAX_IMAGE_SIDE = 512;
+client/src/photo/labels.js:1:export const SEARCH_MIN_SCORE = 0.35;
+client/src/photo/labels.js:2:export const BREED_MIN_SCORE = 0.25;
+client/src/photo/labels.js:3:export const CHECK_MIN_SCORE = 0.40;
+
+## 16. Production re-read (read-only) 2026-12-02T03:34:22Z
+/api/health -> 200
+/api/owner/orders -> 404
+/api/products/x/order-context -> 404
+{"state":"none","features":[]}
+  "sha": "e8afed403fb894b6942b0bc2c22288813702aaf0",
+
+## 17. Corrections found by these checks
+- DOCUMENTATION_REPORT.md section 4 said "22 routes in App.jsx"; the file has 29 <Route> elements (27 screens + /not-found + catch-all). Corrected in the report.
+- "test:e" in section 7 is a regex truncation of npm run test:e2e (exists in package.json).
+- Route count: 44 grep hits include src/modules/README.md (a code sample); code files give 43. API.md has 37 rows; 6 rows list two methods => 43.
+- README link to DOCUMENTATION_VALIDATION_V4.md was broken until the validation report was written (see its creation after this file).
