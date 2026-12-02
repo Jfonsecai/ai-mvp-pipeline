@@ -1,0 +1,30 @@
+
+Running 22 tests using 1 worker
+
+  ok  1 artifacts\07_qa\test_suites\e2e\management.e2e.spec.js:18:3 › US-004 to US-007 Mis mascotas › TEST-E2E-001 AC-014 AC-015 AC-016 AC-019: add (with a missing age indicated), view and edit pets (2.3s)
+  ok  2 artifacts\07_qa\test_suites\e2e\management.e2e.spec.js:51:3 › US-004 to US-007 Mis mascotas › TEST-E2E-002 AC-021 AC-017 AC-079: removing asks for confirmation, cancels upcoming appointments, and the empty state is shown (1.8s)
+  ok  3 artifacts\07_qa\test_suites\e2e\management.e2e.spec.js:74:3 › US-022, US-025, US-026 cancel and reschedule from the appointment screens › TEST-E2E-010 AC-057 AC-088: the owner cancels after confirming; both see it as cancelled (2.0s)
+  ok  4 artifacts\07_qa\test_suites\e2e\management.e2e.spec.js:96:3 › US-022, US-025, US-026 cancel and reschedule from the appointment screens › TEST-E2E-011 AC-065 AC-087: the provider cancels; the owner sees it as cancelled (1.8s)
+  ok  5 artifacts\07_qa\test_suites\e2e\management.e2e.spec.js:109:3 › US-022, US-025, US-026 cancel and reschedule from the appointment screens › TEST-E2E-012 AC-067 AC-056: the provider moves an appointment to another slot; the owner sees the new time (1.9s)
+  ok  6 artifacts\07_qa\test_suites\e2e\management.e2e.spec.js:133:3 › US-011, US-012, US-015 catalog maintenance › TEST-E2E-020 AC-030 AC-032 AC-037: the provider edits a service, removes it and removes a product after confirming (1.9s)
+  ok  7 artifacts\07_qa\test_suites\e2e\management.e2e.spec.js:160:3 › US-016 search (AC-038 as amended, AC-040) › TEST-E2E-030 AC-038 CR-P06-002: typing a provider name lists its offerings; the field says so (1.1s)
+  ok  8 artifacts\07_qa\test_suites\e2e\management.e2e.spec.js:175:3 › US-016 search (AC-038 as amended, AC-040) › TEST-E2E-031 AC-040: a search without matches says there are no results (855ms)
+  ok  9 artifacts\07_qa\test_suites\e2e\management.e2e.spec.js:183:3 › US-016 search (AC-038 as amended, AC-040) › TEST-E2E-032 AC-044 US-018: a provider found by name opens its public profile (1.3s)
+  ok 10 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:39:3 › US-035 voice search › TEST-E2E-101 AC-115 AC-117 AC-118: a spoken phrase fills the box and the filter, shows what was heard, and can be edited (1.4s)
+[WebServer] 2:11:57 a. m. [vite] (client) [console.warn] [VetCare voz] error del reconocimiento: no-speech (es-CO)
+[WebServer] 2:11:57 a. m. [vite] (client) [console.warn] [VetCare voz] error del reconocimiento: not-allowed (es-CO)
+  ok 11 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:59:3 › US-035 voice search › TEST-E2E-102 AC-116 AC-120 AC-121 AC-123: listening state and stop; nothing left, nothing heard and denied microphone are explained (1.7s)
+  ok 12 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:89:3 › US-035 voice search › TEST-E2E-103 AC-122 EDGE-033: without voice input there is no microphone and typed search works (1.2s)
+  ok 13 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:102:3 › US-036, US-040, US-041 the assistant › TEST-E2E-110 AC-124 AC-125 AC-149 AC-152: typed question answered, added to the conversation and read aloud in Spanish (voice on by default) (3.4s)
+  ok 14 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:125:3 › US-036, US-040, US-041 the assistant › TEST-E2E-111 AC-148: the first view starts with a short greeting that includes example questions (743ms)
+  ok 15 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:135:3 › US-036, US-040, US-041 the assistant › TEST-E2E-112 AC-150 AC-153 BR-049: "Detener lectura" stops the reading and keeps the text; a new question stops the current reading (3.8s)
+  ok 16 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:161:3 › US-036, US-040, US-041 the assistant › TEST-E2E-113 AC-151 BR-049 AC-127: muting is remembered after reloading; the conversation is not (3.3s)
+  ok 17 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:182:3 › US-036, US-040, US-041 the assistant › TEST-E2E-114 AC-126 AC-129: a spoken question is marked "Por voz" and answered like a typed one; an action request points to Mis citas (4.1s)
+  ok 18 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:196:3 › US-036, US-040, US-041 the assistant › TEST-E2E-115 AC-154 EDGE-043: without voice output the answers are text only and there are no voice reply controls (1.6s)
+  ok 19 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:207:3 › US-036, US-040, US-041 the assistant › TEST-E2E-116 AC-128 BR-041: a provider is not offered the assistant and cannot open it (912ms)
+  ok 20 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:218:3 › US-042 Escuchar › TEST-E2E-120 AC-155 AC-157: the provider profile summary is read aloud; "Detener" and leaving the screen stop it (1.9s)
+  ok 21 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:242:3 › US-042 Escuchar › TEST-E2E-121 AC-156: an appointment is read with date, time, service, provider, pet, modality and status (1.6s)
+  ok 22 artifacts\07_qa\test_suites\e2e\voice-and-assistant.e2e.spec.js:254:3 › US-042 Escuchar › TEST-E2E-122 AC-158: without voice output there is no "Escuchar" on the profile or the appointments (1.4s)
+
+  22 passed (47.9s)
+exit 0

@@ -1,0 +1,85 @@
+# P08 iteration 3 validator checks after the release, 2026-12-02T07:15:47Z
+## 1. workflows and config parse
+YAML OK .github/workflows/ci.yml
+YAML OK .github/workflows/post-deploy-smoke.yml
+YAML OK compose.yaml
+JSON OK vercel.json
+## 2. DEPLOYMENT.md has the 15 required sections, in order
+3:## 1. Document Metadata
+39:## 2. Deployment Overview
+74:## 3. Prerequisites
+86:## 4. Architecture and Runtime Requirements
+104:## 5. Environment Configuration
+127:## 6. Docker Configuration
+135:## 7. CI/CD Workflow
+167:## 8. Deployment Procedure
+203:## 9. Deployment Verification
+232:## 10. Rollback / Recovery
+240:## 11. Troubleshooting
+259:## 12. Security Notes
+270:## 13. Traceability
+300:## 14. Known Limitations and Assumptions
+329:## 15. Deployment Status
+## 3. no uncommitted change to code, workflows or config in this run (tracked files changed)
+ M artifacts/08_deployment/DEPLOYMENT.md
+## 3b. deployed commit tree vs working tree
+4088139 tree: 80d321e20a346d09529c4fb5301844e069ab967f
+HEAD tree:    80d321e20a346d09529c4fb5301844e069ab967f
+(empty line above = no difference)
+## 4. secret scan of the new/changed docs, evidence and workflows
+(nothing found)
+## 5. every evidence file named in DEPLOYMENT.md exists
+OK  p08_iter3_post_release_check.txt
+OK  p08_iter3_release_client_build.txt
+OK  p08_iter3_release_github_history.txt
+OK  p08_iter3_release_live_checks.txt
+OK  p08_iter3_release_npm_audit.txt
+OK  p08_iter3_release_project_npm_test.txt
+OK  p08_iter3_release_project_playwright.txt
+OK  p08_iter3_release_qa_browser_iteration2.txt
+OK  p08_iter3_release_qa_browser_iteration3.txt
+OK  p08_iter3_release_qa_node.txt
+OK  p08_iter3_release_revision_check.txt
+OK  p08_iter3_release_smoke_production.txt
+OK  p08_iter3_release_validation_checks.txt
+OK  p08_iter3_smoke_local_production_mode.txt
+OK  p08_iter3_smoke_production_readonly.txt
+## 6. identifiers in DEPLOYMENT.md exist in the GitHub API
+OK deployment 8218650280
+OK deployment 8212262423
+OK run 46826362874
+OK run 46826320229
+OK run 46817716883
+OK run 46775274342
+OK run 46822275064
+mentions of 9bada51 in the doc: 4
+[] <- deployments for 9bada51 ([] = none)
+## 7. test counts in the doc vs the evidence
+project_npm_test: # tests 414 # pass 414 # fail 0 # skipped 0 
+qa_node: # tests 322 # pass 322 # fail 0 # skipped 0 
+project_playwright:  14 passed (38.5s) 
+qa_browser_iteration3:  41 passed (1.3m) 
+qa_browser_iteration2:  22 passed (47.9s) 
+npm audit: found 0 vulnerabilities
+## 8. Production re-read by the validator
+{"state":"none","features":["stock","orders","order_status","order_cancel_owner","order_cancel_provider"]}
+GET /api/owner/orders -> 401
+GET /api/provider/orders -> 401
+assets/index-DW5yKpFY.js assets/index-DdA9F50j.css 
+PASS SMOKE-07 GET / serves the client entry page from public/
+PASS SMOKE-08 a client deep link returns the entry page (SPA rewrite, P05-ASM-012)
+PASS SMOKE-09 an unknown /api path stays a JSON NOT_FOUND and is not rewritten to the client
+11 passed, 0 failed, 0 skipped (not verified) against https://vetcare-mvp.vercel.app
+## 9. branch protection
+{"protected":true,"protection":{"enabled":false,"required_status_checks":{"enforcement_level":"off","contexts":[],"checks":[]}}}
+## 10. old guard in the previous Production revision (rollback hazard)
+41:  const orderingFeatures = ['orders', 'order_status', 'order_cancel_owner', 'order_cancel_provider'];
+42:  if (nodeEnv === 'production' && features.some((feature) => orderingFeatures.includes(feature))) {
+43:    throw new Error('Ordering feature switches must remain disabled in production until the P08 decision.');
+## 11. new default in the deployed revision
+3:import { FEATURES } from './enums.js';
+42:  // switches are on in production. So that releasing the code is enough, in production an UNSET FEATURES
+43:  // means all five on. Setting FEATURES still wins: a list turns on only those, and an empty value
+44:  // (FEATURES=) turns every switch off again, which keeps the kill switch. Outside production, unset = none.
+45:  const features = env.FEATURES === undefined && nodeEnv === 'production'
+46:    ? Object.freeze([...FEATURES])

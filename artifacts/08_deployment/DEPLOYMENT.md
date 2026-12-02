@@ -2,43 +2,39 @@
 
 ## 1. Document Metadata
 
-- **Version:** 4.0 (iteration 3, P08 run on 2026-12-01).
-  - Version 3.0 (iteration 2, 2026-11-30) is kept unchanged as `DEPLOYMENT_V3.md`.
-  - Version 2.0 (2026-10-14) is `DEPLOYMENT_V2.md`. Version 1.0 (2026-10-12, `BLOCKED`) is in git history.
+- **Version:** 5.0 (iteration 3, P08 re-run on 2026-12-02 after the release).
+  - Version 4.0 (iteration 3, P08 run on 2026-12-01, before the release) is kept unchanged as `DEPLOYMENT_V4.md`.
+  - Version 3.0 (iteration 2, 2026-11-30) is `DEPLOYMENT_V3.md`. Version 2.0 (2026-10-14) is `DEPLOYMENT_V2.md`. Version 1.0 (2026-10-12, `BLOCKED`) is in git history.
 - **Stage:** P08 CI/CD Deployment.
 - **Status:** READY_WITH_ASSUMPTIONS (see section 15).
-- **Source Revision (deployed):** `e8afed4` (`main`, "Merge pull request #30 from Jfonsecai/dev").
-  - Vercel deployed it to Production on 2026-12-02T00:02:01Z (deployment `8212262423`, state `success`). UTC dates are used in this document; the team's local date was 2026-12-01.
-  - It carries iteration 3 as it stood at P06: photo recognition (US-043 to US-046) and the ordering screens (US-027 to US-033, except the last US-031 change below), with every ordering switch **off** (section 5).
-- **Not deployed (this run's working state):**
-  - `dev` at `08622d7` is 2 commits ahead of `main`: the final US-031 change (`client/src/pages/OwnerOrders.jsx`, `tests/ordering-cancel-owner.database.test.js`) and its P06 documents.
-  - On top of `dev` there are **uncommitted changes**:
-    - the four P07.3 fixes (DEF-201 to DEF-204: order form text, «Pedir producto» on «No disponible», the hidden file input of the photo button);
-    - the P08 changes of this run (P08-CHANGE-005): the production lock on the ordering switches is lifted, smoke checks SMOKE-10 and SMOKE-11 are added, the post-deploy workflow sets `SMOKE_EXPECT_ORDERING`, `compose.yaml` follows, and the lockfile is updated for three new advisories;
-    - the P07 and P08 documents and tests.
-  - None of this runs in Production. The release that puts it there is section 8.4.
+- **Source Revision (deployed):** `4088139` (`main`, "Merge pull request #32 from Jfonsecai/dev", merged 2026-12-02T06:39:10Z).
+  - Vercel deployed it to Production at 2026-12-02T06:39:30Z (deployment `8218650280`, state `success`). UTC dates are used in this document; the team's local date was 2026-12-02 01:39.
+  - It carries all of iteration 3: photo recognition (US-043 to US-046), the ordering module and screens (US-027 to US-033), the P07.3 fixes (DEF-201 to DEF-204), the lifted production lock, SMOKE-10/11, the lockfile fix, and the new default of `FEATURES` (section 5).
+  - **The ordering switches are on in Production** (`GET /api/session` lists all five; section 9).
+  - The tree of `4088139` is identical to the tree of the working copy used for the executions of this run (`git diff` is empty). The previous Production revision was `e8afed4`.
+- **Not deployed:** nothing. The working tree has no uncommitted code changes. This run's documents and evidence are new files that the team commits.
 - **Architecture Source:**
   - `artifacts/05_architecture/ARCHITECTURE_V3.md` for the deployment view (§5.5, change P05-CHG-001), unchanged since.
   - `ARCHITECTURE_V4.md` for iteration 2 (COMP-013, migration `002`, speech).
   - `ARCHITECTURE_V5.md` for iteration 3: ordering module, photo recognition in the browser (ADR-023), switches (§15). It adds **no migration** and no component to deploy.
-- **Decision recorded in this run:** PRIOR-013 (when the ordering switches may be on in Production) was decided by the team on 2026-12-01: **all five switches are on in Production** (`stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`).
+- **Decision recorded:** PRIOR-013 (when the ordering switches may be on in Production) was decided by the team on 2026-12-01: **all five switches are on in Production** (`stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`). It is now applied (section 9).
 - **Test Source:** `artifacts/07_qa/TEST_EXECUTION_REPORT_V3.md`, `TEST_ANALYSIS_REPORT_V3.md`, `BUG_FIX_REPORT_V3.md` (round 3, `PASS_WITH_WARNINGS`), `test_execution_summary_v3.json`, and the executions of this run (section 9).
 - **Workflow:**
   - `.github/workflows/ci.yml` (P08-WF-001, unchanged);
-  - `.github/workflows/post-deploy-smoke.yml` (P08-WF-002, one variable added);
-  - `scripts/smoke-test.js` (P08-CHECK-001, two checks added);
+  - `.github/workflows/post-deploy-smoke.yml` (P08-WF-002, `SMOKE_EXPECT_ORDERING` added; it has now run on GitHub);
+  - `scripts/smoke-test.js` (P08-CHECK-001, SMOKE-10 and SMOKE-11 added; now executed against Production);
   - `vercel.json` (P08-DEPLOY-001, unchanged).
-- **Containerization:** none for the deployment (P08-DOCKER-001). `Dockerfile`, `.dockerignore` and `compose.yaml` are a **local demo** stack, now on `main` too (section 6).
+- **Containerization:** none for the deployment (P08-DOCKER-001). `Dockerfile`, `.dockerignore` and `compose.yaml` are a **local demo** stack, also on `main` (section 6).
 
 Classification used below: FACT (supported by an artifact or by execution evidence), ASSUMPTION, DECISION, PROPOSAL, UNKNOWN.
 
-**What changed since version 3.0.**
-1. **Iteration 3 is in Production, with ordering switched off.** Production runs `e8afed4` (section 9). Its client is byte-identical to a clean rebuild of that commit, it has the photo-recognition code and the ordering screens, and `/api/owner/orders` answers 404 as expected with the switches off.
-2. **The production lock on the ordering switches was in the code.** `src/shared/config.js` refused to start in production when any ordering switch was set ("until the P08 decision"). PRIOR-013 is decided, so this run **removed that lock** and rewrote the two tests that pinned it (section 8.4 explains why the order of the release steps matters now).
-3. **The smoke test can now verify the switches.** SMOKE-10 and SMOKE-11 (section 7.3) tell "switch on" from "switch off" without creating any data, because the guard checks the switch before the session.
-4. **New dependency advisories.** `npm audit --omit=dev` on 2026-12-01 reported 3 (cross-spawn critical, react-router high ×2). `npm audit fix` changed the lockfile only (P08-RISK-010, section 12).
-5. **Browser suites.** The QA browser suites (iteration 2: 22 tests, iteration 3: 41 tests) still do not run in CI (P08-LIMIT-009, now 63 tests).
-6. **A 26.9 MB WebAssembly file is part of the client** (section 4). It is served by Vercel; the AI model itself is downloaded from outside Vercel.
+**What changed since version 4.0 (this re-run).**
+1. **Iteration 3 is in Production with ordering switched on.** Production runs `4088139` (section 9). The post-deploy smoke test passed on GitHub (run `46826362874`), and a smoke run by hand with `SMOKE_EXPECT_ORDERING=1` passed **11 of 11**, including the sign-in check SMOKE-06 and SMOKE-11.
+2. **Releasing the ordering no longer needs a Vercel variable.** In production an **unset** `FEATURES` now means all five switches on (`src/shared/config.js`, section 5). The three-step procedure of version 4.0 (merge, set `FEATURES`, redeploy) became one step: merge to `main`. Whether `FEATURES` is defined in Vercel was **not inspected** (this session cannot reach Vercel): unset, or set to the five names, gives the state observed in `/api/session`.
+3. **The lockfile fix is released.** The deployed lockfile has cross-spawn 7.1.2 and react-router 7.18.7 (the versions of the `npm audit fix` of 2026-12-01).
+4. **The P07.3 fixes are released.** The deployed client has the button «Hacer pedido» and no longer has «Confirmar pedido» (DEF-202).
+5. **Process observation (P08-RISK-002):** CI and the Vercel deployment still run in parallel. For `4088139` the Production deployment and the post-deploy smoke finished at 06:39:45Z, about two minutes **before** CI finished (06:41:37Z). The deployment did not wait for CI.
+6. **Carried unchanged:** the QA browser suites (63 tests) are not run by CI (P08-LIMIT-009); a 26.9 MB WebAssembly file is part of the client (section 4); the model is downloaded from Hugging Face.
 
 ## 2. Deployment Overview
 
@@ -73,7 +69,7 @@ git push / pull request
                         scripts/smoke-test.js against https://vetcare-mvp.vercel.app (read-only, Production only)
 ```
 
-**Timing.** CI and the Vercel deployment start in parallel from the same push. For `e8afed4`, CI started at 00:01:46Z and the Production deployment was created at 00:02:01Z. Migrations are not part of this pipeline (section 8).
+**Timing.** CI and the Vercel deployment start in parallel from the same push. For `4088139`, CI started at 06:39:13Z and the Production deployment was created at 06:39:30Z; the post-deploy smoke test finished at 06:39:45Z and CI at 06:41:37Z, so the deployment was live and verified before CI finished (P08-RISK-002). Migrations are not part of this pipeline (section 8).
 
 ## 3. Prerequisites
 
@@ -83,7 +79,7 @@ git push / pull request
 | Repository | `Jfonsecai/ai-mvp-pipeline` on GitHub (`origin`), public | FACT |
 | CI | GitHub Actions; CI installs Chromium for the browser suite | FACT (runs observed) |
 | Hosting | A Vercel project connected to the repository; a Neon project connected through the Vercel Marketplace | FACT |
-| Permissions | Owner of the Vercel and Neon accounts (Fonseca): **needed to set `FEATURES` in Vercel**. GitHub admin for branch protection and repository variables. DevOps role with the direct Neon string for migrations | FACT (TD-14, P05-ASM-015) |
+| Permissions | Owner of the Vercel and Neon accounts (Fonseca): needed to change environment variables or to roll back in Vercel; **no longer needed to release ordering** (section 5). GitHub admin for branch protection and repository variables. DevOps role with the direct Neon string for migrations | FACT (TD-14, P05-ASM-015) |
 | Secrets | None in the workflows | FACT |
 | Users' browsers | Voice input: Web Speech API, microphone, HTTPS (iteration 2). **Photo recognition (iteration 3):** a browser with WebAssembly and enough memory for a ~154 MB model, a first-use download from Hugging Face, and internet access to it | ARCHITECTURE_V5 ADR-023; FACT for WebAssembly being served (section 9); the rest ASSUMPTION |
 
@@ -94,10 +90,10 @@ git push / pull request
 | Components | Static client on the Vercel CDN. The Express API, now with the ordering module, as one Vercel Function. PostgreSQL on Neon | ARCHITECTURE_V3 §5.5, V5 |
 | Entry point | `src/index.js` default-exports the Express app; unused `import express` kept so Vercel recognizes it. `scripts/dev-server.js` is for local development only | `src/index.js` |
 | Vercel configuration (P08-DEPLOY-001) | `builds` (`@vercel/static-build` for `public/`, `@vercel/node` for `src/index.js`) and `routes` (`/api/(.*)` to the function, then the filesystem, then `/index.html`). Unchanged since version 3.0 | `vercel.json`; SMOKE-01/07/08/09 |
-| Client size | Main bundle ~433 kB; `@huggingface/transformers` chunk ~544 kB, loaded on demand; `ort-wasm-simd-threaded.asyncify-*.wasm` **26.86 MB** (26,861,777 bytes), loaded on demand | `evidence/p08_iter3_client_build.txt`, `p08_iter3_deployed_revision_check.txt` |
+| Client size | Main bundle 433,799 bytes in Production (`index-DW5yKpFY.js`); `@huggingface/transformers` chunk ~544 kB, loaded on demand; `ort-wasm-simd-threaded.asyncify-*.wasm` **26.86 MB** (26,861,777 bytes), loaded on demand | `evidence/p08_iter3_release_live_checks.txt`, `p08_iter3_release_revision_check.txt` |
 | Ports | None on Vercel. Local: API 3000, Vite 5173 | `.env.example` |
 | Network | Browser to Vercel over HTTPS. The function reaches Neon through the pooled endpoint. **New:** the browser also reaches Hugging Face (model files) the first time it uses photo recognition. No CORS between client and API | ADR-014, CR-021, ADR-023 |
-| Content-Security-Policy | The deployed entry page sends no CSP header, so nothing in the platform blocks the browser's request to Hugging Face. If the team adds a CSP later, it must allow the Hugging Face host and `wasm` execution | observed 2026-12-02 (`p08_iter3_deployed_revision_check.txt`) |
+| Content-Security-Policy | The deployed entry page sends no CSP header and has no CSP meta tag, so nothing in the platform blocks the browser's request to Hugging Face. If the team adds a CSP later, it must allow the Hugging Face host and `wasm` execution | observed 2026-12-02 (`p08_iter3_release_live_checks.txt`) |
 | Static asset caching | Vercel serves `/assets/*` (including the 26.9 MB wasm) with `Cache-Control: public, max-age=0, must-revalidate`; the browser revalidates it on each use instead of reusing it blindly. Whether this costs a 304 or a full download on each visit was not measured | observed (HEAD request) |
 | Persistence | Neon PostgreSQL only. Schema = migrations `001`, `002`, `003`. Iteration 3 adds **no migration** | `migrations/` (`003` committed 2026-12-01, `137a2b5`), ARCHITECTURE_V5 |
 | External services | Vercel, Neon, GitHub; the browser vendor's speech service (iteration 2); **Hugging Face Hub** (model download, iteration 3). VetCare receives neither audio nor photos | ARCHITECTURE_V4 §4.2, V5 ADR-023 |
@@ -107,14 +103,14 @@ git push / pull request
 
 ## 5. Environment Configuration
 
-Never put values in this document, in git or in a workflow file. Iteration 3 adds **no variable**; it changes what the existing `FEATURES` may hold.
+Never put values in this document, in git or in a workflow file. Iteration 3 adds **no variable**; it changes the default of the existing `FEATURES`.
 
 | Variable / Secret | Type | Required | Purpose | Source / Owner |
 |---|---|---|---|---|
 | `APP_ORIGIN` | PUBLIC CONFIGURATION | **Yes** | Only origin allowed for state-changing requests (CR-021). Working in Production | Vercel per environment; Fonseca |
 | `DATABASE_URL` | SECRET | Yes | Pooled Neon string. Working (SMOKE-02) | Neon integration |
 | `DATABASE_URL_UNPOOLED` | SECRET | Only for migrations | Direct string for `npm run migrate` | Neon; DevOps role; never in GitHub or Vercel build settings |
-| **`FEATURES`** | PUBLIC CONFIGURATION | **Yes for the PRIOR-013 decision** | **Must be set in Production to `stock,orders,order_status,order_cancel_owner,order_cancel_provider`** (comma-separated, no other names: an unknown name stops the application at start-up). Empty or unset keeps every ordering operation answering 404 | Vercel project variable; Fonseca. **Not changed by this run** (this session cannot reach Vercel) |
+| **`FEATURES`** | PUBLIC CONFIGURATION | **No** (since 2026-12-02) | Release switches (ADR-017). **Unset in production = all five on** (`stock`, `orders`, `order_status`, `order_cancel_owner`, `order_cancel_provider`; PRIOR-013). A list (comma-separated) turns on only those names. **Empty (`FEATURES=`) turns every switch off**, which is the kill switch. Outside production, unset = none. An unknown name stops the application at start-up. **Do not define it in Vercel to release ordering.** The team reports (2026-12-02, no evidence given) that Vercel accepts an empty value and that the `FEATURES` setup in Vercel is correct; this session cannot see it | Vercel project variable; Fonseca. **Not inspected by this session** (it cannot reach Vercel); Production behaves as "all five on" (section 9) |
 | `SESSION_IDLE_MINUTES` / `SESSION_ABSOLUTE_HOURS` | PUBLIC CONFIGURATION | No | Session limits | Vercel |
 | `NODE_ENV` | PUBLIC CONFIGURATION | No | `production` hides driver messages; value on Vercel UNKNOWN | Vercel |
 | `PORT` | PUBLIC CONFIGURATION | No | Local API only | `.env.example` |
@@ -123,7 +119,7 @@ Never put values in this document, in git or in a workflow file. Iteration 3 add
 | GitHub variable `SMOKE_BASE_URL` | PUBLIC CONFIGURATION | Needed in practice | Public domain for the smoke test | GitHub > Settings > Variables |
 | GitHub variable `APP_ORIGIN` | PUBLIC CONFIGURATION | **Yes** | Enables SMOKE-06 and SMOKE-11 | GitHub > Settings > Variables |
 | `BASE_URL`, `SMOKE_REQUIRE_ALL`, `SMOKE_CHECKS` | PUBLIC CONFIGURATION | `BASE_URL` yes | Inputs of the smoke script | Workflow / person running it |
-| **`SMOKE_EXPECT_ORDERING`** | PUBLIC CONFIGURATION | Set to `1` by the post-deploy workflow | `1` makes SMOKE-10 and SMOKE-11 require the five switches to be on; otherwise they are skipped (and a skip fails the workflow because of `SMOKE_REQUIRE_ALL`) | `post-deploy-smoke.yml` |
+| **`SMOKE_EXPECT_ORDERING`** | PUBLIC CONFIGURATION | Set to `1` by the post-deploy workflow | `1` makes SMOKE-10 and SMOKE-11 require the five switches to be on; otherwise they are skipped (and a skip fails the workflow because of `SMOKE_REQUIRE_ALL`). The workflow ran with it on the release of `4088139` and passed | `post-deploy-smoke.yml` |
 | `VERCEL` | set by the platform | n/a | `npm run migrate` refuses to run when set | Vercel |
 
 Not used and not created: Vercel or Neon API tokens, registry credentials, SSH keys, speech or AI service keys (the model is public and needs none).
@@ -143,14 +139,15 @@ Not used and not created: Vercel or Neon API tokens, registry credentials, SSH k
 Unchanged in this run.
 - **Triggers:** `push` to `main` and every `pull_request`. **Permissions:** `contents: read`. **Job:** `build-and-test`, 15 minutes, `runs-on: ubuntu-24.04`.
 - **Steps:** checkout (`actions/checkout@v7`), Node setup (`actions/setup-node@v7`, `.nvmrc`, npm cache) with a `postgres:16` service, `npm ci` (with `ONNXRUNTIME_NODE_INSTALL: skip`, so the native ONNX binary is not downloaded in CI), database guard, `npm run build`, `npm test`, Playwright Chromium install, `npm run test:e2e`, QA suite `node --test "artifacts/07_qa/test_suites/**/*.test.js"`.
-- **Counts on the working tree (2026-12-01):** project suite 414, project browser suite 14, QA node suite 322. On the deployed commit `e8afed4` the CI steps all concluded `success` (run `46775228403`); the job log with the counts is not public (P08-LIMIT-005).
+- **Counts on the working tree (2026-12-02, the same tree as `4088139`):** project suite 414, project browser suite 14, QA node suite 322 (section 9). On the deployed commit `4088139` all CI steps concluded `success` (run `46826320229`: install, database guard, build, project tests, Playwright, browser E2E, QA suite); the job log with the counts is not public (P08-LIMIT-005).
 - **Not run by CI (P08-LIMIT-009):** the QA browser suites, `playwright.qa.config.js` (22 tests) and `playwright.qa-iteration3.config.js` (41 tests). They need their own ports and, for iteration 3, a Vite alias that replaces the AI model with a scripted classifier.
 
 ### 7.2 `post-deploy-smoke.yml` (P08-WF-002)
 
 - **Triggers:** `deployment_status` and `workflow_dispatch`. Automatic runs only for `success` in `Production`.
-- **Changed in this run:** it now also sets `SMOKE_EXPECT_ORDERING: "1"` (with a comment). **This takes effect on the next Production deployment after the change is on `main`**; the first one that matters is the release of section 8.4. It will fail that run if `FEATURES` was not set in Vercel, which is the intended behavior: a deployment is not reported verified while the decided switches are off.
-- **Executed:** the run for `e8afed4` (`46775274342`) succeeded. Runs on Preview deployments are skipped by design (for example `46783691923` for `08622d7`).
+- **Since version 4.0:** it also sets `SMOKE_EXPECT_ORDERING: "1"` (with a comment), so a deployment is not reported verified while the decided switches are off.
+- **Executed with the variable:** the run for `4088139` (`46826362874`, 06:39:37Z to 06:39:45Z) concluded `success`, so SMOKE-01 to SMOKE-11 passed on the first release that carries the check (the job log is not public; the step "Smoke test the deployed application" is `success`, P08-LIMIT-005). The run for the previous release `e8afed4` (`46775274342`) ran the old file.
+- Runs on Preview deployments are skipped by design (for example `46822275064` for `e6d7e28`).
 
 ### 7.3 `scripts/smoke-test.js` (P08-CHECK-001)
 
@@ -164,7 +161,8 @@ Eleven read-only checks. SMOKE-01 to 09 are unchanged (API health, database, ses
   - all five switches on: 8 passed, 0 failed, exit 0;
   - `FEATURES` empty: SMOKE-10 and SMOKE-11 fail, the other six pass;
   - without `order_status`: SMOKE-11 fails (first run; recorded with the earlier run that used a database without tables).
-- **Executed against Production now** (`p08_iter3_smoke_production_readonly.txt`): SMOKE-10 fails with 404, as expected while the switches are off. This shows the check discriminates on the real platform.
+- **Executed against Production** (`p08_iter3_smoke_production_readonly.txt`, 2026-12-01, before the release): SMOKE-10 failed with 404 while the switches were off, so the check discriminates on the real platform.
+- **Executed against Production after the release** (`p08_iter3_release_smoke_production.txt`, 2026-12-02T07:08Z, with `APP_ORIGIN`, `SMOKE_REQUIRE_ALL=1` and `SMOKE_EXPECT_ORDERING=1`): **11 passed, 0 failed, 0 skipped**, exit 0. SMOKE-06 sent one sign-in with unknown credentials (refused); nothing was created.
 
 ## 8. Deployment Procedure
 
@@ -181,61 +179,71 @@ Unchanged: Vercel project, Neon, repository variables `APP_ORIGIN` and `SMOKE_BA
 
 ### 8.3 Iteration-3 release as it happened
 
-The iteration-3 code (with the lock) reached Production through pull request #30 (`e8afed4`) with a green CI run and a green smoke run. No migration was needed.
+All times are UTC, from the GitHub REST API (`evidence/p08_iter3_release_github_history.txt`).
 
-### 8.4 Putting ordering live in Production (not done; requires the account owner)
+| When | What | Result |
+|---|---|---|
+| 2026-12-02 00:02 | Pull request #30 merged: `e8afed4`. Iteration 3 with the production lock still in the code | CI and smoke green; ordering off (documented in version 4.0) |
+| 05:31 | Pull request #31 merged: `9bada51` (dev with the lock removed, SMOKE-10/11, lockfile, fixes) | CI run `46817716883` green. **No deployment record exists for `9bada51`**: Production stayed on `e8afed4` (read at 05:38Z). Its tree equals that of `41a48a8`, which had been deployed as a Preview. The cause is **unknown** (P08-RISK-015) |
+| 06:05 | Commit `559444b` "Fix FEATURES" on `dev`: unset `FEATURES` = all five on in production | Tests 414/414 and 322/322 on the working tree |
+| 06:39 | Pull request #32 merged: `4088139` | CI run `46826320229` green (finished 06:41:37Z). Vercel deployment `8218650280` `success` at 06:39:31Z. Post-deploy smoke run `46826362874` `success` at 06:39:45Z |
+| 07:07 | Re-read of Production by this run | `/api/session` lists the five switches; ordering routes 401; smoke 11/11 (section 9) |
 
-**The order of these steps matters.** The code now in Production (`e8afed4`) still has the lock: if `FEATURES` contains an ordering name, the application **fails at start-up** and every `/api` request breaks. Therefore the code must be released before the variable is set.
+No migration was needed, and no environment variable was changed for the release of ordering (the production default of `FEATURES` carried it).
 
-1. Commit and merge the current `dev` working state to `main` through a pull request (P07.3 fixes, lock removal, SMOKE-10/11, lockfile). CI must be green. Vercel deploys it to Production. The post-deploy smoke will **fail at SMOKE-10** at this point, because `FEATURES` is still empty. That failure is expected for this one deployment.
-2. In Vercel > Settings > Environment Variables, set `FEATURES` for **Production** to `stock,orders,order_status,order_cancel_owner,order_cancel_provider`. Set it for Preview too if Previews should show ordering (their `APP_ORIGIN` must also exist).
-3. **Redeploy Production** (Vercel applies a changed variable only to new deployments). The post-deploy smoke runs again and must pass 11/11 (or run it by hand with `https://vetcare-mvp.vercel.app`).
-4. Do the manual check in section 9 (signed-in ordering flow on the hosted site), because the smoke test only proves the switches are on and guarded.
+### 8.4 Releasing a change that turns a switch on or off
 
-**Switching ordering off again** (without a code release): clear or shorten `FEATURES` in Vercel and redeploy. Operations of a switch that is off answer 404 and its screens stay hidden. Orders already stored are kept.
+1. **Turn ordering on (done).** Release the code to `main`. With `FEATURES` unset in Vercel, all five switches are on. Do **not** define `FEATURES` just to turn them on.
+2. **Turn ordering off without a code release (kill switch).** Set `FEATURES` in Vercel (Production) to an **empty** value and redeploy: every ordering operation answers 404 and its screens stay hidden. Orders already stored are kept. The team reports (2026-12-02, team-reported, not observed) that Vercel accepts an empty value; this session did not try it. If it ever does not, set a list that omits what must go off, for example only `stock`. Never use a name that is not one of the five: the application would not start.
+3. **Turn ordering on again.** Delete the variable (or set the five names) and redeploy; Vercel applies a changed variable only to new deployments.
+4. Confirm each change with `GET /api/session` (its `features` list) and the smoke test of section 9. With `SMOKE_EXPECT_ORDERING=1` the smoke test **fails** while a switch is off; that is expected during a kill-switch period and means the workflow will show red for deployments made then (P08-RISK-012).
 
 No step deletes data; the smoke test does not write.
 
 ## 9. Deployment Verification
 
-Executions of 2026-12-01 (UTC 2026-12-02), recorded in `artifacts/08_deployment/evidence/p08_iter3_*`.
+Executions of 2026-12-02, 07:05Z to 07:12Z, recorded in `artifacts/08_deployment/evidence/p08_iter3_release_*`.
 
 | Check | How | Evidence |
 |---|---|---|
-| Deployed revision | GitHub deployment record, and a clean rebuild of the commit compared with what Production serves | Deployment `8212262423` = `e8afed4`, Production, `success`. Production's entry page references `assets/index-z5Mpbjwl.js` and `assets/index-lyHl6AeS.css`. A clean `npm ci` + `npm run build` of `e8afed4` in a separate worktree produces the **same** files (`p08_iter3_deployed_revision_check.txt`). The client is traceable; the function rests on the deployment record (P08-RISK-006) |
-| Iteration-3 client features present | Text search in the deployed main bundle | «Revisar una foto», «Pedir producto», «Cancelar pedido», «Mis pedidos» and the model name `Xenova/clip-vit-base-patch32` are present. The bundle still has the old order-form button «Confirmar pedido» (DEF-202 fixed after this deployment) |
-| WebAssembly asset | HEAD request to the `ort-wasm` asset | 200, `application/wasm`, 26,861,777 bytes, served by Vercel |
-| Ordering switches are off now | SMOKE-10 against Production | Fails with 404 on `/api/owner/orders`, which is the expected state before section 8.4 |
-| Application usable (automated) | `scripts/smoke-test.js` | GitHub run `46775274342` (success) after the deployment of `e8afed4`. By hand now: SMOKE-01 to 05, 07, 08, 09 pass; SMOKE-06 and SMOKE-11 skipped (no `APP_ORIGIN` given, so nothing was sent that could create data); SMOKE-10 fails as above (`p08_iter3_smoke_production_readonly.txt`) |
-| Build | CI step; local build | CI run `46775228403` success. Locally on the working tree: `✓ built`, 26.86 MB wasm asset (`p08_iter3_client_build.txt`) |
-| Tests on the working tree | Local, CI-equivalent | Project suite **414/414** (`p08_iter3_project_npm_test.txt`); QA node suite **322/322** (`p08_iter3_qa_node.txt`); project browser **14/14**; QA browser iteration 3 **41/41** and iteration 2 **22/22**; the node suites were repeated **after** the lockfile update with the same result (`*_after_lockfile.txt`). 0 skipped. Total 813, same as P07 round 3 |
-| Lock lifted correctly | New and rewritten tests | `tests/ordering.test.js` (production accepts the five names, empty is off, an unknown name throws) and TEST-SEC-303 pass inside the 414 and 322 above |
-| Dependencies | `npm audit --omit=dev` | Before: 3 vulnerabilities (1 critical, 2 high). After `npm audit fix` (lockfile only): **0** (`p08_iter3_npm_audit.txt`, `p08_iter3_npm_audit_after_fix.txt`, `p08_iter3_lockfile_audit_fix.diff`) |
-| Migrations | `migrations/` contents; scratch database | Only `001`, `002`, `003`. The three apply cleanly to an empty database (used by the local smoke run). `003` was committed on 2026-12-01 (`137a2b5`); whether it is applied on Neon was **not checked** (P08-LIMIT-011) |
-| Real model, devices, browsers, screen reader, the hosted application | Team's manual tests | **Team-reported, 2026-12-01:** the CLIP model on real photos («muy bueno»), devices and browsers («bien»), US-031 screen reader. No logs, versions or build were given; **not reproduced by this session** (`TEST_ANALYSIS_REPORT_V3.md` §12) |
+| Deployed revision | GitHub deployment record, and a clean rebuild of the commit compared with what Production serves | Deployment `8218650280` = `4088139`, Production, `success` (06:39:31Z). Production's entry page references `assets/index-DW5yKpFY.js` and `assets/index-DdA9F50j.css`. A clean `npm ci` + `npm run build` of `4088139` in a separate worktree produces files with the **same SHA-256** as what Production serves, for the main bundle, the stylesheet and the 26.9 MB wasm file (`p08_iter3_release_revision_check.txt`). The client is traceable; the function rests on the deployment record (P08-RISK-006) |
+| Ordering switches are on | `GET /api/session` without a cookie | `{"state":"none","features":["stock","orders","order_status","order_cancel_owner","order_cancel_provider"]}`, `Cache-Control: no-store` (`p08_iter3_release_live_checks.txt`) |
+| Ordering routes are live and guarded | Requests without a session | `GET /api/owner/orders` and `/api/provider/orders` answer 401 `UNAUTHENTICATED` (they answered 404 on `e8afed4`). The four write operations (provider availability, order status, owner cancel, provider cancel) with the application origin and a nil UUID answer 401. An unknown `/api` path still answers JSON 404 |
+| Application usable (automated) | `post-deploy-smoke.yml` | GitHub run `46826362874`, step "Smoke test the deployed application" `success`, finished 06:39:45Z, with `SMOKE_EXPECT_ORDERING=1` |
+| Application usable (by hand) | `scripts/smoke-test.js` with `APP_ORIGIN`, `SMOKE_REQUIRE_ALL=1`, `SMOKE_EXPECT_ORDERING=1` | **11 passed, 0 failed, 0 skipped** (SMOKE-01 to SMOKE-11), exit 0 (`p08_iter3_release_smoke_production.txt`). SMOKE-06 sent one sign-in with unknown credentials; nothing was created |
+| Iteration-3 client features present | Text search in the deployed main bundle | «Revisar una foto», «Hacer pedido», «Pedir producto», «Cancelar pedido», «Mis pedidos», «VetCare no procesa» (MSG-PAY-OUTSIDE) and the model name `Xenova/clip-vit-base-patch32` are present; the old button «Confirmar pedido» is gone (DEF-202 is in Production) |
+| WebAssembly asset | HEAD request to the `ort-wasm` asset | 200, `application/wasm`, 26,861,777 bytes, served by Vercel, `Cache-Control: public, max-age=0, must-revalidate` |
+| Headers | HEAD of the entry page | `Strict-Transport-Security` present; no `Content-Security-Policy` (section 4) |
+| CI on the deployed commit | GitHub API | Run `46826320229` `success` (all steps), finished 06:41:37Z, after the deployment (P08-RISK-002) |
+| Build | Local build of the working tree with `NODE_ENV` unset | `✓ built`; the files are `index-DW5yKpFY.js`, `index-DdA9F50j.css`, `ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm`, `transformers.web-BRo1KQtd.js`, the same names as Production (`p08_iter3_release_client_build.txt`). A first build from a shell that had `NODE_ENV=development` exported from `.env` produced a larger React development bundle; CI and Vercel do not set it, and the file records the difference |
+| Tests on the working tree | Local, CI-equivalent, same tree as the deployed commit | Project suite **414/414**; QA node suite **322/322**; project browser **14/14**; QA browser iteration 3 **41/41** and iteration 2 **22/22**. 0 failed, 0 skipped. Total **813**, the same as P07 round 3 and version 4.0 |
+| Production default of `FEATURES` | Tests inside the 414 and 322 | `tests/ordering.test.js` (production with `FEATURES` unset: five on; a list: those; empty: none; an unknown name throws; development and test: none) and TEST-SEC-303 |
+| Dependencies | `npm audit --omit=dev` on the working tree; `npm ci` output of the clean worktree | **0 vulnerabilities** (`p08_iter3_release_npm_audit.txt`); the deployed lockfile has cross-spawn 7.1.2 and react-router(-dom) 7.18.7 |
+| Migrations | `migrations/` contents | Only `001`, `002`, `003`. Whether Neon has `003` was not checked by this session; the team reports it applied and verified (team-reported 2026-12-02, P08-LIMIT-011) |
+| Real model, devices, browsers, screen reader, hosted model download | Team's manual tests | **Team-reported, 2026-12-01 and 2026-12-02:** the CLIP model on real photos («muy bueno»), devices and browsers («bien»), US-031 screen reader, the model download on the hosted site. No logs, versions or build were given; **not reproduced by this session** (`TEST_ANALYSIS_REPORT_V3.md` §12). **The accuracy of the model was not measured** (EVAL-019) |
 
 **Not verified by recorded evidence:**
-- the ordering flow on the hosted site (it is off);
+- a signed-in ordering flow on the hosted site (it would create an account and an order in the production database, so this run did not do it);
 - the model download from Hugging Face on the hosted site, and the real time and memory it takes (nothing was downloaded by this session);
-- `FEATURES` as it is set in Vercel now;
-- `NODE_ENV` in the function; the Neon locale; migration `003` on Neon;
-- Instant Rollback; Preview deployments.
+- by this session: `FEATURES` in Vercel, migration `003` on Neon and the empty-value kill switch (all three reported as checked and correct by the team on 2026-12-02, without evidence); `NODE_ENV` in the function; the Neon locale;
+- Instant Rollback; Preview deployments;
+- why `9bada51` was not deployed (P08-RISK-015).
 
 ## 10. Rollback / Recovery
 
-- **Application:** Vercel keeps previous deployments ("Instant Rollback", never exercised: ASSUMPTION). Under git control, revert on `main` through a pull request. The previous Production revision is `a34ac5b`.
-- **Rollback hazard introduced by PRIOR-013:** once `FEATURES` holds ordering names, rolling back to `e8afed4` or earlier makes the application fail at start-up (that code still refuses them in production). **Before rolling back to any revision older than the lock removal, clear `FEATURES` in Vercel first** (or promote a deployment built after the change).
-- **Ordering only:** to remove the feature without touching code, clear `FEATURES` and redeploy (section 8.4).
-- **Database:** migrations are forward-only. Iteration 3 has none, so the code can move between `e8afed4` and the new revision without a schema change.
+- **Application:** Vercel keeps previous deployments ("Instant Rollback", never exercised: ASSUMPTION). Under git control, revert on `main` through a pull request. The previous Production revision is `e8afed4`.
+- **Rollback hazard (P08-RISK-011):** `e8afed4` and the revisions before the lock removal refuse to start in production when `FEATURES` contains `orders`, `order_status`, `order_cancel_owner` or `order_cancel_provider` (`stock` alone is accepted; `git show e8afed4:src/shared/config.js`). Rolling back to them is safe **only while `FEATURES` is unset** in Vercel (or empty). If someone defines `FEATURES` with ordering names (for instance to narrow the switches) and then rolls back to `e8afed4`, the whole `/api` fails at start-up. Clear `FEATURES` first.
+- **Ordering only:** to remove the feature without touching code, use the kill switch of section 8.4.
+- **Database:** migrations are forward-only. Iteration 3 has none, so the code can move between `e8afed4` and `4088139` without a schema change.
 - **No automatic rollback.** A failed smoke test only reports.
 
 ## 11. Troubleshooting
 
 | Symptom | Likely Cause | Verification | Action |
 |---|---|---|---|
-| Every `/api` call fails right after setting `FEATURES` | The deployed code is still the one with the production lock, or `FEATURES` has an unknown name | Function logs show "Ordering feature switches must remain disabled" or "unknown switch" | Release the new code first (§8.4 step 1), and use only the five exact names |
-| Post-deploy smoke fails at SMOKE-10 or SMOKE-11 | A switch is missing from `FEATURES`, or the variable was set after the build and Production was not redeployed | The failing check text says which route answered 404 | Set `FEATURES` in Vercel for Production and redeploy |
-| Post-deploy smoke fails at SMOKE-11 only | One of `stock`, `order_status`, `order_cancel_owner`, `order_cancel_provider` is missing | Same | Add it |
+| Every `/api` call fails right after setting `FEATURES`, or after a rollback | `FEATURES` has an unknown name, or the deployed code is `e8afed4` or older (which refuses `orders`, `order_status`, `order_cancel_owner` and `order_cancel_provider` in production) | Function logs show "Ordering feature switches must remain disabled" or "unknown switch" | Use only the five exact names; with old code leave `FEATURES` unset or empty |
+| Post-deploy smoke fails at SMOKE-10 or SMOKE-11 | A switch is off: `FEATURES` in Vercel is empty or lacks a name, or the variable was changed after the build and Production was not redeployed | The failing check text says which route answered 404; `GET /api/session` shows the `features` list | Delete `FEATURES` in Vercel (all five on) or add the missing name, and redeploy |
+| Post-deploy smoke fails at SMOKE-11 only | One of `stock`, `order_status`, `order_cancel_owner`, `order_cancel_provider` is missing | Same | Add it, or delete `FEATURES` |
 | «Revisar una foto» never finishes the first time | Model download blocked or slow (Hugging Face unreachable, school or company network, a CSP added later) | Browser network tab: requests to `huggingface.co`; console errors | Try another network; if a CSP exists, allow the host and WebAssembly. The screen offers the manual path (US-046) |
 | Photo screen fails on an older phone | Not enough memory for the ~154 MB model, or no WebAssembly | Browser console | Expected fallback; type the breed or the problem |
 | Vercel shows Ready but the smoke test fails | Entry point or routes not as expected | Failing check ID | Check `vercel.json` and `src/index.js` |
@@ -253,12 +261,8 @@ Executions of 2026-12-01 (UTC 2026-12-02), recorded in `artifacts/08_deployment/
 - **No secret in the repository, the workflows or this document.** The repository is public.
 - **`DATABASE_URL_UNPOOLED`** stays out of GitHub and Vercel build settings.
 - **Permissions:** both workflows use `contents: read`; actions are pinned to major tags (P08-RISK-003).
-- **Ordering in Production (PRIOR-013).** The switch guard is checked before the session and the role, so with a switch off an operation does not reveal that it exists (404). With the switches on, every ordering operation without a session answers 401 (SMOKE-10/11, verified locally in production mode). Role and ownership rules are covered by the 17 security tests of P07 (`iteration3-ordering-access.test.js`) and the 26 integration tests; they were run against the working tree, not against Production.
-- **Dependencies, P08-RISK-010:** on 2026-12-01 `npm audit --omit=dev` reported:
-  - cross-spawn 7.0.6, critical (command injection on Windows when spawning batch files; reached through `argon2` → `cross-env`, not used by the running server);
-  - react-router and react-router-dom 7.18.4, high ×2 (server-side rendering denial of service and a prototype-pollution issue in a vendored deserializer; the application is a client-side single-page app and uses neither server rendering nor that deserializer, so exploitability was assessed as not applicable but not tested).
-
-  `npm audit fix` raised them to cross-spawn 7.1.2, react-router(-dom) 7.18.7 and one more package (2.7.2 to 2.7.3); the lockfile is the only file changed. All suites, the build and the browser tests were re-run afterwards (section 9). Production still runs the old lockfile until the release of §8.4. The advisories are from after 2026-11-29, when the earlier audit was clean, so this can recur at any time.
+- **Ordering in Production (PRIOR-013).** The switch guard is checked before the session and the role, so with a switch off an operation does not reveal that it exists (404). With the five switches on, **verified against Production on 2026-12-02**: the two order lists and the four write operations (availability, order status, owner cancel, provider cancel), called without a session, answer 401 `UNAUTHENTICATED` (`p08_iter3_release_live_checks.txt`); a foreign origin is refused (SMOKE-05). Role and ownership rules are covered by the 17 security tests of P07 (`iteration3-ordering-access.test.js`) and the 26 integration tests; they were run against the working tree, which has the same tree as the deployed commit, not against Production.
+- **Dependencies, P08-RISK-010 (closed for the code):** on 2026-12-01 `npm audit --omit=dev` reported cross-spawn 7.0.6 (critical, command injection on Windows when spawning batch files, reached through `argon2` → `cross-env`) and react-router and react-router-dom 7.18.4 (high ×2: server-side rendering denial of service, and a prototype-pollution issue in a vendored deserializer; the application is a client-side single-page app and uses neither). `npm audit fix` raised them to cross-spawn 7.1.2 and react-router(-dom) 7.18.7 (and one more package, 2.7.2 to 2.7.3); the lockfile is the only file changed. **That lockfile is on `main` and Production was built from it** (`4088139`; a clean `npm ci` of that commit reports 0 vulnerabilities, and the audit of the working tree is in section 9). Advisories that appear after today can recur at any time, because nothing in the pipeline runs `npm audit`.
 - **Photo privacy (ADR-023):** photos stay in the browser; nothing is uploaded to VetCare. The browser downloads the model from Hugging Face, so Hugging Face sees the download request (IP address, user agent), not the photos. This is a third-party dependency that the team should be aware of for the demonstration; availability of the Hub is outside VetCare's control.
 - **Payments:** VetCare processes no payments (BR-019); the order form states it (MSG-PAY-OUTSIDE).
 - **The smoke test is read-only** and sends no real credentials. This run created no account, order or data in Production.
@@ -270,29 +274,26 @@ Executions of 2026-12-01 (UTC 2026-12-02), recorded in `artifacts/08_deployment/
 | Target Vercel + Neon, GitHub as source | TD-14, ADR-003, ADR-014, ARCHITECTURE_V3 §5.5 |
 | Single function, client in `public/` | `src/index.js`, `vercel.json` (P08-DEPLOY-001); SMOKE-01/07/08 |
 | Ordering module inside the same function | ARCHITECTURE_V5; route probes and SMOKE-10/11 |
-| Release switches and their production rule | ADR-017, ARCHITECTURE_V5 §15, **PRIOR-013** (decided 2026-12-01 at P08), `src/shared/config.js`, `src/shared/features.js`, `src/http/middleware.js` |
-| Lock lifted and tests rewritten | `tests/ordering.test.js`, TEST-SEC-303 in `iteration3-ordering-access.test.js` |
+| Release switches and their production rule | ADR-017, ARCHITECTURE_V5 §15, **PRIOR-013** (decided 2026-12-01 at P08), `src/shared/config.js` (production default: unset = all five on), `src/shared/features.js`, `src/http/middleware.js` |
+| Lock lifted, default changed, tests rewritten | `tests/ordering.test.js`, TEST-SEC-303 in `iteration3-ordering-access.test.js` |
 | Photo recognition in the browser; model from the Hub | ADR-023, TD-35 to TD-43, `client/src/photo/recognizer.js` |
-| Client size and the wasm asset | `evidence/p08_iter3_client_build.txt`, `p08_iter3_deployed_revision_check.txt` |
-| Smoke checks SMOKE-10/11 (P08-CHECK-001) | `scripts/smoke-test.js`; `evidence/p08_iter3_smoke_local_production_mode.txt` |
+| Client size and the wasm asset | `evidence/p08_iter3_release_client_build.txt`, `p08_iter3_release_live_checks.txt`, `p08_iter3_release_revision_check.txt` |
+| Smoke checks SMOKE-10/11 (P08-CHECK-001) | `scripts/smoke-test.js`; `evidence/p08_iter3_smoke_local_production_mode.txt`; `p08_iter3_release_smoke_production.txt` |
 | Post-deploy workflow variable | `.github/workflows/post-deploy-smoke.yml` (`SMOKE_EXPECT_ORDERING`) |
 | No Docker for deployment; local stack | ARCHITECTURE_V3 §5.5, V4 §19.3; `compose.yaml` |
 | Migrations manual, none new | P05-ASM-015, `migrations/`, ARCHITECTURE_V5 |
 | Tests and build | `package.json`, `ci.yml`, `TEST_EXECUTION_REPORT_V3.md` |
 
-Evidence of this run, in `artifacts/08_deployment/evidence/`:
-- `p08_iter3_smoke_local_production_mode.txt`
-- `p08_iter3_smoke_production_readonly.txt`
-- `p08_iter3_deployed_revision_check.txt`
-- `p08_iter3_github_history.txt`
-- `p08_iter3_project_npm_test.txt`, `p08_iter3_project_npm_test_after_lockfile.txt`
-- `p08_iter3_qa_node.txt`, `p08_iter3_qa_node_after_lockfile.txt`
-- `p08_iter3_validation_checks.txt`
-- `p08_iter3_client_build.txt`
-- `p08_iter3_project_playwright.txt`
-- `p08_iter3_qa_browser_iteration3.txt`
-- `p08_iter3_qa_browser_iteration2.txt`
-- `p08_iter3_npm_audit.txt`, `p08_iter3_npm_audit_after_fix.txt`, `p08_iter3_lockfile_audit_fix.diff`
+Evidence of this run (re-run after the release), in `artifacts/08_deployment/evidence/`:
+- `p08_iter3_release_github_history.txt`: deployments, statuses, workflow runs and job steps, pull request #32, branch protection;
+- `p08_iter3_release_live_checks.txt`: Production session, route probes, bundle strings, wasm, headers;
+- `p08_iter3_release_smoke_production.txt`: smoke test by hand, 11 of 11;
+- `p08_iter3_release_revision_check.txt`: clean rebuild of `4088139` compared by SHA-256 with what Production serves;
+- `p08_iter3_release_project_npm_test.txt`, `p08_iter3_release_qa_node.txt`, `p08_iter3_release_project_playwright.txt`, `p08_iter3_release_qa_browser_iteration3.txt`, `p08_iter3_release_qa_browser_iteration2.txt`;
+- `p08_iter3_release_client_build.txt`, `p08_iter3_release_npm_audit.txt`;
+- `p08_iter3_release_validation_checks.txt`: validator re-reads (written with the validation report).
+
+Evidence of the P08 run before the release (version 4.0): `p08_iter3_*` without `release` in the name, including `p08_iter3_smoke_local_production_mode.txt` (SMOKE-10/11 in both directions, locally) and `p08_iter3_post_release_check.txt` (Production still on `e8afed4` at 03:22Z).
 
 Earlier rounds: `ci_*`, `p08_rerun_*`, `p08_iter2_*` (unchanged).
 
@@ -302,65 +303,47 @@ Earlier rounds: `ci_*`, `p08_rerun_*`, `p08_iter2_*` (unchanged).
 |---|---|---|
 | P08-ASSUMPTION-001 | ASSUMPTION | GitHub Actions is the CI platform; it is in use and working |
 | P08-ASSUMPTION-004 | ASSUMPTION | Vercel Instant Rollback and Neon restore work on the current plans. Not exercised |
-| P08-ASSUMPTION-005 | ASSUMPTION | Hugging Face stays reachable and serves the model files from the browser, and the user's device can run a ~154 MB model. Team-reported tests passed (section 9); no evidence in the repository, and the hosted build was not tested |
-| P08-RISK-002 | RISK, OPEN | **CI does not gate Production.** Branch protection is off and `build-and-test` is not required (GitHub API, 2026-12-02). Needs the repository admin |
+| P08-ASSUMPTION-005 | ASSUMPTION | Hugging Face stays reachable and serves the model files to the browser, and the user's device can run a ~154 MB model. Team-reported tests passed (section 9); no evidence in the repository, and the hosted build's model download was **not exercised by this session** |
+| P08-RISK-002 | RISK, OPEN (accepted by the team) | **CI does not gate Production.** Branch protection is off and `build-and-test` is not required (GitHub API, 2026-12-02, again at 07:07Z). Seen again on `4088139`: the Production deployment and its smoke run finished at 06:39:45Z, two minutes before CI finished at 06:41:37Z, and an earlier release (`a34ac5b`) reached Production with a failed CI. Needs the repository admin |
 | P08-RISK-003 | RISK | Actions pinned to major tags, not SHAs |
 | P08-RISK-004 | RISK | CI and Vercel each build the same commit; the link is the SHA. The client hashes match (section 9) |
 | P08-RISK-005 | RISK | `engines.node` is `>=22`; the version Vercel uses was not read from a build log |
 | P08-RISK-006 | RISK, reduced | The API exposes no version; the function's revision rests on the deployment record |
-| P08-RISK-009 | CLOSED for the code | Production (`e8afed4`) was deployed with the lockfile of 2026-11-29 (0 vulnerabilities then) |
-| P08-RISK-010 | RISK, OPEN until release | The lockfile now has 3 advisories that appeared after 2026-11-29; the fix is in the working tree only (section 12). Production runs the unfixed lockfile until §8.4 step 1 |
-| P08-RISK-011 | RISK, OPEN | **The release order can break Production.** Setting `FEATURES` before the new code is deployed stops the application at start-up; rolling back to the old code with `FEATURES` set does the same (§8.4, §10). The procedure documents it; nothing enforces it |
-| P08-RISK-012 | RISK, OPEN | **The first Production deployment of §8.4 step 1 will show a failed post-deploy smoke (SMOKE-10)** until `FEATURES` is set and Production is redeployed. The failure is expected, but it means that a red smoke run is not by itself a sign of breakage for that one release |
+| P08-RISK-009 | CLOSED for the code | Production was deployed with the lockfile of 2026-11-29 (0 vulnerabilities then); superseded by P08-RISK-010 |
+| P08-RISK-010 | CLOSED for the code | The three advisories of 2026-12-01 (cross-spawn critical, react-router high ×2) are fixed in the lockfile now on `main` and built into Production (`4088139`). New advisories can still appear; no step of the pipeline audits dependencies |
+| P08-RISK-011 | RISK, reduced | Rolling back to `e8afed4` or older works only while `FEATURES` is unset or empty in Vercel (that code refuses four of the five names in production: all but `stock`). Setting `FEATURES` with ordering names and then rolling back breaks start-up. The procedure documents it (§8.4, §10); nothing enforces it. The release order problem of version 4.0 no longer exists: no variable has to be set |
+| P08-RISK-012 | CLOSED, with a condition | The first release of this code passed the post-deploy smoke 11 of 11 (`46826362874`). If the kill switch is used (§8.4), every deployment made while a switch is off will show a red smoke run at SMOKE-10 or SMOKE-11 by design |
 | P08-RISK-013 | RISK | The 26.9 MB wasm file and the ~154 MB model are heavy for phones and for slow networks; `Cache-Control: max-age=0, must-revalidate` on assets means the browser must revalidate. No performance measurement exists (P07 limitation) |
 | P08-RISK-014 | RISK | The model host (Hugging Face) is a third party outside VetCare's control; an outage disables photo recognition, not the rest of the application |
+| P08-RISK-015 | RISK, OPEN | **A merge to `main` does not always produce a Production deployment.** Pull request #31 (`9bada51`, 2026-12-02T05:31Z) has no deployment record on GitHub, and Production stayed on `e8afed4` until pull request #32. The tree of `9bada51` equals that of `41a48a8`, which had been deployed as a Preview. The cause was not determined (UNKNOWN: Vercel behavior or a project setting not visible to this session). After a merge, check `GET /api/session` or the deployments list; do not assume. This is why "Ready in Vercel" and a merged PR are not verification |
 | P08-LIMIT-002 | LIMITATION | Preview deployments are not smoke-tested |
 | P08-LIMIT-005 | LIMITATION | GitHub job logs and Vercel build logs are not publicly readable; only step conclusions were read |
-| P08-LIMIT-008 | LIMITATION | Team-reported, not observed by this session: the manual tests of 2026-12-01 (real model, devices and browsers, screen reader), and migration `002` on Neon (2026-11-29) |
+| P08-LIMIT-008 | LIMITATION | Team-reported, not observed by this session: the manual tests of 2026-12-01 (real model, devices and browsers, screen reader), the model download on the hosted site, migration `002` (2026-11-29) and `003` (2026-12-02) on Neon, `FEATURES` in Vercel, and that Vercel accepts an empty `FEATURES` (all reported as checked and correct by the team on 2026-12-02) |
 | P08-LIMIT-009 | LIMITATION | The QA browser suites (63 tests) are not run by CI |
 | P08-LIMIT-010 | LIMITATION, reduced | The smoke test now covers ordering switches (SMOKE-10/11) but not iteration-2 routes, and none of the checks reach the database beyond SMOKE-02 and SMOKE-06 |
-| P08-LIMIT-011 | LIMITATION | Migration `003_global_account_email.sql` (2026-12-01): whether Neon has it was not checked; `npm run migrate:status` with the direct string answers it |
-| P08-LIMIT-012 | LIMITATION | Not run in this P08: the Docker stack (`docker compose up`), the hosted ordering flow, and the real model. The compose change is YAML-checked only |
-| P08-CHANGE-005 | CHANGE LOG | Iteration 3 (this version): `src/shared/config.js` (production lock removed); `tests/ordering.test.js` and TEST-SEC-303 rewritten; `scripts/smoke-test.js` (SMOKE-10/11); `post-deploy-smoke.yml` (`SMOKE_EXPECT_ORDERING`); `compose.yaml` (`FEATURES`); `package-lock.json` (`npm audit fix`). Application behavior changes only for the production switch rule. `DEPLOYMENT_V3.md` keeps version 3.0 |
+| P08-LIMIT-011 | LIMITATION | Migration `003_global_account_email.sql`: the team says it is applied on Neon and that it was checked (team-reported 2026-12-02). **Not verifiable by this session without the direct Neon string**; `npm run migrate:status` with it answers it. SMOKE-06 (sign-in with unknown credentials reaches the accounts table) and the 401/404 probes work either way, so they do not prove it |
+| P08-LIMIT-012 | LIMITATION | Not run in this P08: the Docker stack (`docker compose up`), a **signed-in** ordering flow on the hosted site (it would create an account and an order in the production database), and the real model on the hosted site. Ordering is verified in Production only as far as switches, guards and the deployed client go |
+| P08-CHANGE-005 | CHANGE LOG | Iteration 3, version 4.0 (now released): `src/shared/config.js` (production lock removed); `tests/ordering.test.js` and TEST-SEC-303 rewritten; `scripts/smoke-test.js` (SMOKE-10/11); `post-deploy-smoke.yml` (`SMOKE_EXPECT_ORDERING`); `compose.yaml` (`FEATURES`); `package-lock.json` (`npm audit fix`). `DEPLOYMENT_V3.md` keeps version 3.0 |
+| P08-CHANGE-006 | CHANGE LOG | 2026-12-02, released as `4088139`: `src/shared/config.js` treats an unset `FEATURES` in production as all five switches on (an empty value is none); `tests/ordering.test.js` and TEST-SEC-303 follow; `.env.example`, README and `docs/` follow. No change in this re-run: it only observes and documents |
 
 ## 15. Deployment Status
 
 **READY_WITH_ASSUMPTIONS**
 
 Justification (P08 prompt, section 9):
-- **Build succeeds:** CI run `46775228403` on the deployed commit, and a clean local build whose client files are identical to what Production serves; the working tree also builds.
-- **Required tests succeed:** all 813 tests pass on the working tree with 0 skipped (project 414, QA node 322, browser 14 + 41 + 22), after the lockfile update. On GitHub the CI steps passed for `e8afed4`.
-- **Packaging:** not applicable (no container); the Vercel build succeeded.
-- **Deployment succeeds:** `e8afed4` is in Production (`success`), verified by the smoke test in the pipeline.
-- **Deployment verification succeeds** for what is deployed. The new checks, SMOKE-10 and SMOKE-11, were verified locally in both directions and fail against Production, which is correct while the switches are off.
-- **Configuration is known and reproducible:** sections 4, 5 and 8.
+- **Build succeeds:** CI run `46826320229` on the deployed commit `4088139`, and a clean `npm ci` + `npm run build` whose three client files have the same SHA-256 as what Production serves.
+- **Required tests succeed:** all 813 tests pass on a working tree identical to the deployed commit, with 0 skipped (project 414, QA node 322, browser 14 + 41 + 22). On GitHub every CI step passed for `4088139`.
+- **Packaging:** not applicable (no container); the Vercel build succeeded (deployment `8218650280`, `success`).
+- **Deployment succeeds:** `4088139` is in Production, and ordering is on there (`/api/session`, route probes).
+- **Deployment verification succeeds:** the post-deploy smoke test passed on GitHub (run `46826362874`) and a smoke run by hand against Production passed **11 of 11**, including SMOKE-10 and SMOKE-11, which discriminate between switch on and off (verified in both directions, before and after the release).
+- **Configuration is known and reproducible:** sections 4, 5 and 8. No variable has to be set for the release of ordering.
 
-It is **not** `READY` because:
-- **PRIOR-013 is decided but not applied.** Ordering is not live: the new code is uncommitted and not deployed, and `FEATURES` is not set in Vercel. This session cannot do either; section 8.4 is the procedure, and the order of its steps matters (P08-RISK-011).
-- the hosted ordering flow and the model download on the hosted site have not been exercised (P08-ASSUMPTION-005);
-- the unenforced CI gate (P08-RISK-002);
-- three new dependency advisories, fixed only in the working tree (P08-RISK-010);
-- team-reported checks without evidence (P08-LIMIT-008), migration `003` on Neon unchecked (P08-LIMIT-011);
-- rollback never exercised (P08-ASSUMPTION-004).
+It is **not** `READY` because assumptions and open risks remain; none invalidates the verified path:
+- the hosted, signed-in ordering flow and the model download on the hosted site were not exercised by this session (P08-ASSUMPTION-005, P08-LIMIT-012); the team reports the model works;
+- CI does not gate Production, and this release was live before CI finished (P08-RISK-002, accepted by the team);
+- a merged pull request did not produce a Production deployment once (`9bada51`, P08-RISK-015), cause unknown;
+- migration `003` on Neon, `FEATURES` in Vercel and the empty-value kill switch: the team reports them checked and correct (2026-12-02), this session did not observe them (P08-LIMIT-011, section 5);
+- team-reported manual checks without evidence (P08-LIMIT-008); rollback never exercised (P08-ASSUMPTION-004);
+- the QA browser suites (63 tests) are not in CI (P08-LIMIT-009); no step audits dependencies (P08-RISK-010).
 
-None of these invalidates the verified path for the deployed revision.
-
-**Advance to P09.** The project satisfies the condition to advance for the deployed revision. P09 must state that **Production today runs iteration 3 with ordering switched off**, and that the ordering is live only after the steps of §8.4. It should not describe ordering as available to users before then.
-
-## Addendum 2026-12-02 (team statements and a re-read of Production)
-
-- **Team-reported, not observed by this session:**
-  - migration `003` is applied on Neon (closes P08-LIMIT-011 as team-reported);
-  - the model download works on the hosted site (P08-ASSUMPTION-005, team-reported, no evidence);
-  - the team does not want to pursue the required CI check: P08-RISK-002 is accepted by the team and stays open as a risk.
-- **Team statement "it is already deployed with the features":** **not confirmed** by this session's re-read at 2026-12-02T03:22Z (`evidence/p08_iter3_post_release_check.txt`).
-  - `origin/main` is still `e8afed4`; the latest Production deployment is still `8212262423` (`e8afed4`); the served client is still `index-z5Mpbjwl.js`.
-  - `GET /api/owner/orders` and `/api/provider/orders` still answer 404, so the ordering switches are off. SMOKE-10 fails against Production.
-  - A deployment of `dev` (`fa9bc71`, 03:19Z) exists as Preview only (its smoke run was skipped by design).
-  - If the release was done in a way this session cannot see (a different domain, Vercel-only deploy), it was not on `https://vetcare-mvp.vercel.app`. Status stays as in section 15 until the release of §8.4 is observed.
-
-## Addendum 2026-12-02 (second): the production default of `FEATURES` changed
-
-At the team's request, `src/shared/config.js` now treats an **unset** `FEATURES` in production as **all five ordering switches on** (PRIOR-013). A list still turns on only the named switches, an empty value (`FEATURES=`) turns all of them off (kill switch), and outside production an unset value still means none. Tests changed with it (`tests/ordering.test.js` and TEST-SEC-303); both node suites pass (414/414 and 322/322, run 2026-12-02), and the API run in production mode shows the five features with `FEATURES` unset and none with `FEATURES=`.
-
-Effect on this document: the three-step sequence of §8.4 (merge, set `FEATURES`, redeploy) is **reduced to one step: release this code to `main`**. Do not define `FEATURES` in Vercel. Rolling back to `e8afed4` still requires leaving `FEATURES` unset, because that code refuses ordering switches at start-up (P08-RISK-011). P08-RISK-012 (the first smoke run red at SMOKE-10) no longer applies, as the first deployment of this code should already pass 11 of 11. These changes are **not yet released**; the observation of 2026-12-02 (switches off in Production) stands until they are.
+**Advance to P09.** The project satisfies the condition to advance: build, tests and deployment are functioning and verified for revision `4088139`. P09 can now say that Production runs iteration 3 **with ordering on**, citing this document and the evidence of section 9, and must keep the assumptions above (in particular, that the model download and a signed-in ordering flow on the hosted site are team-reported, and that the model's accuracy was not measured).

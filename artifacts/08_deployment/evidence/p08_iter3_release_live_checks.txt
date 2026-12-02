@@ -1,0 +1,47 @@
+# Production live checks after the release, read at 2026-12-02T07:07:21Z (GET/HEAD/POST without a session; nothing is created)
+## /api/session without a cookie
+HTTP/1.1 200 OK
+Cache-Control: no-store
+{"state":"none","features":["stock","orders","order_status","order_cancel_owner","order_cancel_provider"]}## /api/health and /api/health/db
+{"status":"ok"}
+{"status":"ok","database":"ok"}
+## ordering routes without a session (switch on = 401, off = 404)
+GET /api/owner/orders -> {"code":"UNAUTHENTICATED"} [401]
+GET /api/provider/orders -> {"code":"UNAUTHENTICATED"} [401]
+## write operations behind the other four switches, own origin, no session, nil UUID ids (401 = on)
+PUT  provider availability -> {"code":"UNAUTHENTICATED"} [401]
+PUT  provider order status -> {"code":"UNAUTHENTICATED"} [401]
+POST owner cancel          -> {"code":"UNAUTHENTICATED"} [401]
+POST provider cancel       -> {"code":"UNAUTHENTICATED"} [401]
+## unknown /api path stays JSON 404
+{"code":"NOT_FOUND"} [404]
+## entry page and bundle
+assets/index-DW5yKpFY.js
+assets/index-DdA9F50j.css
+main bundle bytes: 433799
+Revisar una foto: 3
+Hacer pedido: 1
+Confirmar pedido: 0
+VetCare no procesa: 2
+Pedir producto: 3
+Cancelar pedido: 4
+Mis pedidos: 4
+Xenova/clip-vit-base-patch32: 1
+## wasm asset (HEAD)
+
+wasm path: <not in main bundle>
+## entry page headers
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=0, must-revalidate
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+## wasm asset (HEAD), name taken from the local build of the same revision
+HTTP/1.1 200 OK
+Cache-Control: public, max-age=0, must-revalidate
+Content-Length: 26861777
+Content-Type: application/wasm
+## local build files
+-rw-r--r-- 1 Torre 197121   724239 Dec  2 02:06 index-D2-pHwY4.js
+-rw-r--r-- 1 Torre 197121    88838 Dec  2 02:06 index-DdA9F50j.css
+-rw-r--r-- 1 Torre 197121 26861777 Dec  2 02:06 ort-wasm-simd-threaded.asyncify-CxOG5pUO.wasm
+## CSP / meta CSP in the served page
+0
